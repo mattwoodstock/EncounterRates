@@ -60,8 +60,8 @@ function exp_timestep()
     # (b) no pursuit (pure kinetic encounters, as for towed gear): the test matters a lot
     for dt in (0.0125, 0.025, 0.05, 0.1, 0.2, 0.4), swept in (true, false), s in REPS
         push!(ps, Params(NP = 250, nu = 0.75, rho = 1.0, dt = dt, swept = swept, seed = s))
-        push!(ps, Params(NP = 250, nu = 0.5, rho = 0.0, dt = dt, swept = swept, seed = s,
-                         pursuit = false, evasion = :none, tau_h = 0.0,
+        push!(ps, Params(NZ = 50, NP = 500, nu = 0.5, rho = 0.0, dt = dt, swept = swept,
+                         seed = s, rc = 0.1, pursuit = false, evasion = :none, tau_h = 0.0,
                          tau_z = Inf, tau_p = Inf))
     end
     rows, _ = run_batch(ps; tag = "timestep")

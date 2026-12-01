@@ -64,6 +64,8 @@ def fig_validation():
     v = pd.read_csv(RES / "validation.csv")
     v["norm"] = v.f / (np.pi * v.rc**2 * v.n)          # = mean relative speed
     t = pd.read_csv(RES / "timestep.csv")
+    if "scenario" not in t:
+        t["scenario"] = "pursuit_evasion"
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9))
     ax = axes[0]
     nus = np.linspace(0, 2, 200)
@@ -85,13 +87,19 @@ def fig_validation():
     for k, (scen, name) in enumerate([("kinetic", "no pursuit"),
                                       ("pursuit_evasion", "pursuit + evasion")]):
         sub = t[t.scenario == scen]
+        if sub.empty:
+            continue
         ref = sub[(sub.swept) & (sub.dt == sub.dt.min())].f.mean()
         for swept, ls, mk in [(True, "-", "o"), (False, "--", "s")]:
             s = sub[sub.swept == swept].groupby("dt").f.mean() / ref
             ax.plot(s.index, s.values, ls, marker=mk, color=CAT[k],
                     label=f"{name}, {'swept' if swept else 'endpoint'} test")
     ax.axhline(1, color=TEXT2, lw=0.8)
-    ax.set(xscale="log", xlabel="time step Δt (units of R/v)",
+    ax.set_xscale("log")
+    ax.set_xticks([0.0125, 0.025, 0.05, 0.1, 0.2, 0.4])
+    ax.set_xticklabels(["0.0125", "0.025", "0.05", "0.1", "0.2", "0.4"])
+    ax.minorticks_off()
+    ax.set(xlabel="time step Δt (units of R/v)",
            ylabel="capture rate / converged value")
     ax.legend(fontsize=7, loc="lower left")
     label_panel(ax, "b")
@@ -102,6 +110,10 @@ def fig_validation():
 
 # ---------------------------------------------------------- functional-response fits
 def fit_functional_responses(fa):
+    fa = fa.copy()
+    # runs with no completed episode (chase lock at speed parity) have undefined components
+    for c in ["lambda", "p_capture", "t_pursuit"]:
+        fa.loc[fa.episodes == 0, c] = np.nan
     g = fa.groupby(["nu", "rho", "n"]).agg(
         f=("f", "mean"), f_sd=("f", "std"), lam=("lambda", "mean"),
         p=("p_capture", "mean"), tp=("t_pursuit", "mean"), tau_h=("tau_h", "first"),
@@ -150,22 +162,21 @@ def fig_functional_response(g, fits):
     for ax, rho in zip(axes, RHO_SHOW):
         for c, nu in zip(cols, NU_SHOW):
             d = g[(g.rho == rho) & np.isclose(g.nu, nu)].sort_values("n")
-            ax.plot(d.n, d.f, "o", color=c, ms=4)
+            ax.plot(d.n, d.f, "o", color=c, ms=4, label=f"ν = {nu:g}")
             ft = fits[(fits.rho == rho) & np.isclose(fits.nu, nu)]
-            if len(ft) and np.isfinite(ft.a_fit.iloc[0]):
-                ax.plot(nn, type2(nn, ft.a_fit.iloc[0], ft.h_fit.iloc[0]), color=c, lw=1.5,
-                        label=f"ν = {nu:g}")
+            if len(ft) and np.isfinite(ft.a_fit.iloc[0]) and nu < 1:
+                ax.plot(nn, type2(nn, ft.a_fit.iloc[0], ft.h_fit.iloc[0]), color=c, lw=1.5)
         ax.set(xscale="log", title="blind prey (ρ = 0)" if rho == 0 else f"ρ = {rho:g}",
                xlabel="prey density n")
     axes[0].set_ylabel("captures per predator per R/v")
-    axes[-1].legend(title="prey speed", loc="upper left", fontsize=7, title_fontsize=7)
+    axes[0].legend(title="prey speed", loc="upper left", fontsize=7, title_fontsize=7)
     fig.tight_layout()
     fig.savefig(FIG / "fig3_functional_responses.png")
     plt.close(fig)
 
 
 # -------------------------------------------------------------- Fig. 4 decomposition
-def fig_decomposition(g, fits, n_ref=0.25):
+def fig_decomposition(g, fits, n_ref=0.05):
     d = g[np.isclose(g.n, n_ref)]
     cols = ramp(len(RHO_SHOW))
     fig, axes = plt.subplots(1, 4, figsize=(10, 2.7))
@@ -184,7 +195,8 @@ def fig_decomposition(g, fits, n_ref=0.25):
     axes[1].set(ylabel="capture probability p", xlabel="prey speed ν", ylim=(0, 1.05))
     axes[2].set(ylabel="mean pursuit time t̄ₚ", xlabel="prey speed ν", yscale="log")
     axes[3].set(ylabel="attack rate / ideal-gas kernel", xlabel="prey speed ν", ylim=(0, None))
-    axes[0].legend(fontsize=7, loc="upper left")
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=6,
+               fontsize=7, bbox_to_anchor=(0.5, 1.08))
     for ax, s in zip(axes, "abcd"):
         label_panel(ax, s)
     fig.tight_layout()
@@ -194,7 +206,7 @@ def fig_decomposition(g, fits, n_ref=0.25):
 
 def fig_mech_vs_fit(fits):
     f = fits.dropna(subset=["a_fit", "h_fit"])
-    f = f[(f.h_fit < 1e3) & (f.a_fit > 0)]
+    f = f[(f.h_fit < 1e3) & (f.a_fit > 0) & (f.nu < 1)]   # Type II regime only
     fig, axes = plt.subplots(1, 2, figsize=(6, 2.8))
     for ax, (x, y, lab) in zip(axes, [("a_mech", "a_fit", "attack rate a"),
                                       ("h_mech", "h_fit", "handling time h")]):
@@ -203,6 +215,10 @@ def fig_mech_vs_fit(fits):
         ax.plot([lo, hi], [lo, hi], color=TEXT2, lw=1, ls="--")
         ax.set(xscale="log", yscale="log", xlabel=f"{lab}, from components",
                ylabel=f"{lab}, fitted Type II")
+        ax.xaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
+        ax.yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
+        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+        ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     for ax, s in zip(axes, "ab"):
         label_panel(ax, s)
     fig.tight_layout()
@@ -215,9 +231,10 @@ def fig_spatial(fa, n_ref=1.0, rho=1.0):
     gr = pd.read_csv(RES / "factorial_gr.csv")
     fa2 = fa[["run_id", "nu", "rho", "n"]]
     gr = gr.merge(fa2, on="run_id")
-    cols = ramp(len(NU_SHOW))
+    nus = [0.0, 0.5, 0.75, 0.9]          # ν ≥ 1 omitted: chase lock / no captures
+    cols = ramp(len(nus))
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.8))
-    for c, nu in zip(cols, NU_SHOW):
+    for c, nu in zip(cols, nus):
         s = gr[np.isclose(gr.nu, nu) & (gr.rho == rho) & np.isclose(gr.n, n_ref)]
         s = s.groupby("r").g.mean()
         axes[0].plot(s.index, s.values, color=c, label=f"ν = {nu:g}")
@@ -231,7 +248,7 @@ def fig_spatial(fa, n_ref=1.0, rho=1.0):
     axes[0].legend(fontsize=7)
     axes[1].axhline(1, color=TEXT2, lw=0.8)
     axes[1].set(xscale="log", xlabel="prey density n", ylim=(0, None),
-                ylabel="prey within R / uniform expectation")
+                ylabel="local / uniform prey count")
     for ax, s in zip(axes, "ab"):
         label_panel(ax, s)
     fig.tight_layout()
