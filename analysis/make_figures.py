@@ -1,0 +1,307 @@
+"""Analysis and figures for the EncounterABM manuscript.
+
+    python3 analysis/make_figures.py
+
+Reads results/*.csv (from experiments/run_experiments.jl), writes figures/*.png and
+results/fr_fits.csv.
+"""
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from scipy.optimize import curve_fit
+
+ROOT = Path(__file__).resolve().parents[1]
+RES, FIG = ROOT / "results", ROOT / "figures"
+FIG.mkdir(exist_ok=True)
+
+# Reference palette (dataviz skill): categorical slots + ordinal blue ramp (steps 250→700).
+CAT = ["#257de0", "#f47230", "#00b894", "#f2a600"]
+RAMP = ["#84b9f3", "#519ced", "#257de0", "#1b64be", "#0f4a96", "#0e3d7e"]
+TEXT2, GRID = "#666666", "#e5e5e5"
+
+
+def ramp(k):
+    """k ordered colours from the blue ramp, light→dark."""
+    idx = np.round(np.linspace(0, len(RAMP) - 1, k)).astype(int)
+    return [RAMP[i] for i in idx]
+
+
+plt.rcParams.update({
+    "font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9, "legend.fontsize": 8,
+    "axes.spines.top": False, "axes.spines.right": False,
+    "axes.edgecolor": TEXT2, "axes.labelcolor": "#191919", "xtick.color": TEXT2,
+    "ytick.color": TEXT2, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
+    "lines.linewidth": 2, "lines.markersize": 5, "legend.frameon": False,
+    "savefig.dpi": 300, "savefig.bbox": "tight",
+})
+
+
+def gs_mean_speed(u, v):
+    u, v = np.asarray(u, float), np.asarray(v, float)
+    hi, lo = np.maximum(u, v), np.minimum(u, v)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(hi > 0, (lo**2 + 3 * hi**2) / (3 * hi), 0.0)
+
+
+def type2(n, a, h):
+    return a * n / (1 + a * h * n)
+
+
+def real(n, a, h, q):
+    return a * n**q / (1 + a * h * n**q)
+
+
+def label_panel(ax, s):
+    ax.text(-0.14, 1.04, s, transform=ax.transAxes, fontweight="bold", va="bottom")
+
+
+# ---------------------------------------------------------------- Fig. 2 validation
+def fig_validation():
+    v = pd.read_csv(RES / "validation.csv")
+    v["norm"] = v.f / (np.pi * v.rc**2 * v.n)          # = mean relative speed
+    t = pd.read_csv(RES / "timestep.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9))
+    ax = axes[0]
+    nus = np.linspace(0, 2, 200)
+    for k, (uz, name) in enumerate([(1.0, "cruising collector (u = 1)"),
+                                    (0.0, "stationary collector (u = 0)")]):
+        ax.plot(nus, gs_mean_speed(uz, nus), color=CAT[k], lw=1.5, label=f"theory, {name}")
+        for tau, mk, fill in [(np.inf, "o", CAT[k]), (0.2, "o", "white")]:
+            s = v[(v.uz == uz) & (v.tau_z == tau)].groupby("nu").norm.agg(["mean", "std"])
+            ax.errorbar(s.index, s["mean"], s["std"], fmt=mk, mfc=fill, mec=CAT[k],
+                        ecolor=CAT[k], ms=5, lw=1, capsize=0)
+    ax.plot([], [], "o", color=TEXT2, label="simulated, ballistic")
+    ax.plot([], [], "o", mfc="white", mec=TEXT2, label="simulated, diffusive (τ = 0.2)")
+    ax.set(xlabel="prey speed ν (units of predator speed)",
+           ylabel="encounter rate / (π r²n)")
+    ax.legend(loc="upper left", fontsize=7)
+    label_panel(ax, "a")
+
+    ax = axes[1]
+    for k, (scen, name) in enumerate([("kinetic", "no pursuit"),
+                                      ("pursuit_evasion", "pursuit + evasion")]):
+        sub = t[t.scenario == scen]
+        ref = sub[(sub.swept) & (sub.dt == sub.dt.min())].f.mean()
+        for swept, ls, mk in [(True, "-", "o"), (False, "--", "s")]:
+            s = sub[sub.swept == swept].groupby("dt").f.mean() / ref
+            ax.plot(s.index, s.values, ls, marker=mk, color=CAT[k],
+                    label=f"{name}, {'swept' if swept else 'endpoint'} test")
+    ax.axhline(1, color=TEXT2, lw=0.8)
+    ax.set(xscale="log", xlabel="time step Δt (units of R/v)",
+           ylabel="capture rate / converged value")
+    ax.legend(fontsize=7, loc="lower left")
+    label_panel(ax, "b")
+    fig.tight_layout()
+    fig.savefig(FIG / "fig2_validation.png")
+    plt.close(fig)
+
+
+# ---------------------------------------------------------- functional-response fits
+def fit_functional_responses(fa):
+    g = fa.groupby(["nu", "rho", "n"]).agg(
+        f=("f", "mean"), f_sd=("f", "std"), lam=("lambda", "mean"),
+        p=("p_capture", "mean"), tp=("t_pursuit", "mean"), tau_h=("tau_h", "first"),
+    ).reset_index()
+    rows = []
+    for (nu, rho), d in g.groupby(["nu", "rho"]):
+        d = d.sort_values("n")
+        if (d.f <= 0).any():
+            rows.append(dict(nu=nu, rho=rho, a_fit=np.nan, h_fit=np.nan, q_real=np.nan))
+            continue
+        sig = np.maximum(d.f.values * 0.05, d.f_sd.fillna(0).values)
+        try:
+            (a, h), _ = curve_fit(type2, d.n, d.f, p0=[1, 2], sigma=sig, bounds=(0, np.inf),
+                                  maxfev=20000)
+        except RuntimeError:
+            a = h = np.nan
+        try:
+            (ar, hr, q), cov = curve_fit(real, d.n, d.f, p0=[1, 2, 1], sigma=sig,
+                                         bounds=([0, 0, 0.3], [np.inf, np.inf, 3]),
+                                         maxfev=20000)
+            q_se = np.sqrt(np.diag(cov))[2]
+        except RuntimeError:
+            q, q_se = np.nan, np.nan
+        low, high = d.iloc[:2], d.iloc[-3:]
+        # mechanistic components: attack rate from low density, handling from high density
+        a_mech = float(np.mean(low.lam * low.p / low.n))
+        h_mech = float(np.mean(high.tau_h + high.tp / high.p))
+        rows.append(dict(nu=nu, rho=rho, a_fit=a, h_fit=h, q_real=q, q_se=q_se,
+                         a_mech=a_mech, h_mech=h_mech,
+                         a_gs=np.pi * gs_mean_speed(1.0, nu),
+                         f_max_sim=float(d.f.max())))
+    fits = pd.DataFrame(rows)
+    fits.to_csv(RES / "fr_fits.csv", index=False, float_format="%.5g")
+    return g, fits
+
+
+# ------------------------------------------------------------ Fig. 3 functional responses
+NU_SHOW = [0.0, 0.5, 0.75, 0.9, 1.0, 1.25]
+RHO_SHOW = [0.0, 0.25, 0.5, 1.0, 2.0]
+
+
+def fig_functional_response(g, fits):
+    fig, axes = plt.subplots(1, 5, figsize=(10, 2.7), sharey=True)
+    cols = ramp(len(NU_SHOW))
+    nn = np.logspace(-2.1, 0.4, 100)
+    for ax, rho in zip(axes, RHO_SHOW):
+        for c, nu in zip(cols, NU_SHOW):
+            d = g[(g.rho == rho) & np.isclose(g.nu, nu)].sort_values("n")
+            ax.plot(d.n, d.f, "o", color=c, ms=4)
+            ft = fits[(fits.rho == rho) & np.isclose(fits.nu, nu)]
+            if len(ft) and np.isfinite(ft.a_fit.iloc[0]):
+                ax.plot(nn, type2(nn, ft.a_fit.iloc[0], ft.h_fit.iloc[0]), color=c, lw=1.5,
+                        label=f"ν = {nu:g}")
+        ax.set(xscale="log", title="blind prey (ρ = 0)" if rho == 0 else f"ρ = {rho:g}",
+               xlabel="prey density n")
+    axes[0].set_ylabel("captures per predator per R/v")
+    axes[-1].legend(title="prey speed", loc="upper left", fontsize=7, title_fontsize=7)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig3_functional_responses.png")
+    plt.close(fig)
+
+
+# -------------------------------------------------------------- Fig. 4 decomposition
+def fig_decomposition(g, fits, n_ref=0.25):
+    d = g[np.isclose(g.n, n_ref)]
+    cols = ramp(len(RHO_SHOW))
+    fig, axes = plt.subplots(1, 4, figsize=(10, 2.7))
+    nus = np.linspace(0, 1.5, 100)
+    axes[0].plot(nus, np.pi * gs_mean_speed(1, nus), color=TEXT2, lw=1, ls="--",
+                 label="ideal gas (π R² ū)")
+    for c, rho in zip(cols, RHO_SHOW):
+        s = d[d.rho == rho].sort_values("nu")
+        lab = "blind" if rho == 0 else f"ρ = {rho:g}"
+        axes[0].plot(s.nu, s.lam / s.n, "o-", color=c, label=lab, ms=4)
+        axes[1].plot(s.nu, s.p, "o-", color=c, ms=4)
+        axes[2].plot(s.nu, s.tp, "o-", color=c, ms=4)
+        ft = fits[fits.rho == rho].sort_values("nu")
+        axes[3].plot(ft.nu, ft.a_mech / ft.a_gs.where(ft.nu >= 0), "o-", color=c, ms=4)
+    axes[0].set(ylabel="detection kernel λ/n", xlabel="prey speed ν")
+    axes[1].set(ylabel="capture probability p", xlabel="prey speed ν", ylim=(0, 1.05))
+    axes[2].set(ylabel="mean pursuit time t̄ₚ", xlabel="prey speed ν", yscale="log")
+    axes[3].set(ylabel="attack rate / ideal-gas kernel", xlabel="prey speed ν", ylim=(0, None))
+    axes[0].legend(fontsize=7, loc="upper left")
+    for ax, s in zip(axes, "abcd"):
+        label_panel(ax, s)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig4_decomposition.png")
+    plt.close(fig)
+
+
+def fig_mech_vs_fit(fits):
+    f = fits.dropna(subset=["a_fit", "h_fit"])
+    f = f[(f.h_fit < 1e3) & (f.a_fit > 0)]
+    fig, axes = plt.subplots(1, 2, figsize=(6, 2.8))
+    for ax, (x, y, lab) in zip(axes, [("a_mech", "a_fit", "attack rate a"),
+                                      ("h_mech", "h_fit", "handling time h")]):
+        ax.scatter(f[x], f[y], s=18, color=CAT[0], edgecolor="white", linewidth=0.5)
+        lo = min(f[x].min(), f[y].min()); hi = max(f[x].max(), f[y].max())
+        ax.plot([lo, hi], [lo, hi], color=TEXT2, lw=1, ls="--")
+        ax.set(xscale="log", yscale="log", xlabel=f"{lab}, from components",
+               ylabel=f"{lab}, fitted Type II")
+    for ax, s in zip(axes, "ab"):
+        label_panel(ax, s)
+    fig.tight_layout()
+    fig.savefig(FIG / "figS1_mechanistic_vs_fitted.png")
+    plt.close(fig)
+
+
+# -------------------------------------------------------------- Fig. 5 spatial structure
+def fig_spatial(fa, n_ref=1.0, rho=1.0):
+    gr = pd.read_csv(RES / "factorial_gr.csv")
+    fa2 = fa[["run_id", "nu", "rho", "n"]]
+    gr = gr.merge(fa2, on="run_id")
+    cols = ramp(len(NU_SHOW))
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.8))
+    for c, nu in zip(cols, NU_SHOW):
+        s = gr[np.isclose(gr.nu, nu) & (gr.rho == rho) & np.isclose(gr.n, n_ref)]
+        s = s.groupby("r").g.mean()
+        axes[0].plot(s.index, s.values, color=c, label=f"ν = {nu:g}")
+        l = fa[np.isclose(fa.nu, nu) & (fa.rho == rho)].groupby("n").apply(
+            lambda d: (d.local_mean / d.local_expected).mean(), include_groups=False)
+        axes[1].plot(l.index, l.values, "o-", color=c, ms=4)
+    axes[0].axhline(1, color=TEXT2, lw=0.8)
+    axes[0].axvline(1, color=TEXT2, lw=0.8, ls=":")
+    axes[0].set(xlabel="predator–prey distance r (units of R)",
+                ylabel="pair correlation g(r)")
+    axes[0].legend(fontsize=7)
+    axes[1].axhline(1, color=TEXT2, lw=0.8)
+    axes[1].set(xscale="log", xlabel="prey density n", ylim=(0, None),
+                ylabel="prey within R / uniform expectation")
+    for ax, s in zip(axes, "ab"):
+        label_panel(ax, s)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig5_spatial_structure.png")
+    plt.close(fig)
+
+
+# -------------------------------------------------------------- Fig. 6 predator density
+def fig_predators():
+    p = pd.read_csv(RES / "predators.csv")
+    g = p.groupby(["nu", "NZ"]).agg(f=("f", "mean"), pc=("p_capture", "mean")).reset_index()
+    nus = sorted(g.nu.unique())
+    cols = ramp(len(nus))
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.8))
+    for c, nu in zip(cols, nus):
+        s = g[g.nu == nu]
+        axes[0].plot(s.NZ / 1000, s.f, "o-", color=c, ms=4, label=f"ν = {nu:g}")
+        axes[1].plot(s.NZ / 1000, s.pc, "o-", color=c, ms=4)
+    axes[0].set(xscale="log", yscale="log", xlabel="predator density",
+                ylabel="captures per predator per R/v")
+    axes[1].set(xscale="log", xlabel="predator density", ylabel="capture probability p",
+                ylim=(0, 1.05))
+    axes[0].legend(fontsize=7, title="prey speed", title_fontsize=7)
+    for ax, s in zip(axes, "ab"):
+        label_panel(ax, s)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig6_predator_density.png")
+    plt.close(fig)
+
+
+# -------------------------------------------------------------- Fig. 7 gear / foraging mode
+def fig_gear():
+    d = pd.read_csv(RES / "gear.csv")
+    g = d.groupby(["mode", "rho", "nu"]).f.agg(["mean", "std"]).reset_index()
+    rhos = sorted(g.rho.unique())
+    cols = ramp(len(rhos))
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.8), sharey=True)
+    nus = np.linspace(0.05, 1.5, 100)
+    for ax, mode, uz, title in [(axes[0], "passive", 0.0, "stationary (ambush / passive gear)"),
+                                (axes[1], "active", 1.0, "cruising (active / towed gear)")]:
+        ax.plot(nus, np.pi * 0.25**2 * gs_mean_speed(uz, nus) * 0.25, color=TEXT2, lw=1,
+                ls="--", label="ideal gas, no avoidance")
+        for c, rho in zip(cols, rhos):
+            s = g[(g["mode"] == mode) & (g.rho == rho)]
+            ax.errorbar(s.nu, s["mean"], s["std"], fmt="o-", color=c, ms=4, lw=1.5,
+                        capsize=0, label="no detection" if rho == 0 else f"detects at {rho:g} R")
+        ax.set(title=title, xlabel="fish speed ν (units of tow speed)")
+    axes[0].set_ylabel("catch per collector per R/v")
+    axes[1].legend(fontsize=7, loc="upper left")
+    for ax, s in zip(axes, "ab"):
+        label_panel(ax, s)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig7_foraging_mode_gear.png")
+    plt.close(fig)
+
+
+def main():
+    fig_validation()
+    fa = pd.read_csv(RES / "factorial.csv")
+    g, fits = fit_functional_responses(fa)
+    fig_functional_response(g, fits)
+    fig_decomposition(g, fits)
+    fig_mech_vs_fit(fits)
+    fig_spatial(fa)
+    if (RES / "predators.csv").exists():
+        fig_predators()
+    if (RES / "gear.csv").exists():
+        fig_gear()
+    print(fits.round(3).to_string())
+
+
+if __name__ == "__main__":
+    main()

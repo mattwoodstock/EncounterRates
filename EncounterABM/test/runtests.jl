@@ -40,7 +40,7 @@ end
 
 @testset "evasion reduces captures" begin
     base = Params(NP = 200, nu = 0.8, T_meas = 100.0)
-    blind = mean(summary_row(simulate(Params(base; rho = 0.0, seed = s))).f for s in 1:2)
-    sighted = mean(summary_row(simulate(Params(base; rho = 1.0, seed = s))).f for s in 1:2)
+    blind = mean(summary_row(simulate(with(base; rho = 0.0, seed = s))).f for s in 1:2)
+    sighted = mean(summary_row(simulate(with(base; rho = 1.0, seed = s))).f for s in 1:2)
     @test sighted < blind
 end

@@ -1,0 +1,119 @@
+# Run all simulation experiments for the manuscript.
+#
+#   julia -t auto --project=EncounterABM experiments/run_experiments.jl [names...]
+#
+# names ∈ validation, timestep, factorial, predators, gear (default: all).
+# Results are written to results/*.csv. Every run is seeded, so results are reproducible.
+
+using EncounterABM
+using Printf, Base.Threads
+
+const OUT = joinpath(@__DIR__, "..", "results")
+mkpath(OUT)
+
+"Run a vector of Params in parallel; return summary rows and g(r) rows."
+function run_batch(ps::Vector{Params}; tag = "")
+    rows = Vector{Any}(undef, length(ps))
+    grs = Vector{Any}(undef, length(ps))
+    done = Atomic{Int}(0)
+    t0 = time()
+    @threads :dynamic for k in eachindex(ps)
+        res = simulate(ps[k])
+        rows[k] = merge((run_id = k,), summary_row(res))
+        r, g = pair_correlation(res)
+        grs[k] = [(run_id = k, r = r[b], g = g[b]) for b in eachindex(r)]
+        c = atomic_add!(done, 1) + 1
+        if c % max(1, length(ps) ÷ 10) == 0
+            @printf("  [%s] %d/%d runs (%.0f s)\n", tag, c, length(ps), time() - t0)
+        end
+    end
+    return rows, reduce(vcat, grs)
+end
+
+function save(name, rows, grs = nothing)
+    write_csv(joinpath(OUT, "$name.csv"), rows)
+    grs === nothing || write_csv(joinpath(OUT, "$(name)_gr.csv"), grs)
+    println("wrote results/$name.csv ($(length(rows)) runs)")
+end
+
+const NP_LEVELS = [10, 25, 50, 100, 250, 500, 1000, 2000]
+const REPS = 1:4
+
+# E0. Validation against the ballistic (Gerritsen–Strickler) encounter kernel, and the
+# departure expected when motion becomes diffusive (short persistence time).
+function exp_validation()
+    ps = Params[]
+    for uz in (0.0, 1.0), nu in 0.0:0.25:2.0, tau in (Inf, 0.2), s in REPS
+        uz == 0 && nu == 0 && continue
+        push!(ps, Params(NZ = 50, NP = 500, uz = uz, nu = nu, tau_z = tau, tau_p = tau,
+                         rc = 0.2, tau_h = 0.0, pursuit = false, evasion = :none,
+                         dt = 0.02, T_burn = 5.0, T_meas = 100.0, seed = s))
+    end
+    rows, _ = run_batch(ps; tag = "validation")
+    save("validation", rows)
+end
+
+# E1. Time-step convergence: swept-sphere vs endpoint capture tests.
+function exp_timestep()
+    ps = Params[]
+    # (a) pursuit + evasion: chases continue until contact, so the capture test matters less
+    # (b) no pursuit (pure kinetic encounters, as for towed gear): the test matters a lot
+    for dt in (0.0125, 0.025, 0.05, 0.1, 0.2, 0.4), swept in (true, false), s in REPS
+        push!(ps, Params(NP = 250, nu = 0.75, rho = 1.0, dt = dt, swept = swept, seed = s))
+        push!(ps, Params(NP = 250, nu = 0.5, rho = 0.0, dt = dt, swept = swept, seed = s,
+                         pursuit = false, evasion = :none, tau_h = 0.0,
+                         tau_z = Inf, tau_p = Inf))
+    end
+    rows, _ = run_batch(ps; tag = "timestep")
+    rows = [merge(r, (scenario = r.pursuit ? "pursuit_evasion" : "kinetic",)) for r in rows]
+    save("timestep", rows)
+end
+
+# E2. Main factorial: prey escape speed × prey detection range × prey density.
+function exp_factorial()
+    ps = Params[]
+    for nu in (0.0, 0.25, 0.5, 0.75, 0.9, 1.0, 1.1, 1.25, 1.5),
+        rho in (0.0, 0.25, 0.5, 1.0, 2.0), np in NP_LEVELS, s in REPS
+        push!(ps, Params(NP = np, nu = nu, rho = rho, seed = 1000s + np))
+    end
+    rows, grs = run_batch(ps; tag = "factorial")
+    save("factorial", rows, grs)
+end
+
+# E3. Predator density and collective ("group chase") capture of fast prey.
+function exp_predators()
+    ps = Params[]
+    for nz in (1, 2, 5, 10, 20, 40, 80), nu in (0.5, 0.9, 1.1, 1.5), s in REPS
+        push!(ps, Params(NZ = nz, NP = 250, nu = nu, rho = 1.0, seed = 100s + nz))
+    end
+    rows, _ = run_batch(ps; tag = "predators")
+    save("predators", rows)
+end
+
+# E4. Foraging mode / fishing gear: stationary (ambush, passive gear) vs cruising
+# (towed, active gear) collectors that do not pursue. Prey (fish) cruise at speed nu and
+# flee at speed nu when within rho of a collector. tau_h = 0 (no gear saturation).
+function exp_gear()
+    ps = Params[]
+    for mode in (:passive, :active), nu in (0.1, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5),
+        rho in (0.0, 0.5, 1.0), s in REPS
+        uz = mode === :passive ? 0.0 : 1.0
+        push!(ps, Params(NZ = 10, NP = 250, uz = uz, tau_z = Inf, nu = nu, tau_p = 5.0,
+                         rho = rho, rc = 0.25, tau_h = 0.0, pursuit = false,
+                         evasion = :nearest, seed = 10s))
+    end
+    rows, _ = run_batch(ps; tag = "gear")
+    rows = [merge(r, (mode = r.uz == 0 ? "passive" : "active",)) for r in rows]
+    save("gear", rows)
+end
+
+const EXPERIMENTS = Dict("validation" => exp_validation, "timestep" => exp_timestep,
+                         "factorial" => exp_factorial, "predators" => exp_predators,
+                         "gear" => exp_gear)
+
+names = isempty(ARGS) ? ["validation", "timestep", "factorial", "predators", "gear"] : ARGS
+println("threads: ", nthreads())
+for n in names
+    t = @elapsed EXPERIMENTS[n]()
+    @printf("%s finished in %.1f s\n", n, t)
+end

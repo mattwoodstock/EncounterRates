@@ -67,6 +67,14 @@ Base.@kwdef struct Params
     seed::Int = 1
 end
 
+"""
+    with(p::Params; kwargs...)
+
+Copy of `p` with the given fields replaced.
+"""
+with(p::Params; kw...) = Params(; (f => getfield(p, f) for f in fieldnames(Params))..., kw...)
+export with
+
 prey_cruise(p::Params) = p.nu_cruise < 0 ? p.nu : p.nu_cruise
 density(p::Params) = p.NP / p.L^3
 
