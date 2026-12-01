@@ -332,6 +332,45 @@ def fig_fish(T_unit=0.2236, R_m=0.559):
     plt.close(fig)
 
 
+# -------------------------------------------------------------- Fig. 9 closed-form theory
+def fig_theory():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("theory", ROOT / "analysis" / "theory.py")
+    th = importlib.util.module_from_spec(spec); spec.loader.exec_module(th)
+    tv = pd.read_csv(RES / "theory_vs_sim.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9))
+    nus = np.linspace(0, 0.999, 200)
+    rhos = [1.25, 2.0, 3.0, 5.0]
+    cols = ramp(len(rhos))
+    for c, r in zip(cols, rhos):
+        axes[0].plot(nus, [th.avoidance_factor(v, r) for v in nus], color=c, lw=1.5,
+                     label=f"theory, ρ = {r:g}")
+    s = tv[tv.rho == 2.0]
+    axes[0].plot(s.nu, s.A_sim, "o", color=cols[1], mec="white", ms=6, label="simulation, ρ = 2")
+    axes[0].set(xlabel="prey escape speed ν", ylabel="attack rate / mass-action kernel",
+                yscale="log", ylim=(1e-3, 1.5))
+    axes[0].legend(fontsize=7, loc="lower left")
+    t = tv.dropna(subset=["tp_sim"])
+    t = t[np.isfinite(t.tp_theory)]
+    for k, (lab, sel) in enumerate([("blind prey", t.rho == 0), ("sighted prey", t.rho > 0)]):
+        axes[1].scatter(t.tp_theory[sel], t.tp_sim[sel], s=20, color=CAT[k], edgecolor="white",
+                        linewidth=0.5, label=lab)
+    lim = [0.4, 12]
+    axes[1].plot(lim, lim, color=TEXT2, lw=1, ls="--")
+    axes[1].set(xscale="log", yscale="log", xlim=lim, ylim=lim,
+                xlabel="pursuit time, closed form", ylabel="pursuit time, simulated")
+    for ax in axes:
+        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    axes[1].xaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
+    axes[1].yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
+    axes[1].legend(fontsize=7)
+    for ax, s_ in zip(axes, "ab"):
+        label_panel(ax, s_)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig9_closed_form_theory.png")
+    plt.close(fig)
+
+
 def main():
     fig_validation()
     fa = pd.read_csv(RES / "factorial.csv")
@@ -346,6 +385,8 @@ def main():
         fig_gear()
     if (RES / "fish.csv").exists():
         fig_fish()
+    if (RES / "theory_vs_sim.csv").exists():
+        fig_theory()
     print(fits.round(3).to_string())
 
 
