@@ -70,7 +70,7 @@ draft can keep moving while you decide.
 
 16. **Speeds and endurance for the focal pair.** Table 2 uses rules of thumb (predator
     burst 5 BL/s, prey burst 10 BL/s, cruise 1 BL/s, 15 s bursts, 60 s recovery). Do
-    you have species-specific values or preferred sources (e.g., for king mackerel and
+    you have species-specific values or preferred sources (e.g., for a mackerel and
     a clupeid, to match SwimmingIndividuals' Gulf of America configuration)?
 17. **Flight-initiation fraction φ.** Under the SwimmingIndividuals visual model, prey see
     predators L_pred/L_prey times farther than predators see prey, so whether predators

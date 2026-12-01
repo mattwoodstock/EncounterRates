@@ -32,9 +32,9 @@ def visual_range(L_obs, L_target, I_z):
     return min(np.sqrt(I_z * L_target**2 / (e_s * C**2)), r_max)
 
 
-# King mackerel (Scomberomorus cavalla) – clupeid (e.g. Spanish sardine), Gulf of America.
+# Generic mackerel (scombrid, 0.9 m) – clupeid (0.15 m) pair.
 # Sources (see manuscript Table 2):
-#   predator burst: strike velocities 3.3–15.8 BL/s, mean 8.5 (king mackerel feeding study)
+#   predator burst: strike velocities 3.3–15.8 BL/s, mean 8.5 (scombrid strike data, Habegger et al.)
 #   predator cruise: scombrid travel speeds 0.33–2.2 BL/s (use 1.0)
 #   prey burst: schooling herring escape up to 18 BL/s (Clupea harengus escape study)
 #   prey cruise: 1 BL/s (generic; unsourced)

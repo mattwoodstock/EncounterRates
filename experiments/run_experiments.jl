@@ -107,7 +107,7 @@ function exp_gear()
     save("gear", rows)
 end
 
-# E5. King mackerel (0.9 m) – clupeid (0.15 m) at surface daylight, scaled by
+# E5. Generic mackerel (0.9 m) – clupeid (0.15 m) at surface daylight, scaled by
 # analysis/fish_scaling.py (SwimmingIndividuals visual model; literature speeds). Prey detect
 # predators 5.4× farther than vice versa; flight-initiation fraction phi sets rho_eff.
 # Strike success p_s = 1/(1+Ω^k) with Ω = 2.12 and k = 1.46 calibrated to p_s = 0.25.
