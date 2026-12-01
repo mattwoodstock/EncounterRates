@@ -131,7 +131,42 @@ function exp_fish()
     save("fish", rows)
 end
 
-const EXPERIMENTS = Dict("fish" => exp_fish,"validation" => exp_validation, "timestep" => exp_timestep,
+# E6. Light, eye sensitivity and camouflage (crepuscular scenario). Mackerel–clupeid pair as
+# in E5. Visual ranges saturate with irradiance I (Aksnes & Utne 1997):
+#   predator detects prey:   R(I) = 0.839 m · sqrt(c_prey) · sqrt(I / (1 + I))
+#   prey detects predator:   r(I) = 4.50 m · sqrt(I / (K + I))
+# with I in units of the predator's half-saturation irradiance, K = prey/predator
+# half-saturation ratio (K = 10: large-eyed, dim-light-adapted predator), c_prey = relative
+# prey contrast (0.5: camouflaged prey), and rho_eff = phi · r / R. All quantities are
+# re-scaled to model units at each light level (time unit R/u changes with light).
+# A strike requires detection, so the strike radius is capped at the detection range.
+function exp_light()
+    ps = Params[]
+    u = 7.65                                   # predator burst speed, m/s
+    for I in (0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 100.0), K in (1.0, 10.0),
+        c_prey in (1.0, 0.5), phi in (0.1, 0.2), s in 1:2
+        R = 0.839 * sqrt(c_prey) * sqrt(I / (1 + I))
+        r = 4.50 * sqrt(I / (K + I))
+        T = R / u                              # model time unit, s
+        Lbox = 15.87 / R                       # 200 prey at 0.05 m⁻³
+        push!(ps, Params(L = Lbox, NZ = 5, NP = 200, uz = 1.0, uz_cruise = 0.118,
+                         nu = 0.353, nu_cruise = 0.0588, rho = r / R, phi = phi,
+                         rc = min(0.63, R) / R, tau_h = 120 / T, tau_z = 2 / T, tau_p = 2 / T,
+                         burst_z = 15 / T, rest_z = 2400 / T, burst_p = 15 / T,
+                         rest_p = 2400 / T, omega = 2.118, k_strike = 1.464,
+                         rest_miss = 1 / T, dt = 0.02 / T, T_burn = 120 / T,
+                         T_meas = 1800 / T, sample_every = 10 / T,
+                         seed = 9000s + round(Int, 100phi) + round(Int, 10K) + round(Int, 1000I)))
+    end
+    rows, _ = run_batch(ps; tag = "light")
+    meta = [(I = I, K = K, c_prey = c, phi = ph) for I in (0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 100.0)
+            for K in (1.0, 10.0) for c in (1.0, 0.5) for ph in (0.1, 0.2) for s in 1:2]
+    rows = [merge(r, m, (captures_per_h = r.captures / (r.NZ * 1800) * 3600,))
+            for (r, m) in zip(rows, meta)]
+    save("light", rows)
+end
+
+const EXPERIMENTS = Dict("fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
                          "factorial" => exp_factorial, "predators" => exp_predators,
                          "gear" => exp_gear)
 
