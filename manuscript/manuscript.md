@@ -37,7 +37,7 @@ Classical encounter theory answers the first question for passive targets. If pr
 
 Real prey are not passive. Antipredator behaviour is ubiquitous, and its non-consumptive costs can rival direct predation [@lima1990; @preisser2005]. Kinematic analyses distinguish *avoidance*, positioning to stay out of a predator's sight before an attack, from *evasion*, escaping once attacked [@weihs1984; @domenici2011]. Both depend on the same two traits: how far each party can perceive the other, and their relative speed [@domenici2001]. Fast prey that detect predators early should be caught less often, the opposite of the mass-action prediction. How the passive and active effects of prey speed combine, and which functional-response parameter each one changes, has not been worked out. Statistical fits of functional responses to feeding data absorb behaviour into $a$ and $h$ without identifying it [@jeschke2002; @kiorboe2018].
 
-Individual-based (agent-based) models can represent these behaviours explicitly. Physics-inspired "group chase and escape" models show that collective pursuit produces rich spatial structure and can capture prey that outrun individual pursuers [@kamimura2010; @angelani2012; @janosov2017]. These studies focus on catch times in closed systems, not on functional responses at steady prey density. Ecological agent-based models, in turn, are often built so that encounter outcomes depend on the time step and spatial discretisation, and so cannot be compared with analytic theory. A model that is to say anything general about how behaviour shapes $a$ and $h$ must meet three requirements. It must reduce to the mass-action kernel when behaviour is switched off. Its encounter counts must converge as the time step shrinks. And its outputs must be decomposable into the steps of the predation sequence [@endler1991].
+Individual-based (agent-based) models can represent these behaviours explicitly. Physics-inspired "group chase and escape" models show that collective pursuit produces rich spatial structure and can capture prey that outrun individual pursuers [@kamimura2010; @angelani2012; @janosov2017]. These studies focus on catch times in closed systems, not on functional responses at steady prey density. Ecological agent-based models, in turn, are often built so that encounter outcomes depend on the time step and spatial discretisation, and so cannot be compared with analytic theory. A model that is to say anything general about how behaviour shapes $a$ and $h$ must meet three requirements. It must reduce to the mass-action kernel when behaviour is switched off. Its encounter counts must converge as the time step shrinks. And its outputs must be decomposable into the steps of the predation sequence [@lima1990].
 
 Here we build such a model. We then use it to ask: (1) how prey escape speed and detection range change the functional response; (2) whether the change is captured by a type II response whose parameters follow from measurable components of the predation sequence; (3) how evasion structures the prey field around predators, and what this implies for predictions of intake from mean prey density; and (4) how these results scale to multiple predators and to the contrast between stationary and cruising foraging modes, which in fisheries corresponds to passive and active fishing gear.
 
@@ -137,8 +137,8 @@ After burn-in, we record captures per predator; the time each predator spends se
 | Predator / prey length | 0.90 m / 0.15 m | — |
 | Predator detects prey | 0.84 m (visual model) | $R = 1$ |
 | Prey detects predator | 4.5 m (visual model; capped at 30 BL) | $\rho = 5.37$ (6.0 below the cap) |
-| Predator strike (burst) speed | 8.5 BL s⁻¹; range 3.3–15.8 in scombrid strikes [@habegger2015] | $u = 1$ |
-| Predator cruise speed | 1 BL s⁻¹; scombrid travel 0.33–2.2 BL s⁻¹ [@magnuson1978] | 0.118 |
+| Predator strike (burst) speed | 8.5 BL s⁻¹; range 3.3–15.8 in scombrid strikes [@ferguson2015] | $u = 1$ |
+| Predator cruise speed | 1 BL s⁻¹; scombrid travel 0.33–2.2 BL s⁻¹ [@magnuson1973] | 0.118 |
 | Prey escape (burst) speed | 18 BL s⁻¹, schooling herring [@domenici1994] | $\nu = 0.353$ |
 | Prey cruise speed | 1 BL s⁻¹ † | 0.020 |
 | Time unit $R/u$ | 0.11 s | 1 |
@@ -275,7 +275,7 @@ This appendix collects the checks of the model against independent information. 
 | Success per strike | 0.20–0.30 (calibrated) | under 25% to about 50% per attack [@juanes2002] |
 | Success per chase (attack sequence) | 0.35–0.65 (predicted) | 74% of sequences in perch; 15% of attacks in pike [@turesson2004] |
 | Chase duration | 1.9–4.0 s (predicted) | To be compiled (high-speed video of scombrid strikes) |
-| Strike speed (input) | 8.5 BL s⁻¹ | 3.3–15.8 BL s⁻¹ in scombrid strikes [@habegger2015] |
+| Strike speed (input) | 8.5 BL s⁻¹ | 3.3–15.8 BL s⁻¹ in scombrid strikes [@ferguson2015] |
 | Fish within predator detection range, relative to uniform | 1.1–2.2 with misses; 0.06–0.57 without | Predator-centred "vacuoles" in schools (to be compiled) |
 | Maximum intake (ingestion-limited) | about 360 fish h⁻¹ | Gut-limited ration is far lower; supplied by bioenergetics in SwimmingIndividuals |
 

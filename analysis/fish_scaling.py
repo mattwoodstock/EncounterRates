@@ -32,25 +32,27 @@ def visual_range(L_obs, L_target, I_z):
     return min(np.sqrt(I_z * L_target**2 / (e_s * C**2)), r_max)
 
 
-# Generic mackerel (scombrid, 0.9 m) – clupeid (0.15 m) pair.
-# Sources (see manuscript Table 2):
-#   predator burst: strike velocities 3.3–15.8 BL/s, mean 8.5 (scombrid strike data, Habegger et al.)
-#   predator cruise: scombrid travel speeds 0.33–2.2 BL/s (use 1.0)
-#   prey burst: schooling herring escape up to 18 BL/s (Clupea harengus escape study)
-#   prey cruise: 1 BL/s (generic; unsourced)
-#   strike success per attack: ~0.25 (piscivore reviews: <25% to ~50%), used to calibrate k
-#   turning radius ∝ body length ⇒ Ω = ν · (L_pred / L_prey)
-#   endurance, recovery, strike distance, ingestion time: illustrative (unsourced)
+# Generic mackerel (scombrid, 0.9 m) – clupeid (0.15 m) pair. Sources (manuscript Table 2):
+#   predator burst (strike) speed 8.5 BL/s: king mackerel ram strikes 3.3–15.8 BL/s (Ferguson et al. 2015)
+#   predator cruise 1 BL/s: typical scombroid speeds 0.33–2.19 BL/s (Magnuson 1973)
+#   prey burst 18 BL/s: schooling herring escape (Domenici & Batty 1994)
+#   prey cruise 3 BL/s: clupeoid sustained schooling 3–4 BL/s (Blaxter & Dickson 1959)
+#   strike distance 0.7 predator BL: ram-striking macrodont piscivores (Porter & Motta 2004;
+#       Mihalitsis & Bellwood 2021)
+#   burst endurance 15 s (< 20 s, Beamish 1978); recovery 40 min (Jain et al. 1998)
+#   handling 120 s: 10th percentile of fish-on-fish handling times in FoRAGE (this study)
+#   strike success per attack 0.25 (Juanes et al. 2002; Turesson & Brönmark 2004) → calibrates k
+#   pause after a missed strike 1 s: ASSUMED (repeated attacks reported; no duration found)
 PAIR = dict(
-    L_pred=0.90, L_prey=0.15,           # m
-    pred_burst=8.5, pred_cruise=1.0,    # BL/s
-    prey_burst=18.0, prey_cruise=1.0,   # BL/s
-    pred_burst_dur=5.0, pred_rest=30.0, # s (illustrative)
-    prey_burst_dur=1.0, prey_rest=10.0, # s (illustrative; fast-start is sub-second)
-    strike=0.2,                         # capture radius, predator BL (illustrative)
-    handling=3.0,                       # s, ingestion only (illustrative)
-    miss_rest=2.0,                      # s after a missed strike (illustrative)
-    strike_success=0.25,                # field calibration target
+    L_pred=0.90, L_prey=0.15,             # m
+    pred_burst=8.5, pred_cruise=1.0,      # BL/s
+    prey_burst=18.0, prey_cruise=3.0,     # BL/s
+    pred_burst_dur=15.0, pred_rest=2400.0,
+    prey_burst_dur=15.0, prey_rest=2400.0,
+    strike=0.7,                           # predator BL
+    handling=120.0,                       # s
+    miss_rest=1.0,                        # s (assumed)
+    strike_success=0.25,
 )
 
 

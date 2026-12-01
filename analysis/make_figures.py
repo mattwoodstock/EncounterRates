@@ -252,7 +252,7 @@ def fig_spatial(fa, n_ref=1.0, rho=1.0):
     for ax, s in zip(axes, "ab"):
         label_panel(ax, s)
     fig.tight_layout()
-    fig.savefig(FIG / "fig5_spatial_structure.png")
+    fig.savefig(FIG / "fig6_spatial_structure.png")
     plt.close(fig)
 
 
@@ -275,7 +275,7 @@ def fig_predators():
     for ax, s in zip(axes, "ab"):
         label_panel(ax, s)
     fig.tight_layout()
-    fig.savefig(FIG / "fig6_predator_density.png")
+    fig.savefig(FIG / "fig7_predator_density.png")
     plt.close(fig)
 
 
@@ -301,12 +301,12 @@ def fig_gear():
     for ax, s in zip(axes, "ab"):
         label_panel(ax, s)
     fig.tight_layout()
-    fig.savefig(FIG / "fig7_foraging_mode_gear.png")
+    fig.savefig(FIG / "fig8_foraging_mode_gear.png")
     plt.close(fig)
 
 
 # -------------------------------------------------------------- Fig. 8 realistic fish pair
-def fig_fish(T_unit=0.110, R_m=0.839):
+def fig_fish(T_unit=0.1097, R_m=0.839):
     f = pd.read_csv(RES / "fish.csv")
     f["rho_eff"] = (f.rho * f.phi).round(2)
     f["strike"] = f.omega > 0
@@ -326,7 +326,7 @@ def fig_fish(T_unit=0.110, R_m=0.839):
             else:
                 ax.plot(s.n / R_m**3, y, "o-", color=c, ms=4, label=lab)
         ax.set(xscale="log", yscale="log", title=title, xlabel="clupeid density (m⁻³)",
-               ylim=(0.5, 3e3))
+               ylim=(0.5, 100))
     axes[0].set_ylabel("captures per predator per h")
     axes[0].legend(fontsize=7, loc="upper left")
     axes[1].text(0.98, 0.14, "× = (almost) no captures, plotted at 1", transform=axes[1].transAxes,
@@ -334,7 +334,7 @@ def fig_fish(T_unit=0.110, R_m=0.839):
     for ax, s_ in zip(axes, "ab"):
         label_panel(ax, s_)
     fig.tight_layout()
-    fig.savefig(FIG / "fig8_fish_pair.png")
+    fig.savefig(FIG / "fig9_fish_pair.png")
     plt.close(fig)
 
 
@@ -373,7 +373,7 @@ def fig_theory():
     for ax, s_ in zip(axes, "ab"):
         label_panel(ax, s_)
     fig.tight_layout()
-    fig.savefig(FIG / "fig9_closed_form_theory.png")
+    fig.savefig(FIG / "fig5_closed_form_theory.png")
     plt.close(fig)
 
 

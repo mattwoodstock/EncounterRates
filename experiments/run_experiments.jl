@@ -108,22 +108,23 @@ function exp_gear()
 end
 
 # E5. Generic mackerel (0.9 m) – clupeid (0.15 m) at surface daylight, scaled by
-# analysis/fish_scaling.py (SwimmingIndividuals visual model; literature speeds). Prey detect
-# predators 5.4× farther than vice versa; flight-initiation fraction phi sets rho_eff.
-# Strike success p_s = 1/(1+Ω^k) with Ω = 2.12 and k = 1.46 calibrated to p_s = 0.25.
+# analysis/fish_scaling.py (SwimmingIndividuals visual model; literature parameters, Table 2).
+# Prey detect predators 5.4× farther than vice versa; flight-initiation fraction phi sets
+# rho_eff. Strike success p_s = 1/(1+Ω^k), Ω = 2.12, k = 1.46 (calibrated to p_s = 0.25).
+# Handling 120 s (FoRAGE fish-on-fish 10th percentile) ⇒ long runs (T_meas ≈ 55 min).
 function exp_fish()
     ps = Params[]
     L = 15.0
-    for phi in (0.05, 0.1, 0.15, 0.2, 0.5), nR3 in (0.003, 0.01, 0.03, 0.1, 0.3),
-        strike in (true, false), s in 1:3
+    for phi in (0.1, 0.15, 0.2, 0.5), nR3 in (0.003, 0.01, 0.03, 0.1, 0.3),
+        strike in (true, false), s in 1:2
         np = max(2, round(Int, nR3 * L^3))
         push!(ps, Params(L = L, NZ = 10, NP = np, uz = 1.0, uz_cruise = 0.118,
-                         nu = 0.353, nu_cruise = 0.0196, rho = 5.367, phi = phi,
-                         rc = 0.215, tau_h = 27.4, tau_z = 20.0, tau_p = 20.0,
-                         burst_z = 45.6, rest_z = 273.7, burst_p = 9.12, rest_p = 91.2,
+                         nu = 0.353, nu_cruise = 0.0588, rho = 5.367, phi = phi,
+                         rc = 0.751, tau_h = 1094.8, tau_z = 20.0, tau_p = 20.0,
+                         burst_z = 136.8, rest_z = 21896.0, burst_p = 136.8, rest_p = 21896.0,
                          omega = strike ? 2.118 : 0.0, k_strike = 1.464,
-                         rest_miss = strike ? 18.2 : 0.0,
-                         dt = 0.05, T_burn = 300.0, T_meas = 3000.0, sample_every = 5.0,
+                         rest_miss = strike ? 9.12 : 0.0,
+                         dt = 0.1, T_burn = 2000.0, T_meas = 30000.0, sample_every = 20.0,
                          seed = 7000s + np + round(Int, 100phi)))
     end
     rows, _ = run_batch(ps; tag = "fish")
