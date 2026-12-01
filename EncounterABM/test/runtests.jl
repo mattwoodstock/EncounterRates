@@ -44,3 +44,23 @@ end
     sighted = mean(summary_row(simulate(with(base; rho = 1.0, seed = s))).f for s in 1:2)
     @test sighted < blind
 end
+
+@testset "swimming physiology" begin
+    # defaults reproduce the single-speed model exactly (same RNG stream)
+    a = summary_row(simulate(Params(NP = 100, nu = 0.75, rho = 1.0, seed = 7, T_meas = 50.0)))
+    b = summary_row(simulate(Params(NP = 100, nu = 0.75, rho = 1.0, seed = 7, T_meas = 50.0,
+                                    uz_cruise = 1.0, burst_z = Inf, burst_p = Inf, phi = 1.0)))
+    @test a.captures == b.captures
+    # chase lock at speed parity is broken when predators give up
+    base = Params(NP = 50, nu = 1.0, rho = 1.0, T_meas = 100.0)
+    lock = summary_row(simulate(base))
+    giveup = summary_row(simulate(with(base; burst_z = 2.0, rest_z = 2.0)))
+    @test lock.frac_pursuit > 0.95
+    @test giveup.frac_pursuit < 0.9
+    # fast prey that tire (and cruise slowly) become catchable
+    fast = with(base; nu = 1.5, nu_cruise = 0.3)
+    @test summary_row(simulate(fast)).captures == 0
+    @test summary_row(simulate(with(fast; burst_p = 1.0, rest_p = 5.0))).captures > 0
+    # flight-initiation distance rescales the flee radius
+    @test EncounterABM.flee_radius(Params(rho = 2.0, phi = 0.25)) ≈ 0.5
+end

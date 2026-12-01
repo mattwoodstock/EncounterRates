@@ -107,7 +107,30 @@ function exp_gear()
     save("gear", rows)
 end
 
-const EXPERIMENTS = Dict("validation" => exp_validation, "timestep" => exp_timestep,
+# E5. Realistic piscivore (50 cm) – forage fish (10 cm) pair at surface daylight, scaled by
+# analysis/fish_scaling.py using the SwimmingIndividuals visual model (prey detect predators
+# 5× farther than vice versa). Unknown flight-initiation fraction phi sets rho_eff = 5 phi.
+# Speeds/endurance are illustrative (BL/s): predator burst 5, cruise 1; prey burst 10,
+# cruise 1; 15 s bursts, 60 s recovery; strike distance 0.2 predator BL; 3 s ingestion.
+function exp_fish()
+    ps = Params[]
+    L = 15.0
+    for phi in (0.05, 0.1, 0.2, 0.5, 1.0), nR3 in (0.003, 0.01, 0.03, 0.1, 0.3),
+        endurance in (true, false), s in 1:3
+        np = max(2, round(Int, nR3 * L^3))
+        push!(ps, Params(L = L, NZ = 10, NP = np, uz = 1.0, uz_cruise = 0.2,
+                         nu = 0.4, nu_cruise = 0.04, rho = 5.0, phi = phi,
+                         rc = 0.179, tau_h = 13.4, tau_z = 20.0, tau_p = 20.0,
+                         burst_z = endurance ? 67.1 : Inf, rest_z = endurance ? 268.3 : 0.0,
+                         burst_p = endurance ? 67.1 : Inf, rest_p = endurance ? 268.3 : 0.0,
+                         dt = 0.05, T_burn = 300.0, T_meas = 3000.0, sample_every = 5.0,
+                         seed = 7000s + np + round(Int, 100phi)))
+    end
+    rows, _ = run_batch(ps; tag = "fish")
+    save("fish", rows)
+end
+
+const EXPERIMENTS = Dict("fish" => exp_fish,"validation" => exp_validation, "timestep" => exp_timestep,
                          "factorial" => exp_factorial, "predators" => exp_predators,
                          "gear" => exp_gear)
 

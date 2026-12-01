@@ -14,13 +14,18 @@ DRAFT STATUS
 - Author list and affiliations carried over from the 2024 draft; confirm before circulating.
 - Results paragraphs marked [UPDATE] quote numbers from results/*.csv and must be
   regenerated if the experiments are re-run.
-- Target journal not yet chosen (candidates: Theoretical Ecology, The American Naturalist,
-  Ecological Modelling, Oikos). Length and format follow no journal yet.
+- TARGET JOURNALS (see docs/publication_strategy.md): Ecology Letters or The American
+  Naturalist (primary); Nature Ecology & Evolution / PNAS if the analytic approximations,
+  a stronger data test and an ecosystem-scale demonstration (SwimmingIndividuals closure)
+  are added; Methods in Ecology and Evolution / PLoS Comput Biol as fallback.
+- GAPS FOR HIGH IMPACT: (1) cleaner empirical test (FoRAGE result is mixed; see
+  Appendix S3); (2) closed-form approximations for p and t̄ₚ; (3) demonstrated
+  ecosystem consequence; (4) literature-sourced swimming and escape parameters.
 -->
 
 # Abstract
 
-Functional responses link individual foraging to population and food-web dynamics. They are almost always parameterised with an attack rate and a handling time that treat prey as passive particles. Yet prey detect predators and flee, and the outcome depends on who sees whom first and who is faster. We built a minimal, non-dimensional, three-dimensional individual-based model in which predators search, detect, pursue, capture and handle prey, and prey detect and evade predators. It has three properties that previous encounter models lacked together. Capture is detected in continuous time, so results do not depend on the time step. Without behaviour, the model reproduces the analytic ideal-gas encounter kernel exactly. And every pursuit is logged, so the emergent intake rate decomposes into a detection rate, a capture probability and a pursuit time. The decomposition gives a mechanistic Holling disc equation in which evasion enters through two channels: it lowers the effective attack rate by the capture probability p, and it lengthens the effective handling time by the pursuit cost per successful capture, t̄ₚ/p. Across a factorial design of prey escape speed, prey detection range and prey density, responses remained type II whenever prey were slower than predators. Which parameter changed depended on who detected whom first. When predators out-detected prey, evasion left the attack rate nearly unchanged but inflated the effective handling time up to five-fold. When prey out-detected predators, avoidance collapsed the attack rate by up to 99%. Sighted prey as fast as predators were never caught. Evasion also produced a predator-centred depletion halo in the prey field. Mean-field densities therefore overestimate the prey a predator actually experiences, a spatial-moment effect distinct from the variance (Jensen's inequality) effect. Raising predator density allowed groups of predators to capture prey faster than any single predator, a predator-dependent facilitation with no explicit cooperation. Finally, the same mechanics predict opposite consequences of prey behaviour for ambush and cruising foragers. Equivalently, they predict opposite consequences of fish behaviour for passive and active fishing gear. Prey behaviour is therefore not a nuisance term for the functional response. It sets the response's two parameters in predictable ways.
+Functional responses link individual foraging to population and food-web dynamics. They are almost always parameterised with an attack rate and a handling time that treat prey as passive particles. Yet prey detect predators and flee, and the outcome depends on who sees whom first and who is faster. We built a minimal, non-dimensional, three-dimensional individual-based model in which predators search, detect, pursue, capture and handle prey, and prey detect and evade predators. It has three properties that previous encounter models lacked together. Capture is detected in continuous time, so results do not depend on the time step. Without behaviour, the model reproduces the analytic mass-action encounter kernel exactly. And every pursuit is logged, so the emergent intake rate decomposes into a detection rate, a capture probability and a pursuit time. The decomposition gives a mechanistic Holling disc equation in which evasion enters through two channels: it lowers the effective attack rate by the capture probability p, and it lengthens the effective handling time by the pursuit cost per successful capture, t̄ₚ/p. Across a factorial design of prey escape speed, prey detection range and prey density, responses remained type II whenever prey were slower than predators. Which parameter changed depended on who detected whom first. When predators out-detected prey, evasion left the attack rate nearly unchanged but inflated the effective handling time up to five-fold. When prey out-detected predators, avoidance collapsed the attack rate by up to 99%. Sighted prey as fast as predators were never caught. Evasion also produced a predator-centred depletion halo in the prey field. Mean-field densities therefore overestimate the prey a predator actually experiences, a spatial-moment effect distinct from the variance (Jensen's inequality) effect. Raising predator density allowed groups of predators to capture prey faster than any single predator, a predator-dependent facilitation with no explicit cooperation. For a realistic piscivore–forage fish pair, predation persisted only when fish delayed flight until within the predator's detection range, a sharp threshold set by flight-initiation distance. Finally, the same mechanics predict opposite consequences of prey behaviour for ambush and cruising foragers. Equivalently, they predict opposite consequences of fish behaviour for passive and active fishing gear. Because these quantities are non-dimensional and trait-based, they provide a time-step-independent sub-grid closure for agent-based ecosystem models and ocean digital twins. Prey behaviour is therefore not a nuisance term for the functional response. It sets the response's two parameters in predictable ways.
 
 **Keywords:** functional response; encounter rate; predator–prey; pursuit–evasion; individual-based model; agent-based model; foraging mode; catchability
 
@@ -28,11 +33,11 @@ Functional responses link individual foraging to population and food-web dynamic
 
 The functional response, the intake rate of a consumer as a function of resource density, is the hinge between individual behaviour and the dynamics of populations and food webs [@holling1959; @holling1965]. In its most common (type II) form, $f(n) = an/(1 + ahn)$, it has two parameters: an attack rate $a$, the volume cleared per unit search time, and a handling time $h$. Food-web, size-spectrum and ecosystem models inherit these parameters, usually as fixed constants or allometric functions of body size [@blanchard2017; @kalinkat2013]. Where do $a$ and $h$ come from mechanistically, and what happens to them when prey are not passive?
 
-Classical encounter theory answers the first question for passive targets. If predators and prey move in straight lines at constant speeds $u$ and $v$ with random headings, the rate at which a predator comes within a radius $R$ of prey at density $n$ is $\beta n$, with $\beta = \pi R^2 \bar{w}(u,v)$, where $\bar{w}$ is the mean relative speed [@gerritsen1977]. This "ideal gas" model has been rederived across ecology, extended to diffusive and home-ranging movement, and used as a null model for encounter rates [@hutchinson2007; @visser2006; @gurarie2013; @martinezgarcia2020]. Under it, the attack rate increases with prey speed: fast prey run into predators more often.
+Classical encounter theory answers the first question for passive targets. If predators and prey move in straight lines at constant speeds $u$ and $v$ with random headings, the rate at which a predator comes within a radius $R$ of prey at density $n$ is $\beta n$, with $\beta = \pi R^2 \bar{w}(u,v)$, where $\bar{w}$ is the mean relative speed [@gerritsen1977]. We refer to this as the *mass-action encounter kernel*: it is the individual-level basis of the mass-action (law of mass action) encounter term in population models, and is the same result as Maxwell's collision rate for an ideal gas, an analogy reviewed by @hutchinson2007. It has been rederived across ecology, extended to diffusive and home-ranging movement, and used as a null model for encounter rates [@hutchinson2007; @visser2006; @gurarie2013; @martinezgarcia2020]. Under it, the attack rate increases with prey speed: fast prey run into predators more often.
 
-Real prey are not passive. Antipredator behaviour is ubiquitous, and its non-consumptive costs can rival direct predation [@lima1990; @preisser2005]. Kinematic analyses distinguish *avoidance*, positioning to stay out of a predator's sight before an attack, from *evasion*, escaping once attacked [@weihs1984; @domenici2011]. Both depend on the same two traits: how far each party can perceive the other, and their relative speed [@domenici2001]. Fast prey that detect predators early should be caught less often, the opposite of the ideal-gas prediction. How the passive and active effects of prey speed combine, and which functional-response parameter each one changes, has not been worked out. Statistical fits of functional responses to feeding data absorb behaviour into $a$ and $h$ without identifying it [@jeschke2002; @kiorboe2018].
+Real prey are not passive. Antipredator behaviour is ubiquitous, and its non-consumptive costs can rival direct predation [@lima1990; @preisser2005]. Kinematic analyses distinguish *avoidance*, positioning to stay out of a predator's sight before an attack, from *evasion*, escaping once attacked [@weihs1984; @domenici2011]. Both depend on the same two traits: how far each party can perceive the other, and their relative speed [@domenici2001]. Fast prey that detect predators early should be caught less often, the opposite of the mass-action prediction. How the passive and active effects of prey speed combine, and which functional-response parameter each one changes, has not been worked out. Statistical fits of functional responses to feeding data absorb behaviour into $a$ and $h$ without identifying it [@jeschke2002; @kiorboe2018].
 
-Individual-based (agent-based) models can represent these behaviours explicitly. Physics-inspired "group chase and escape" models show that collective pursuit produces rich spatial structure and can capture prey that outrun individual pursuers [@kamimura2010; @angelani2012; @janosov2017]. These studies focus on catch times in closed systems, not on functional responses at steady prey density. Ecological agent-based models, in turn, are often built so that encounter outcomes depend on the time step and spatial discretisation, and so cannot be compared with analytic theory. A model that is to say anything general about how behaviour shapes $a$ and $h$ must meet three requirements. It must reduce to the ideal-gas kernel when behaviour is switched off. Its encounter counts must converge as the time step shrinks. And its outputs must be decomposable into the steps of the predation sequence [@endler1991].
+Individual-based (agent-based) models can represent these behaviours explicitly. Physics-inspired "group chase and escape" models show that collective pursuit produces rich spatial structure and can capture prey that outrun individual pursuers [@kamimura2010; @angelani2012; @janosov2017]. These studies focus on catch times in closed systems, not on functional responses at steady prey density. Ecological agent-based models, in turn, are often built so that encounter outcomes depend on the time step and spatial discretisation, and so cannot be compared with analytic theory. A model that is to say anything general about how behaviour shapes $a$ and $h$ must meet three requirements. It must reduce to the mass-action kernel when behaviour is switched off. Its encounter counts must converge as the time step shrinks. And its outputs must be decomposable into the steps of the predation sequence [@endler1991].
 
 Here we build such a model. We then use it to ask: (1) how prey escape speed and detection range change the functional response; (2) whether the change is captured by a type II response whose parameters follow from measurable components of the predation sequence; (3) how evasion structures the prey field around predators, and what this implies for predictions of intake from mean prey density; and (4) how these results scale to multiple predators and to the contrast between stationary and cruising foraging modes, which in fisheries corresponds to passive and active fishing gear.
 
@@ -65,7 +70,7 @@ The model is described following the ODD protocol [@grimm2020]; the complete ODD
 
 ## Purpose and patterns
 
-The model generates functional responses from explicit search, detection, pursuit, evasion, capture and handling. It is evaluated against two patterns: the ideal-gas encounter kernel when behaviour is absent, and convergence of encounter counts as the time step decreases.
+The model generates functional responses from explicit search, detection, pursuit, evasion, capture and handling. It is evaluated against two patterns: the mass-action encounter kernel when behaviour is absent, and convergence of encounter counts as the time step decreases.
 
 ## Entities, state variables and scales
 
@@ -93,7 +98,7 @@ Each step, every agent first chooses a heading from the state at time $t$ (synch
 
 1. *Handling predators* do not move.
 2. *Searching predators* follow a correlated random walk: with probability $1-e^{-\Delta t/\tau_z}$ they draw a new isotropic heading. *Pursuing predators* (a prey within $R$) head straight at the nearest prey (pure pursuit).
-3. *Prey* with at least one predator within $\rho R$ flee along $-\sum_j \hat{\mathbf d}_j/d_j^2$, the negative gradient of an inverse-distance risk field, so that near and multiple threats are weighed. Other prey follow a correlated random walk. Prey flee at speed $\nu$ and cruise at speed $\nu$; separating cruise speed from escape speed is a planned extension.
+3. *Prey* with at least one predator within $\rho R$ flee along $-\sum_j \hat{\mathbf d}_j/d_j^2$, the negative gradient of an inverse-distance risk field, so that near and multiple threats are weighed. Other prey follow a correlated random walk. In experiments E0–E4, all agents use a single speed. In E5 (below), agents have separate cruise and burst speeds and limited endurance. Predators search at cruise speed and pursue at burst speed; after a maximum continuous burst they abandon the chase and cannot pursue again until a recovery time has passed. Prey flee at burst speed; once exhausted, they keep fleeing but only at cruise speed until recovered. Prey begin fleeing at a flight-initiation distance, a fraction $\varphi$ of their detection distance [@cooper2014], so the effective flee radius is $\rho_{\text{eff}} = \varphi\rho$.
 4. *Capture.* For every non-handling predator–prey pair, the separation is treated as moving linearly over the step. A capture occurs at the earliest time $s \in [0,\Delta t]$ at which the separation is $\le r_c$ (a swept-sphere test). Candidate captures are resolved in order of $s$, so each predator and each prey takes part in at most one capture per step.
 5. *Movement.* All agents move at their speed along their heading. A capturing predator stops at the contact point and begins handling. A captured prey is removed and reinserted at a uniformly random position, which holds prey density constant (a chemostat assumption).
 
@@ -109,6 +114,24 @@ After burn-in, we record captures per predator; the time each predator spends se
 * **E3 Predator density.** $N_Z$ = 1–80 at $n = 0.25$, $\rho = 1$, $\nu \in$ {0.5, 0.9, 1.1, 1.5}.
 * **E4 Foraging mode / fishing gear.** Collectors that do not pursue and have no handling time, with $r_c = 0.25$. Either stationary (ambush predator or passive gear such as gillnets and traps) or moving in straight lines at unit speed (cruising predator or towed gear). Prey ("fish") cruise and flee at speed $\nu$ and detect collectors at $\rho \in$ {0, 0.5, 1}.
 
+* **E5 Realistic fish pair.** A 50 cm piscivore and a 10 cm forage fish at surface daylight, scaled to model units with the visual model used in SwimmingIndividuals (Table 2). Detection ratio $\rho = 5$; flight-initiation fraction $\varphi \in$ {0.05, 0.1, 0.2, 0.5, 1}; five prey densities; with and without endurance limits (15 s bursts, 60 s recovery). Three replicates.
+
+**Table 2.** A piscivore–forage fish pair expressed in model units (from `analysis/fish_scaling.py`). Visual ranges follow the Aksnes–Giske model as implemented in SwimmingIndividuals [@woodstock2026; @aksnes1997], with contrast 0.3. Speeds, endurance and ingestion time are illustrative rules of thumb (body lengths, BL, per second) and must be replaced with species-specific values.
+
+| Quantity | Real units | Model units |
+|---|---|---|
+| Predator / prey length | 0.50 m / 0.10 m | — |
+| Predator detects prey (surface, noon) | 0.56 m | $R = 1$ |
+| Prey detects predator | 2.8 m | $\rho = 5.0$ |
+| Predator burst / cruise speed | 5 / 1 BL s⁻¹ (2.5 / 0.5 m s⁻¹) | 1 / 0.2 |
+| Prey burst / cruise speed | 10 / 1 BL s⁻¹ (1.0 / 0.1 m s⁻¹) | $\nu$ = 0.4 / 0.04 |
+| Time unit $R/u$ | 0.22 s | 1 |
+| Strike distance | 0.2 predator BL (0.10 m) | $r_c$ = 0.18 |
+| Ingestion time | 3 s | $\tau_h$ = 13.4 |
+| Burst endurance / recovery | 15 s / 60 s | 67 / 268 |
+| Prey density | 0.017–1.7 m⁻³ | $nR^3$ = 0.003–0.3 |
+| Predator detection range at 10 %, 1 %, 0.1 % of surface light | 0.18, 0.056, 0.018 m | $\rho$ stays 5 (both ranges scale with $\sqrt{I}$) |
+
 ## Analysis
 
 For each $(\nu, \rho)$ combination we fitted Eq. (2) to the mean intake rates across densities by weighted least squares. We also fitted the generalised response $f = an^q/(1 + ahn^q)$ [@real1977] to test for acceleration ($q > 1$). We compared fitted $a$ and $h$ with the mechanistic values $a = \lambda p/n$ (low densities) and $h = \tau_h + \bar t_p/p$ (high densities).
@@ -117,7 +140,7 @@ For each $(\nu, \rho)$ combination we fitted Eq. (2) to the mean intake rates ac
 
 ## The model reproduces encounter theory and is time-step robust
 
-With behaviour switched off and straight-line motion, simulated encounter rates matched the ideal-gas prediction $\pi r_c^2 \bar w n$ across prey speeds of 0–2, for both stationary and cruising collectors. Most combinations were within 4% of theory, and all were within 10% (Fig. 2a). With tortuous motion (persistence time 0.2, comparable to the encounter radius), rates fell to 36–88% of the ballistic value, as expected for diffusive encounters [@visser2006]. The swept capture test gave the same capture rate, within 4%, for time steps spanning a 32-fold range. A conventional endpoint test, which checks only positions at the end of each step, lost 12%, 39% and 69% of encounters at $\Delta t$ = 0.1, 0.2 and 0.4 (Fig. 2b). When predators pursued, both tests converged, because a chase continues until contact. The endpoint error is therefore largest for passive encounters, such as towed gear passing through fish, which are where it is hardest to detect.
+With behaviour switched off and straight-line motion, simulated encounter rates matched the mass-action prediction $\pi r_c^2 \bar w n$ across prey speeds of 0–2, for both stationary and cruising collectors. Most combinations were within 4% of theory, and all were within 10% (Fig. 2a). With tortuous motion (persistence time 0.2, comparable to the encounter radius), rates fell to 36–88% of the ballistic value, as expected for diffusive encounters [@visser2006]. The swept capture test gave the same capture rate, within 4%, for time steps spanning a 32-fold range. A conventional endpoint test, which checks only positions at the end of each step, lost 12%, 39% and 69% of encounters at $\Delta t$ = 0.1, 0.2 and 0.4 (Fig. 2b). When predators pursued, both tests converged, because a chase continues until contact. The endpoint error is therefore largest for passive encounters, such as towed gear passing through fish, which are where it is hardest to detect.
 
 ## Evasion reshapes the functional response along two distinct axes
 
@@ -125,7 +148,7 @@ Whenever prey were slower than predators ($\nu < 1$), the emergent functional re
 
 *Predator sees first ($\rho \le 1$): evasion acts on handling time.* With $\rho = 1$, the effective attack rate stayed within 3% of its value for stationary prey (3.13–3.30 vs. 3.22) up to $\nu$ = 0.75, and fell only to 2.61 at $\nu$ = 0.9. The effective handling time, however, rose from 2.3 (stationary prey) to 3.2, 3.9, 5.8 and 11.2 at $\nu$ = 0.25, 0.5, 0.75 and 0.9. That is a 4.9-fold increase with the physiological handling time unchanged ($\tau_h = 2$). The maximum intake rate fell correspondingly, from 0.40 to 0.087 captures per unit time. The decomposition shows why (Fig. 4). Capture probability stayed high ($p$ ≥ 0.75), but pursuit time increased steeply as the closing speed $1-\nu$ approached zero, and each successful capture carried the cost $\bar t_p/p$.
 
-*Prey see first ($\rho = 2$): avoidance acts on the attack rate.* When prey detected predators at twice the predators' detection range, they moved away before being detected. The detection kernel, and with it the attack rate, collapsed: $a$ = 1.38, 0.39 and 0.04 at $\nu$ = 0.25, 0.5 and 0.75, against 3.2 for passive prey. These are reductions of 57%, 88% and 99%. Prey speed thus has opposing effects. For blind prey it raised the detection kernel along the ideal-gas curve (Fig. 4a). For sighted prey it lowered capture probability and lengthened pursuit.
+*Prey see first ($\rho = 2$): avoidance acts on the attack rate.* When prey detected predators at twice the predators' detection range, they moved away before being detected. The detection kernel, and with it the attack rate, collapsed: $a$ = 1.38, 0.39 and 0.04 at $\nu$ = 0.25, 0.5 and 0.75, against 3.2 for passive prey. These are reductions of 57%, 88% and 99%. Prey speed thus has opposing effects. For blind prey it raised the detection kernel along the mass-action curve (Fig. 4a). For sighted prey it lowered capture probability and lengthened pursuit.
 
 For $\nu < 1$ the attack rate and handling time computed from the measured components ($a = \lambda p/n$ at low density; $h = \tau_h + \bar t_p/p$ at high density) matched the fitted type II parameters. The attack-rate discrepancy was 8% at most (median 2%), and the handling-time discrepancy 11% at most (Fig. S1). The exception was $\rho = 2$, where intake was far from saturation and $h$ was poorly constrained by the fits.
 
@@ -143,7 +166,11 @@ Increasing predator density 80-fold did not enable capture of faster prey: captu
 
 ## Opposite effects of prey behaviour on stationary and cruising collectors
 
-For collectors that do not pursue, the encounter rate of undetecting prey (fish) rose with prey speed, as ideal-gas theory predicts. The rise was 20-fold for stationary collectors and 1.9-fold for cruising collectors between $\nu$ = 0.1 and 1.5 (Fig. 7). Detection reversed the effect for cruising collectors: catch fell from 0.03 at $\nu$ = 0.1 to zero at $\nu \ge 0.75$. Prey that detected stationary collectors were never caught, at any speed.
+For collectors that do not pursue, the encounter rate of undetecting prey (fish) rose with prey speed, as the mass-action kernel predicts. The rise was 20-fold for stationary collectors and 1.9-fold for cruising collectors between $\nu$ = 0.1 and 1.5 (Fig. 7). Detection reversed the effect for cruising collectors: catch fell from 0.03 at $\nu$ = 0.1 to zero at $\nu \ge 0.75$. Prey that detected stationary collectors were never caught, at any speed.
+
+## A realistic piscivore–forage fish pair: flight-initiation distance sets a predation threshold
+
+For a 50 cm piscivore and a 10 cm forage fish (Table 2; Fig. 8), the outcome was governed by a single threshold. When fish began fleeing no farther away than the predator could detect them ($\rho_{\text{eff}} \le 1$), almost every detection ended in a capture ($p$ ≥ 0.99). Chases were short (0.2–0.3 s), and intake rose with density along a type II curve to about 800–960 captures per predator per hour at 1.7 fish m⁻³. That ceiling is set by the 3 s ingestion time alone, because satiation and digestion are not modelled here. When fish began fleeing beyond the predator's detection range ($\rho_{\text{eff}}$ = 2.5 or 5), no fish was ever captured at any density. The fish's burst speed (1.0 m s⁻¹) exceeds the predator's search speed (0.5 m s⁻¹), so a cruising predator never gets within its own detection range. Endurance limits never came into play (results identical with and without them), because chases lasted far less than the 15 s burst capacity. Below the threshold, predators lived inside a depletion halo. The number of fish within detection range was 10–62% of the uniform expectation.
 
 # Discussion
 
@@ -154,6 +181,10 @@ The functional response of a predator facing evasive prey remained type II, but 
 Two practical consequences follow. First, a handling time estimated from feeding trials with confined or passive prey will underestimate the field value whenever prey can flee. The discrepancy is largest when prey are nearly as fast as their predators, which is precisely the case for many size-matched pelagic interactions [@domenici2001]. Second, behavioural differences among prey types should appear in fitted functional responses as differences in the maximum intake rate if predators out-detect prey, and as differences in the attack rate if prey out-detect predators. That is a testable prediction for comparative functional-response data [@jeschke2002; @kiorboe2018].
 
 The response remained type II across all slower-than-predator scenarios. A behavioural route to type III, in which capture probability rises with prey density, did appear, but only for blind prey that outran predators, where it produced a sub-linear rather than sigmoid response. Type III responses therefore probably require mechanisms outside this model, such as prey switching, learning, refuges or adaptive foraging effort [@kiorboe2018].
+
+## When can a visual piscivore catch anything?
+
+Under the visual model used in SwimmingIndividuals, a forage fish sees a predator $L_{\text{pred}}/L_{\text{prey}}$ times farther than the predator sees the fish, at every light level, because both ranges scale with $\sqrt{I}$. If fish fled at first sight, cruising piscivores would never feed (Fig. 8). The model reduces this paradox to a simple condition. Predation requires that the predator either detects prey before they decide to flee ($\rho_{\text{eff}} < 1$), or searches faster than prey can escape. Real predators meet the first condition through crypsis and countershading, which lower their own contrast; through stalking and ambush; and by exploiting prey whose flight-initiation distance is economically shortened, by feeding, by schooling or because they misjudge risk [@ydenberg1986; @cooper2014]. These are all testable mechanisms. They also show that the flight-initiation distance, rather than detection distance, is the behavioural parameter that ecosystem models most need to estimate.
 
 ## Speed parity is a singular point
 
@@ -171,6 +202,20 @@ Collective capture of faster prey requires that pursuers surround or cut off the
 
 The same mechanics apply to any collector of mobile targets. For stationary collectors (ambush predators, and passive gear such as gillnets and traps), encounters are generated entirely by target movement, so more active prey are more catchable, unless they detect the collector. For cruising collectors (active foragers, towed gear), encounters are dominated by collector speed. Target speed contributes little when targets do not react, and strongly reduces catch when they do. This reproduces the classical contrast between sit-and-wait and widely foraging predators [@huey1981]. In fisheries terms, it predicts behaviourally opposite selectivity for passive and active gear: passive gear selects for activity and boldness [@arlinghaus2017], while active gear selects against individuals that are slow or detect the gear late. Since body size sets both swimming speed and detection range, this behavioural selectivity should combine with mesh-based size selectivity. Developing that link, together with catchability that changes with density, is the subject of a companion study.
 
+## From encounters to ecosystems: a sub-grid closure for agent-based ecosystem models and digital twins
+
+Agent-based ecosystem models are becoming fast enough to represent whole marine communities as super-individuals with explicit perception, movement and bioenergetics [@woodstock2026]. They cannot, however, resolve individual chases. Their time steps are minutes, their spatial cells are kilometres, and each agent represents a school. Encounter outcomes are therefore *sub-grid* processes, which must be parameterised in the same way that ocean models parameterise unresolved turbulence. SwimmingIndividuals illustrates the current state of the art. A predator detects prey within a visual range given by the Aksnes–Giske model, selects the most profitable target, and captures it if the travel time $d/(vL)$ fits within the time remaining in the step. Prey are passive in this step, so effectively $p = 1$ and the pursuit time is that of a stationary target. Yet the same visual model implies that a forage fish sees a predator five times longer than itself five times farther than the predator sees it (ρ = $L_{\text{pred}}/L_{\text{prey}}$; Table 2). In our results, that is exactly the regime in which avoidance collapses the attack rate.
+
+The decomposition in Eq. (1) supplies the missing closure, in three layers:
+
+1. **Availability:** the fraction of encounters lost to avoidance, $\lambda/\beta n$, which is a function of $(\nu, \rho_{\text{eff}})$.
+2. **Capture probability:** $p(\nu, \rho_{\text{eff}})$, replacing the implicit $p = 1$.
+3. **Pursuit cost:** $\bar t_p(\nu, \rho_{\text{eff}})$, replacing straight-line travel time.
+
+All three are non-dimensional, so a single pre-computed table (or a fitted emulator) applies to any predator–prey pair once body size, light and water clarity set $R$ and the speeds. A fourth term, the pair-correlation factor $g(r \le R)$, corrects the cell-mean prey density that grid-based components use: here, the mid-trophic resource groups that consume through a type II response. The closure is cheap (a table lookup per predator–prey pair per step) and time-step-independent by construction. It is also verifiable, because every entry traces back to an explicit simulation that reduces to the mass-action kernel.
+
+This matters most where ecosystem models are being pushed hardest: digital twins of the ocean. A digital twin couples a mechanistic model to continuous observations so that it can be updated, interrogated and used for scenario analysis [@dekoning2023]. That ambition places three requirements on every sub-model. It must be mechanistic, so that it extrapolates to novel conditions such as warming, shifted light regimes or altered size structure, rather than relying on statistically fitted constants. It must be scale-aware, so that it gives the same answer whatever time step and grid the twin runs at. And its states must be comparable with what is observed. Fixed functional-response parameters fail the first requirement. Endpoint-checked encounter rules fail the second (Fig. 2b). Trait-based closures built from explicit pursuit–evasion simulations meet all three. Their inputs (body length, swimming speed, light, water clarity) are themselves observable or modelled by the twin. Their intermediate quantities (capture success, chase duration, the depletion halo) are measurable with biologging, video and active acoustics. Encounter closures of this kind are therefore a necessary component of ecosystem digital twins that resolve individuals, not an optional refinement.
+
 ## Further implications
 
 Because swimming speed and detection range scale with body size, Eq. (2) predicts how attack rate and handling time should vary with predator–prey size ratio. This is a mechanistic basis for the allometric functional responses used in food-web models [@kalinkat2013]. Because predator and prey speeds can respond differently to temperature [@dell2014], warming should shift the speed ratio, with consequences that Eq. (2) makes explicit. Because handling time controls the stability of predator–prey dynamics [@rosenzweig1963], evasion-driven increases in effective handling time are predicted to be stabilising. Each of these is a direct, analytically tractable extension.
@@ -187,13 +232,40 @@ The model omits prey grouping, burst–coast swimming, endurance limits, protean
 
 All code, including the model (`EncounterABM`), experiment scripts, analysis and figures, is available at https://github.com/mattwoodstock/EncounterRates. Every simulation is seeded and reproducible.
 
+# Appendix S3. Model–data diagnostics
+
+This appendix collects the checks of the model against independent information. They are ordered from analytic theory to field data. Each states what was compared, the result, and what remains to be done.
+
+**D1. Analytic encounter theory.** Without behaviour, simulated encounter rates match the mass-action (Gerritsen–Strickler) kernel within 10% (mostly within 4%) for prey speeds 0–2, for both stationary and cruising collectors (Fig. 2a; `results/validation.csv`). Diffusive motion lowers rates as predicted for diffusive encounters [@visser2006].
+
+**D2. Numerical convergence.** Capture rates are independent of the time step within 4% over a 32-fold range when the swept test is used. An endpoint test loses up to 69% of encounters (Fig. 2b). This diagnostic applies to any ecosystem model that checks encounters only at the end of each step.
+
+**D3. Time-budget closure.** The intake rate rebuilt from the measured detection rate, capture probability and pursuit time (Eq. 1) matches the simulated rate in every run (unit test `time-budget identity`). Type II parameters derived from these components match fitted parameters within 8% (attack rate) and 11% (handling time) (Fig. S1).
+
+**D4. Comparative functional-response data (FoRAGE).** Eq. (2) predicts that pursuit cost inflates handling time only for prey that can flee, and increasingly so as prey approach predator size. We tested this with 2,393 type II fits from the FoRAGE database [@uiterwaal2022] (version 6). We regressed log handling time on log predator mass, log prey:predator mass ratio, prey mobility (mobile animal prey vs. eggs, pupae, algae and non-living food) and their interaction, plus arena dimensionality, with standard errors clustered by source (`analysis/forage_diagnostic.py`; Fig. S2). The difference in slopes between mobile and immobile prey was not significant across all predators (−0.10, 95% CI −0.29 to 0.09; 489 sources) or aquatic predators (+0.09, −0.16 to 0.33). It was positive, as predicted, for fish predators (+1.60, 0.16 to 3.03; p = 0.03), but that subset contains only 18 immobile-prey curves. Laboratory functional responses are measured in small arenas, which truncate chases. Their handling times are therefore expected to reflect ingestion and digestion rather than pursuit. A stronger test needs arena size as a covariate, or field estimates of chase duration and capture success.
+
+**D5. Emergent behaviour in real units (piscivore–forage fish pair, E5).** Below the flight-initiation threshold, the model predicts:
+
+| Emergent quantity | Model (E5, $\rho_{\text{eff}} \le 1$) | Observation to compare (to be compiled) |
+|---|---|---|
+| Capture success per detected fish | 0.99–1.00 | Field and laboratory attack success of piscivores, typically well below 1 |
+| Chase duration | 0.16–0.30 s | Duration of piscivore strikes (high-speed video) |
+| Fish within predator detection range, relative to uniform | 0.10–0.62 | Predator-centred "vacuoles" in forage fish schools (acoustics, video) |
+| Maximum intake (ingestion-limited) | ~960 fish h⁻¹ | Gut-limited daily ration (bioenergetics; much lower) |
+
+Capture success near 1 is the clearest mismatch. In the model, a detected fish that is slower than its pursuer at short range is always caught, because strike failure, last-moment manoeuvres and protean escape are absent. This diagnostic therefore identifies the most important missing process: a probability of capture at contact that is below 1 and depends on relative manoeuvrability [@domenici2011]. The intake ceiling shows that encounter-limited rates must be combined with gut- and digestion-limited rates [@jeschke2002]. SwimmingIndividuals does this through gut fullness [@woodstock2026].
+
+![](../figures/figS2_forage_handling.png)
+
+**Figure S2.** Handling time in FoRAGE functional responses against relative prey size, after adjusting for predator mass, for mobile (orange) and immobile (blue) prey. Lines are least-squares fits.
+
 # Figure captions
 
 **Figure 1.** [To be drawn] The predation sequence in the model: search, detection, pursuit, capture or escape, and handling, with the points at which prey avoidance and evasion act, and the components $\lambda$, $p$, $\bar t_p$ and $\tau_h$ of Eq. (1).
 
 ![](../figures/fig2_validation.png)
 
-**Figure 2.** Model validation. (a) Encounter rates of non-reacting agents, normalised by $\pi r_c^2 n$, compared with the ideal-gas prediction (lines) for cruising (blue) and stationary (orange) collectors; filled symbols ballistic, open symbols diffusive motion. (b) Capture rate relative to the converged value as a function of time step, for the swept and endpoint capture tests, with and without pursuit.
+**Figure 2.** Model validation. (a) Encounter rates of non-reacting agents, normalised by $\pi r_c^2 n$, compared with the mass-action prediction (lines) for cruising (blue) and stationary (orange) collectors; filled symbols ballistic, open symbols diffusive motion. (b) Capture rate relative to the converged value as a function of time step, for the swept and endpoint capture tests, with and without pursuit.
 
 ![](../figures/fig3_functional_responses.png)
 
@@ -201,7 +273,7 @@ All code, including the model (`EncounterABM`), experiment scripts, analysis and
 
 ![](../figures/fig4_decomposition.png)
 
-**Figure 4.** Decomposition of the functional response at low prey density ($n$ = 0.05): (a) detection kernel $\lambda/n$, with the ideal-gas kernel (dashed); (b) capture probability; (c) mean pursuit time; (d) effective attack rate relative to the ideal-gas kernel. Colours are prey detection ranges.
+**Figure 4.** Decomposition of the functional response at low prey density ($n$ = 0.05): (a) detection kernel $\lambda/n$, with the mass-action kernel (dashed); (b) capture probability; (c) mean pursuit time; (d) effective attack rate relative to the mass-action kernel. Colours are prey detection ranges.
 
 ![](../figures/fig5_spatial_structure.png)
 
@@ -213,9 +285,13 @@ All code, including the model (`EncounterABM`), experiment scripts, analysis and
 
 ![](../figures/fig7_foraging_mode_gear.png)
 
-**Figure 7.** Catch rates of non-pursuing collectors that are (a) stationary (ambush predators, passive gear) or (b) cruising (active foragers, towed gear), as functions of prey speed and prey detection range. The dashed line is the ideal-gas prediction without avoidance.
+**Figure 7.** Catch rates of non-pursuing collectors that are (a) stationary (ambush predators, passive gear) or (b) cruising (active foragers, towed gear), as functions of prey speed and prey detection range. The dashed line is the mass-action prediction without avoidance.
 
 ![](../figures/figS1_mechanistic_vs_fitted.png)
+
+![](../figures/fig8_fish_pair.png)
+
+**Figure 8.** Captures per predator per hour for a 50 cm piscivore and 10 cm forage fish (Table 2) as a function of forage fish density, for fish flight-initiation distances (FID) expressed in units of the predator's detection range. Crosses: no captures at FID ≥ 2.5 R.
 
 **Figure S1.** Attack rates and handling times computed from the measured components of Eq. (1), compared with fitted type II parameters ($\nu < 1$).
 

@@ -65,6 +65,13 @@ Base.@kwdef struct Params
     gr_rmax::Float64 = 3.0
     gr_nbins::Int = 30
     seed::Int = 1
+    # --- swimming physiology (defaults reproduce the single-speed model) ----------
+    uz_cruise::Float64 = -1.0  # predator search speed (<0 ⇒ uz); uz is the burst/pursuit speed
+    burst_z::Float64 = Inf     # max continuous pursuit (burst) time before the predator gives up
+    rest_z::Float64 = 0.0      # recovery after giving up: predator cannot pursue, cruises
+    burst_p::Float64 = Inf     # max continuous flight at escape speed nu
+    rest_p::Float64 = 0.0      # prey recovery: may only flee at cruise speed
+    phi::Float64 = 1.0         # flight-initiation distance as a fraction of prey detection radius
 end
 
 """
@@ -76,6 +83,9 @@ with(p::Params; kw...) = Params(; (f => getfield(p, f) for f in fieldnames(Param
 export with
 
 prey_cruise(p::Params) = p.nu_cruise < 0 ? p.nu : p.nu_cruise
+pred_cruise(p::Params) = p.uz_cruise < 0 ? p.uz : p.uz_cruise
+"Effective flight-initiation radius of prey (units of R)."
+flee_radius(p::Params) = p.phi * p.rho * p.R
 density(p::Params) = p.NP / p.L^3
 
 # ----------------------------------------------------------------------------
@@ -97,7 +107,8 @@ end
 """
     gs_kernel(R, u, v)
 
-Ballistic ("ideal gas") encounter kernel β = π R² ū (volume cleared per unit time).
+Ballistic mass-action encounter kernel β = π R² ū (volume cleared per unit time;
+Gerritsen & Strickler 1977; the ideal-gas collision rate of Hutchinson & Waser 2007).
 """
 gs_kernel(R, u, v) = π * R^2 * gs_mean_speed(u, v)
 
@@ -187,7 +198,7 @@ Run one replicate. Statistics are accumulated only during the measurement window
 function simulate(p::Params)
     rng = Xoshiro(p.seed)
     L, NZ, NP, dt = p.L, p.NZ, p.NP, p.dt
-    R, Rp, rc = p.R, p.rho * p.R, p.rc
+    R, Rp, rc = p.R, flee_radius(p), p.rc
     vcr = prey_cruise(p)
     pturn_z = isfinite(p.tau_z) ? 1 - exp(-dt / p.tau_z) : 0.0
     pturn_p = isfinite(p.tau_p) ? 1 - exp(-dt / p.tau_p) : 0.0
@@ -197,6 +208,9 @@ function simulate(p::Params)
     for k in 1:NZ; randdir!(ez, k, rng); end
     for k in 1:NP; randdir!(ep, k, rng); end
     hz = zeros(NZ)                       # handling time remaining
+    zb = zeros(NZ); zr = zeros(NZ)       # predator burst duration / rest remaining
+    pb = zeros(NP); pr = zeros(NP)       # prey flight duration / rest remaining
+    uzc = pred_cruise(p)
     vz = zeros(3, NZ); vp = zeros(3, NP) # velocities this step
     ep_on = falses(NZ); ep_t0 = zeros(NZ); ep_counted = falses(NZ)
 
@@ -269,14 +283,25 @@ function simulate(p::Params)
             if measuring
                 ep_on[j] ? (res.T_pursuit += dt) : (res.T_search += dt)
             end
-            if p.pursuit && inrange && dmin > 0
+            chasing = p.pursuit && inrange && dmin > 0 && zr[j] <= 0
+            if chasing
+                zb[j] += dt
+                if zb[j] > p.burst_z          # exhausted: give up and recover
+                    chasing = false; zr[j] = p.rest_z; zb[j] = 0.0
+                end
+            else
+                zb[j] = 0.0
+            end
+            zr[j] > 0 && (zr[j] = max(0.0, zr[j] - dt))
+            if chasing
                 ez[1, j] = D[1, j, inear] / dmin
                 ez[2, j] = D[2, j, inear] / dmin
                 ez[3, j] = D[3, j, inear] / dmin
             elseif pturn_z > 0 && rand(rng) < pturn_z
                 randdir!(ez, j, rng)
             end
-            vz[1, j] = p.uz * ez[1, j]; vz[2, j] = p.uz * ez[2, j]; vz[3, j] = p.uz * ez[3, j]
+            sz = chasing ? p.uz : uzc
+            vz[1, j] = sz * ez[1, j]; vz[2, j] = sz * ez[2, j]; vz[3, j] = sz * ez[3, j]
         end
 
         # --- prey decisions ----------------------------------------------------
@@ -305,7 +330,19 @@ function simulate(p::Params)
             if !fleeing && pturn_p > 0 && rand(rng) < pturn_p
                 randdir!(ep, i, rng)
             end
-            sp = fleeing ? p.nu : vcr
+            sp = vcr
+            if fleeing
+                if pr[i] <= 0
+                    sp = p.nu
+                    pb[i] += dt
+                    if pb[i] > p.burst_p          # exhausted: flee only at cruise speed
+                        pr[i] = p.rest_p; pb[i] = 0.0
+                    end
+                end
+            else
+                pb[i] = 0.0
+            end
+            pr[i] > 0 && (pr[i] = max(0.0, pr[i] - dt))
             vp[1, i] = sp * ep[1, i]; vp[2, i] = sp * ep[2, i]; vp[3, i] = sp * ep[3, i]
             if measuring
                 res.prey_time += dt
@@ -315,7 +352,7 @@ function simulate(p::Params)
 
         # --- capture detection (before moving) ---------------------------------
         empty!(cand)
-        reach = rc + (p.uz + max(p.nu, vcr)) * dt
+        reach = rc + (max(p.uz, uzc) + max(p.nu, vcr)) * dt
         @inbounds for i in 1:NP, j in 1:NZ
             hz[j] > 0 && continue
             dist[j, i] > reach && continue
@@ -358,6 +395,7 @@ function simulate(p::Params)
             if captured_p[i]           # respawn uniformly (constant prey density)
                 for k in 1:3; xp[k, i] = rand(rng) * L; end
                 randdir!(ep, i, rng)
+                pb[i] = 0.0; pr[i] = 0.0
             else
                 for k in 1:3; xp[k, i] = mod(xp[k, i] + vp[k, i] * dt, L); end
             end
@@ -392,6 +430,8 @@ function summary_row(res::Result)
     return (
         NZ = p.NZ, NP = p.NP, n = n, L = p.L, uz = p.uz, tau_z = p.tau_z,
         nu = p.nu, nu_cruise = prey_cruise(p), rho = p.rho, rc = p.rc,
+        uz_cruise = pred_cruise(p), burst_z = p.burst_z, rest_z = p.rest_z,
+        burst_p = p.burst_p, rest_p = p.rest_p, phi = p.phi,
         tau_h = p.tau_h, pursuit = p.pursuit, evasion = String(p.evasion),
         swept = p.swept, dt = p.dt, T_meas = T, seed = p.seed,
         captures = res.captures, f = f,
@@ -402,7 +442,7 @@ function summary_row(res::Result)
         frac_handle = res.T_handle / (p.NZ * T),
         f_identity = isnan(λ) || isnan(pc) ? NaN :
                      holling_from_components(λ, pc, tp, p.tau_h),
-        beta_gs = gs_kernel(p.R, p.uz, prey_cruise(p)),
+        beta_ma = gs_kernel(p.R, pred_cruise(p), prey_cruise(p)),
         local_mean = isempty(lc) ? NaN : mean(lc),
         local_var = isempty(lc) ? NaN : var(lc),
         local_expected = expected_local,

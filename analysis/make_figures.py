@@ -182,7 +182,7 @@ def fig_decomposition(g, fits, n_ref=0.05):
     fig, axes = plt.subplots(1, 4, figsize=(10, 2.7))
     nus = np.linspace(0, 1.5, 100)
     axes[0].plot(nus, np.pi * gs_mean_speed(1, nus), color=TEXT2, lw=1, ls="--",
-                 label="ideal gas (π R² ū)")
+                 label="mass-action kernel (π R² ū)")
     for c, rho in zip(cols, RHO_SHOW):
         s = d[d.rho == rho].sort_values("nu")
         lab = "blind" if rho == 0 else f"ρ = {rho:g}"
@@ -194,7 +194,7 @@ def fig_decomposition(g, fits, n_ref=0.05):
     axes[0].set(ylabel="detection kernel λ/n", xlabel="prey speed ν")
     axes[1].set(ylabel="capture probability p", xlabel="prey speed ν", ylim=(0, 1.05))
     axes[2].set(ylabel="mean pursuit time t̄ₚ", xlabel="prey speed ν", yscale="log")
-    axes[3].set(ylabel="attack rate / ideal-gas kernel", xlabel="prey speed ν", ylim=(0, None))
+    axes[3].set(ylabel="attack rate / mass-action kernel", xlabel="prey speed ν", ylim=(0, None))
     fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=6,
                fontsize=7, bbox_to_anchor=(0.5, 1.08))
     for ax, s in zip(axes, "abcd"):
@@ -290,7 +290,7 @@ def fig_gear():
     for ax, mode, uz, title in [(axes[0], "passive", 0.0, "stationary (ambush / passive gear)"),
                                 (axes[1], "active", 1.0, "cruising (active / towed gear)")]:
         ax.plot(nus, np.pi * 0.25**2 * gs_mean_speed(uz, nus) * 0.25, color=TEXT2, lw=1,
-                ls="--", label="ideal gas, no avoidance")
+                ls="--", label="mass action, no avoidance")
         for c, rho in zip(cols, rhos):
             s = g[(g["mode"] == mode) & (g.rho == rho)]
             ax.errorbar(s.nu, s["mean"], s["std"], fmt="o-", color=c, ms=4, lw=1.5,
@@ -302,6 +302,33 @@ def fig_gear():
         label_panel(ax, s)
     fig.tight_layout()
     fig.savefig(FIG / "fig7_foraging_mode_gear.png")
+    plt.close(fig)
+
+
+# -------------------------------------------------------------- Fig. 8 realistic fish pair
+def fig_fish(T_unit=0.2236, R_m=0.559):
+    f = pd.read_csv(RES / "fish.csv")
+    f = f[f.burst_z < 1e9]                       # endurance on (identical to off here)
+    f["rho_eff"] = f.rho * f.phi
+    g = f.groupby(["rho_eff", "n"]).f.mean().reset_index()
+    rhos = sorted(g.rho_eff.unique())
+    cols = ramp(len(rhos))
+    fig, ax = plt.subplots(figsize=(3.8, 3.0))
+    for c, r in zip(cols, rhos):
+        s = g[g.rho_eff == r]
+        y = s.f / T_unit * 3600
+        lab = f"FID = {r:g} R" + (" (no captures)" if (y == 0).all() else "")
+        ax.plot(s.n / R_m**3, np.where(y > 0, y, np.nan), "o-", color=c, ms=4, label=lab)
+        if (y == 0).all():
+            ax.plot(s.n / R_m**3, np.full(len(s), 1.0), "x", color=c, ms=5)
+    ax.set(xscale="log", yscale="log", xlabel="forage fish density (m⁻³)",
+           ylabel="captures per predator per hour")
+    ax.legend(fontsize=7, loc="upper left")
+    ax.text(0.98, 0.14, "× = zero captures (plotted at 1)", transform=ax.transAxes,
+            ha="right", fontsize=7, color=TEXT2)
+    ax.set_ylim(0.5, 5e3)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig8_fish_pair.png")
     plt.close(fig)
 
 
@@ -317,6 +344,8 @@ def main():
         fig_predators()
     if (RES / "gear.csv").exists():
         fig_gear()
+    if (RES / "fish.csv").exists():
+        fig_fish()
     print(fits.round(3).to_string())
 
 

@@ -1,0 +1,4 @@
+subset,n,n_sources,n_mobile,n_passive,slope_passive,slope_mobile,interaction,ci_low,ci_high,p_value,r2
+all predators,2393,489,2028,365,0.4925,0.396,-0.09646,-0.285,0.09207,0.316,0.3663
+aquatic predators,1337,264,1195,142,0.3294,0.4161,0.08672,-0.1606,0.334,0.4919,0.3815
+fish predators,356,62,338,18,-0.9359,0.6592,1.595,0.1608,3.029,0.02928,0.3834

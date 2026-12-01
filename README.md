@@ -12,11 +12,14 @@ PlanktonIndividuals-based code (`legacy/`).
 | Path | Contents |
 |---|---|
 | `EncounterABM/` | Julia package (standard library only): model, analytic benchmarks, tests |
-| `experiments/run_experiments.jl` | Runs experiments E0–E4 and writes `results/*.csv` |
+| `experiments/run_experiments.jl` | Runs experiments E0–E5 and writes `results/*.csv` |
 | `analysis/make_figures.py` | Fits and figures → `figures/*.png`, `results/fr_fits.csv` |
 | `manuscript/` | Manuscript draft (Markdown + BibTeX; render with pandoc) |
 | `docs/framework_review.md` | What was wrong with the original framework, and the fixes |
 | `docs/questions_for_author.md` | Open design and methodology decisions |
+| `docs/publication_strategy.md` | Target journals and what is needed for high impact |
+| `analysis/fish_scaling.py` | Maps a piscivore–forage fish pair to model units (SwimmingIndividuals visual model) |
+| `analysis/forage_diagnostic.py` | Model-vs-data test of the handling-time prediction with FoRAGE |
 | `legacy/` | Original 2023–24 code, outputs and draft (kept for reference) |
 
 ## Reproduce
@@ -32,6 +35,12 @@ julia -t auto --project=EncounterABM experiments/run_experiments.jl
 ```bash
 python3 analysis/make_figures.py
 ```
+
+```bash
+python3 analysis/forage_diagnostic.py /path/to/FoRAGE_V6_November_2026_sources_and_meta.csv
+```
+
+FoRAGE data: github.com/jpdelong/FoRAGE-database (archive: KNB doi:10.5063/F17H1GTQ); not redistributed here.
 
 ```bash
 cd manuscript && pandoc manuscript.md --citeproc -o manuscript.docx

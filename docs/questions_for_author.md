@@ -65,3 +65,20 @@ draft can keep moving while you decide.
     analogue)?
 15. Is compensation (population-level response to removals) in scope for Paper 2, or
     for a third paper coupling the ABM to a size-structured population model?
+
+## E. Added after the realism review (Dec 2026)
+
+16. **Speeds and endurance for the focal pair.** Table 2 uses rules of thumb (predator
+    burst 5 BL/s, prey burst 10 BL/s, cruise 1 BL/s, 15 s bursts, 60 s recovery). Do
+    you have species-specific values or preferred sources (e.g., for king mackerel and
+    a clupeid, to match SwimmingIndividuals' Gulf of America configuration)?
+17. **Flight-initiation fraction φ.** Under the SwimmingIndividuals visual model, prey see
+    predators L_pred/L_prey times farther than predators see prey, so whether predators
+    succeed depends almost entirely on φ. Are you aware of FID/alert-distance data for
+    forage fishes?
+18. **Contrast.** Predators are often countershaded (lower contrast than prey), which
+    lowers ρ. Should predator and prey contrasts differ in Table 2?
+19. **SwimmingIndividuals integration.** Should the closure (availability, capture
+    probability, pursuit time) be implemented in SwimmingIndividuals for this paper (the
+    ecosystem-consequence demonstration recommended in docs/publication_strategy.md),
+    or kept for the companion paper?
