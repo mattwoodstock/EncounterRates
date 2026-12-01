@@ -377,6 +377,31 @@ def fig_theory():
     plt.close(fig)
 
 
+# -------------------------------------------------------------- crepuscular window (E6)
+def fig_light():
+    d = pd.read_csv(RES / "light.csv")
+    g = d.groupby(["phi", "K", "c_prey", "I"]).captures_per_h.agg(["mean", "std"]).reset_index()
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), sharey=True)
+    combos = [(1.0, 1.0, "equal eyes, conspicuous prey"), (1.0, 0.5, "equal eyes, camouflaged prey"),
+              (10.0, 1.0, "large-eyed predator, conspicuous prey"),
+              (10.0, 0.5, "large-eyed predator, camouflaged prey")]
+    cols = [CAT[1], CAT[3], CAT[0], CAT[2]]
+    for ax, phi, title in [(axes[0], 0.1, "fish flee late (FID = 10% of detection)"),
+                           (axes[1], 0.2, "fish flee early (FID = 20% of detection)")]:
+        for c, (K, cp, lab) in zip(cols, combos):
+            s_ = g[(g.phi == phi) & (g.K == K) & (g.c_prey == cp)]
+            ax.errorbar(s_.I, s_["mean"], s_["std"], fmt="o-", color=c, ms=4, lw=1.5,
+                        capsize=0, label=lab)
+        ax.set(xscale="log", title=title, xlabel="irradiance (units of predator half-saturation)")
+    axes[0].set_ylabel("captures per predator per h")
+    axes[1].legend(fontsize=7, loc="upper left")
+    for ax, s_ in zip(axes, "ab"):
+        label_panel(ax, s_)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig10_crepuscular_window.png")
+    plt.close(fig)
+
+
 def main():
     fig_validation()
     fa = pd.read_csv(RES / "factorial.csv")
@@ -393,6 +418,8 @@ def main():
         fig_fish()
     if (RES / "theory_vs_sim.csv").exists():
         fig_theory()
+    if (RES / "light.csv").exists():
+        fig_light()
     print(fits.round(3).to_string())
 
 
