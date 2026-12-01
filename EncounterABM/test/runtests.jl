@@ -64,3 +64,15 @@ end
     # flight-initiation distance rescales the flee radius
     @test EncounterABM.flee_radius(Params(rho = 2.0, phi = 0.25)) ≈ 0.5
 end
+
+@testset "strike success" begin
+    base = Params(NP = 200, nu = 0.5, rho = 0.5, T_meas = 100.0, seed = 3)
+    @test strike_success(base) == 1.0
+    @test strike_success(with(base; omega = 1.0)) ≈ 0.5
+    r0 = summary_row(simulate(base))
+    @test r0.misses == 0
+    r1 = summary_row(simulate(with(base; omega = 1.0, rest_miss = 1.0)))
+    @test r1.misses > 0
+    @test isapprox(r1.strike_success_obs, 0.5; atol = 0.08)
+    @test r1.f < r0.f
+end

@@ -72,7 +72,15 @@ Base.@kwdef struct Params
     burst_p::Float64 = Inf     # max continuous flight at escape speed nu
     rest_p::Float64 = 0.0      # prey recovery: may only flee at cruise speed
     phi::Float64 = 1.0         # flight-initiation distance as a fraction of prey detection radius
+    # --- strike success (manoeuvrability) -----------------------------------------
+    omega::Float64 = 0.0       # prey/predator turning-rate ratio Ω = ν·(r_turn,pred/r_turn,prey); 0 ⇒ strikes always succeed
+    k_strike::Float64 = 4.0    # steepness of strike success p_s = 1/(1 + Ω^k)
+    rest_miss::Float64 = 0.0   # time after a missed strike during which the predator cannot strike or pursue
 end
+
+"""Probability that a strike at contact succeeds, given turning-rate ratio Ω."""
+strike_success(p::Params) = p.omega <= 0 ? 1.0 : 1 / (1 + p.omega^p.k_strike)
+export strike_success
 
 """
     with(p::Params; kwargs...)
@@ -183,6 +191,7 @@ mutable struct Result
     gr_pred_samples::Int
     prey_flee_time::Float64       # prey-time spent fleeing (fraction diagnostic)
     prey_time::Float64
+    misses::Int                   # failed strikes during measurement window
 end
 
 # ----------------------------------------------------------------------------
@@ -219,13 +228,14 @@ function simulate(p::Params)
 
     nb = p.gr_nbins; dr = p.gr_rmax / nb
     res = Result(p, 0, zeros(Int, NZ), 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0,
-                 Int[], zeros(nb), 0, 0.0, 0.0)
+                 Int[], zeros(nb), 0, 0.0, 0.0, 0)
 
     nsteps = round(Int, (p.T_burn + p.T_meas) / dt)
     nburn = round(Int, p.T_burn / dt)
     sample_stride = max(1, round(Int, p.sample_every / dt))
     cand = Tuple{Float64,Int,Int}[]
-    captured_p = falses(NP); captured_z = falses(NZ)
+    captured_p = falses(NP); captured_z = falses(NZ); missed_z = falses(NZ)
+    ps_strike = strike_success(p)
 
     for step in 1:nsteps
         t = step * dt
@@ -355,6 +365,7 @@ function simulate(p::Params)
         reach = rc + (max(p.uz, uzc) + max(p.nu, vcr)) * dt
         @inbounds for i in 1:NP, j in 1:NZ
             hz[j] > 0 && continue
+            (ps_strike < 1 && zr[j] > 0) && continue
             dist[j, i] > reach && continue
             wx = vp[1, i] - vz[1, j]; wy = vp[2, i] - vz[2, j]; wz = vp[3, i] - vz[3, j]
             s = p.swept ?
@@ -363,9 +374,15 @@ function simulate(p::Params)
             s >= 0 && push!(cand, (s, j, i))
         end
         sort!(cand; by = first)
-        fill!(captured_p, false); fill!(captured_z, false)
+        fill!(captured_p, false); fill!(captured_z, false); fill!(missed_z, false)
         for (s, j, i) in cand
-            (captured_p[i] || captured_z[j]) && continue
+            (captured_p[i] || captured_z[j] || missed_z[j]) && continue
+            if ps_strike < 1 && rand(rng) > ps_strike   # missed strike: prey escapes this contact
+                missed_z[j] = true
+                zr[j] = max(zr[j], p.rest_miss)
+                measuring && (res.misses += 1)
+                continue
+            end
             captured_p[i] = true; captured_z[j] = true
             # predator advances to the contact point, then stops to handle
             @inbounds for k in 1:3
@@ -432,6 +449,10 @@ function summary_row(res::Result)
         nu = p.nu, nu_cruise = prey_cruise(p), rho = p.rho, rc = p.rc,
         uz_cruise = pred_cruise(p), burst_z = p.burst_z, rest_z = p.rest_z,
         burst_p = p.burst_p, rest_p = p.rest_p, phi = p.phi,
+        omega = p.omega, k_strike = p.k_strike, rest_miss = p.rest_miss,
+        misses = res.misses,
+        strike_success_obs = res.captures + res.misses > 0 ?
+                             res.captures / (res.captures + res.misses) : NaN,
         tau_h = p.tau_h, pursuit = p.pursuit, evasion = String(p.evasion),
         swept = p.swept, dt = p.dt, T_meas = T, seed = p.seed,
         captures = res.captures, f = f,

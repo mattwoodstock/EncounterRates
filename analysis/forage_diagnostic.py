@@ -58,6 +58,13 @@ def load(path):
     m["log_ratio"] = np.log10(m.Mp / m.Mz)
     m["Dim"] = m["Dim"].astype(str)
     m["source"] = m["Source"].astype(str)
+    # arena linear scale relative to predator body length (length from mass, L ≈ (M/ρ)^(1/3),
+    # with M in g and a generic shape factor 0.01 g cm⁻³, i.e. L_cm = (M_g / 0.01)^(1/3))
+    a2 = pd.to_numeric(m["2DArenaSize_cm2"], errors="coerce")
+    a3 = pd.to_numeric(m["3DArenaSize _cm3"], errors="coerce")
+    m["arena_cm"] = np.where(a3.notna() & (a3 > 0), np.cbrt(a3), np.sqrt(a2))
+    m["pred_len_cm"] = np.cbrt((m.Mz / 1000) / 0.01)
+    m["log_rel_arena"] = np.log10(m.arena_cm / m.pred_len_cm)
     return m
 
 
@@ -74,6 +81,31 @@ def fit(m, label):
                 r2=mod.rsquared), mod
 
 
+def arena_test(m):
+    """Pursuit cost can only appear when the arena is large relative to the predator."""
+    d = m.dropna(subset=["log_rel_arena"])
+    d = d[np.isfinite(d.log_rel_arena)]
+    mod = smf.ols("log_h ~ log_Mz + C(Dim) + log_ratio * C(mob, Treatment('passive')) * log_rel_arena",
+                  data=d).fit(cov_type="cluster", cov_kwds={"groups": pd.factorize(d.source)[0]})
+    key = "log_ratio:C(mob, Treatment('passive'))[T.mobile]:log_rel_arena"
+    rows = [dict(test="3-way interaction (all predators)", n=len(d), estimate=mod.params[key],
+                 ci_low=mod.conf_int().loc[key, 0], ci_high=mod.conf_int().loc[key, 1],
+                 p_value=mod.pvalues[key])]
+    d = d.copy()
+    d["arena_tercile"] = pd.qcut(d.log_rel_arena, 3, labels=["small", "medium", "large"])
+    for t, dd in d.groupby("arena_tercile", observed=True):
+        if dd.mob.nunique() < 2 or (dd.mob == "passive").sum() < 10:
+            continue
+        r, _ = fit(dd, f"arena {t}")
+        rows.append(dict(test=f"mobile − immobile slope, {t} arenas (rel. size "
+                              f"{10**dd.log_rel_arena.min():.1f}–{10**dd.log_rel_arena.max():.0f} BL)",
+                         n=r["n"], estimate=r["interaction"], ci_low=r["ci_low"],
+                         ci_high=r["ci_high"], p_value=r["p_value"]))
+    out = pd.DataFrame(rows)
+    out.to_csv(ROOT / "results" / "forage_arena_test.csv", index=False, float_format="%.4g")
+    print(out.round(3).to_string())
+
+
 def main(path):
     m = load(path)
     rows, mods = [], {}
@@ -87,6 +119,7 @@ def main(path):
     out = pd.DataFrame(rows)
     out.to_csv(ROOT / "results" / "forage_handling_test.csv", index=False, float_format="%.4g")
     print(out.round(3).to_string())
+    arena_test(m)
 
     d, mod = mods["all predators"]
     fig, ax = plt.subplots(figsize=(3.6, 3.0))
