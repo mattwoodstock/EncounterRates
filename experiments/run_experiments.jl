@@ -131,36 +131,50 @@ function exp_fish()
     save("fish", rows)
 end
 
-# E6. Light, eye sensitivity and camouflage (crepuscular scenario). Mackerel–clupeid pair as
-# in E5. Visual ranges saturate with irradiance I (Aksnes & Utne 1997):
-#   predator detects prey:   R(I) = 0.839 m · sqrt(c_prey) · sqrt(I / (1 + I))
-#   prey detects predator:   r(I) = 4.50 m · sqrt(I / (K + I))
-# with I in units of the predator's half-saturation irradiance, K = prey/predator
-# half-saturation ratio (K = 10: large-eyed, dim-light-adapted predator), c_prey = relative
-# prey contrast (0.5: camouflaged prey), and rho_eff = phi · r / R. All quantities are
-# re-scaled to model units at each light level (time unit R/u changes with light).
+# E6. Light, eye size, camouflage and turbidity (crepuscular scenario). Mackerel–clupeid pair
+# as in E5. Visual range r follows Aksnes & Utne (1997):
+#     r² exp(c r) = C₀ A_target E′ · I / (K_e + I)
+# with beam attenuation c (m⁻¹), irradiance I in units of the PREY's half-saturation
+# irradiance, and eye size entering through K_e ∝ 1/A² (photon catch ∝ pupil area A²;
+# Nilsson et al. 2014): K_e,pred = 1/a_ratio², a_ratio = predator/prey pupil diameter.
+# Saturating ranges in clear water are calibrated to the SwimmingIndividuals visual model:
+# predator sees prey at 0.839 m · √c_prey (camouflage lowers C₀), prey see predator at 4.50 m.
 # A strike requires detection, so the strike radius is capped at the detection range.
+function visrange(rsat2, c, I, K)
+    S = rsat2 * I / (K + I)
+    c == 0 && return sqrt(S)
+    lo, hi = 0.0, sqrt(S)                 # r² e^{cr} = S has a unique root in (0, √S]
+    for _ in 1:80
+        m = (lo + hi) / 2
+        (m^2 * exp(c * m) < S) ? (lo = m) : (hi = m)
+    end
+    return (lo + hi) / 2
+end
+
+const LIGHTS = (0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 100.0)
+
 function exp_light()
-    ps = Params[]
+    ps = Params[]; meta = NamedTuple[]
     u = 7.65                                   # predator burst speed, m/s
-    for I in (0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 100.0), K in (1.0, 10.0),
-        c_prey in (1.0, 0.5), phi in (0.1, 0.2), s in 1:2
-        R = 0.839 * sqrt(c_prey) * sqrt(I / (1 + I))
-        r = 4.50 * sqrt(I / (K + I))
+    for I in LIGHTS, a_ratio in (1.0, 3.16), c_prey in (1.0, 0.5), phi in (0.1, 0.2),
+        c_att in (0.0, 0.5), s in 1:2
+        Kpred = 1 / a_ratio^2
+        R = visrange(0.839^2 * c_prey, c_att, I, Kpred)
+        r = visrange(4.50^2, c_att, I, 1.0)
         T = R / u                              # model time unit, s
-        Lbox = 15.87 / R                       # 200 prey at 0.05 m⁻³
-        push!(ps, Params(L = Lbox, NZ = 5, NP = 200, uz = 1.0, uz_cruise = 0.118,
+        push!(ps, Params(L = 15.87 / R, NZ = 5, NP = 200, uz = 1.0, uz_cruise = 0.118,
                          nu = 0.353, nu_cruise = 0.0588, rho = r / R, phi = phi,
                          rc = min(0.63, R) / R, tau_h = 120 / T, tau_z = 2 / T, tau_p = 2 / T,
                          burst_z = 15 / T, rest_z = 2400 / T, burst_p = 15 / T,
                          rest_p = 2400 / T, omega = 2.118, k_strike = 1.464,
                          rest_miss = 1 / T, dt = 0.02 / T, T_burn = 120 / T,
                          T_meas = 1800 / T, sample_every = 10 / T,
-                         seed = 9000s + round(Int, 100phi) + round(Int, 10K) + round(Int, 1000I)))
+                         seed = 9000s + round(Int, 100phi) + round(Int, 10a_ratio) +
+                                round(Int, 1000I) + round(Int, 100c_att)))
+        push!(meta, (I = I, pupil_ratio = a_ratio, c_prey = c_prey, phi = phi,
+                     c_att = c_att, R_m = R, r_prey_m = r))
     end
     rows, _ = run_batch(ps; tag = "light")
-    meta = [(I = I, K = K, c_prey = c, phi = ph) for I in (0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 100.0)
-            for K in (1.0, 10.0) for c in (1.0, 0.5) for ph in (0.1, 0.2) for s in 1:2]
     rows = [merge(r, m, (captures_per_h = r.captures / (r.NZ * 1800) * 3600,))
             for (r, m) in zip(rows, meta)]
     save("light", rows)
