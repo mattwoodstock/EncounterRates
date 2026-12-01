@@ -34,3 +34,12 @@
 3. Implement the closure in SwimmingIndividuals: capture probability and pursuit time replace the passive-prey travel time. Then report one ecosystem-level difference.
 4. Obtain literature values for burst and cruise speeds, endurance, and flight-initiation distance for the focal pair, with citations, to replace the illustrative values.
 5. Write Fig. 1 (the conceptual schematic) and the full ODD (Appendix S1).
+
+## Update (December 2026)
+
+Decision: Ecology Letters (Letter format), headline = perception order ("who sees whom first").
+Since the first assessment we added: closed-form theory (gap 2, done); literature-based
+empirical support for the threshold (light/turbidity, reaction distance, field encounter rates);
+an optics-based crepuscular scenario; a literature-parameterised mackerel–clupeid pair with an
+out-of-sample check of per-chase capture success. Remaining for a PNAS/NEE reach: a direct
+quantitative field test of the threshold, and the closure implemented in SwimmingIndividuals.

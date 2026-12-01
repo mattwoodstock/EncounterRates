@@ -3,6 +3,11 @@
 How does animal behaviour (prey escape speed and detection range) change predator–prey
 encounter rates and the parameters of the functional response?
 
+**Main result:** prey behaviour changes encounter rates only when prey react before predators
+detect them (flight-initiation distance > predator detection distance); otherwise it acts after
+the encounter, on capture probability and pursuit time. Large-eyed predators gain a twilight
+window in which they see prey first; turbidity removes the prey's long-range advantage.
+
 This repository contains a minimal, non-dimensional, 3D individual-based model
 (`EncounterABM`), the experiments and figures for the manuscript, and the original
 PlanktonIndividuals-based code (`legacy/`).
@@ -12,7 +17,7 @@ PlanktonIndividuals-based code (`legacy/`).
 | Path | Contents |
 |---|---|
 | `EncounterABM/` | Julia package (standard library only): model, analytic benchmarks, tests |
-| `experiments/run_experiments.jl` | Runs experiments E0–E5 and writes `results/*.csv` |
+| `experiments/run_experiments.jl` | Runs experiments (validation, timestep, factorial, predators, gear, fish, light) → `results/*.csv` |
 | `analysis/make_figures.py` | Fits and figures → `figures/*.png`, `results/fr_fits.csv` |
 | `manuscript/` | Manuscript draft (Markdown + BibTeX; render with pandoc) |
 | `docs/framework_review.md` | What was wrong with the original framework, and the fixes |
@@ -20,6 +25,8 @@ PlanktonIndividuals-based code (`legacy/`).
 | `docs/publication_strategy.md` | Target journals and what is needed for high impact |
 | `analysis/fish_scaling.py` | Maps a piscivore–forage fish pair to model units (SwimmingIndividuals visual model) |
 | `analysis/forage_diagnostic.py` | Model-vs-data test of the handling-time prediction with FoRAGE |
+| `analysis/theory.py` | Closed-form approximations (avoidance factor, pursuit time) vs simulations |
+| `analysis/fig1_schematic.py` | Figure 1 schematic |
 | `legacy/` | Original 2023–24 code, outputs and draft (kept for reference) |
 
 ## Reproduce
