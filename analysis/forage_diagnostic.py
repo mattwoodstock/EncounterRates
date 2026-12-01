@@ -136,7 +136,7 @@ def main(path):
     ax.grid(color="#e5e5e5", lw=0.6)
     ax.legend(frameon=False, fontsize=7)
     fig.tight_layout()
-    fig.savefig(ROOT / "figures" / "figS2_forage_handling.png", dpi=300)
+    fig.savefig(ROOT / "figures" / "figS7_forage_handling.png", dpi=300)
 
 
 if __name__ == "__main__":

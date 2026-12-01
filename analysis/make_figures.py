@@ -104,7 +104,7 @@ def fig_validation():
     ax.legend(fontsize=7, loc="lower left")
     label_panel(ax, "b")
     fig.tight_layout()
-    fig.savefig(FIG / "fig2_validation.png")
+    fig.savefig(FIG / "figS1_validation.png")
     plt.close(fig)
 
 
@@ -200,7 +200,7 @@ def fig_decomposition(g, fits, n_ref=0.05):
     for ax, s in zip(axes, "abcd"):
         label_panel(ax, s)
     fig.tight_layout()
-    fig.savefig(FIG / "fig4_decomposition.png")
+    fig.savefig(FIG / "figS2_decomposition.png")
     plt.close(fig)
 
 
@@ -222,7 +222,7 @@ def fig_mech_vs_fit(fits):
     for ax, s in zip(axes, "ab"):
         label_panel(ax, s)
     fig.tight_layout()
-    fig.savefig(FIG / "figS1_mechanistic_vs_fitted.png")
+    fig.savefig(FIG / "figS3_mechanistic_vs_fitted.png")
     plt.close(fig)
 
 
@@ -252,7 +252,7 @@ def fig_spatial(fa, n_ref=1.0, rho=1.0):
     for ax, s in zip(axes, "ab"):
         label_panel(ax, s)
     fig.tight_layout()
-    fig.savefig(FIG / "fig6_spatial_structure.png")
+    fig.savefig(FIG / "figS4_spatial_structure.png")
     plt.close(fig)
 
 
@@ -275,7 +275,7 @@ def fig_predators():
     for ax, s in zip(axes, "ab"):
         label_panel(ax, s)
     fig.tight_layout()
-    fig.savefig(FIG / "fig7_predator_density.png")
+    fig.savefig(FIG / "figS5_predator_density.png")
     plt.close(fig)
 
 
@@ -301,7 +301,7 @@ def fig_gear():
     for ax, s in zip(axes, "ab"):
         label_panel(ax, s)
     fig.tight_layout()
-    fig.savefig(FIG / "fig8_foraging_mode_gear.png")
+    fig.savefig(FIG / "figS6_foraging_mode_gear.png")
     plt.close(fig)
 
 
@@ -334,7 +334,7 @@ def fig_fish(T_unit=0.1097, R_m=0.839):
     for ax, s_ in zip(axes, "ab"):
         label_panel(ax, s_)
     fig.tight_layout()
-    fig.savefig(FIG / "fig9_fish_pair.png")
+    fig.savefig(FIG / "fig6_mackerel_clupeid.png")
     plt.close(fig)
 
 
@@ -373,7 +373,7 @@ def fig_theory():
     for ax, s_ in zip(axes, "ab"):
         label_panel(ax, s_)
     fig.tight_layout()
-    fig.savefig(FIG / "fig5_closed_form_theory.png")
+    fig.savefig(FIG / "fig4_closed_form_theory.png")
     plt.close(fig)
 
 
@@ -398,12 +398,40 @@ def fig_light():
     for ax, s_ in zip(axes, "ab"):
         label_panel(ax, s_)
     fig.tight_layout()
-    fig.savefig(FIG / "fig10_crepuscular_window.png")
+    fig.savefig(FIG / "fig5_crepuscular_window.png")
+    plt.close(fig)
+
+
+# -------------------------------------------------------------- Fig. 2 encounter vs capture
+def fig_encounter_vs_capture():
+    t = pd.read_csv(RES / "central_question_test.csv")
+    t = t[t.nu.isin([0.25, 0.5, 0.75, 0.9, 1.1, 1.25, 1.5])]
+    rhos = [0.25, 0.5, 1.0, 2.0]
+    cols = ramp(len(rhos))
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), sharey=True)
+    for ax, col, lo, hi, title in [(axes[0], "enc_ratio", "enc_lo", "enc_hi", "encounters (detections)"),
+                                   (axes[1], "cap_ratio", "cap_lo", "cap_hi", "captures")]:
+        for c, r in zip(cols, rhos):
+            s_ = t[t.rho == r].sort_values("nu")
+            ax.errorbar(s_.nu, s_[col], [s_[col] - s_[lo], s_[hi] - s_[col]], fmt="o-",
+                        color=c, ms=4, lw=1.5, capsize=0, label=f"ρ = {r:g}")
+        ax.axhline(1, color=TEXT2, lw=0.8)
+        ax.axvline(1, color=TEXT2, lw=0.8, ls=":")
+        ax.set(ylim=(0, 4.3), yticks=[0, 0.5, 1, 2, 3, 4], title=title, xlabel="prey speed ν")
+        ax.yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
+    axes[0].set_ylabel("rate relative to blind prey")
+    axes[0].legend(fontsize=7, title="prey flight radius", title_fontsize=7, loc="upper left")
+    for ax, s_ in zip(axes, "ab"):
+        label_panel(ax, s_)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig2_encounter_vs_capture.png")
     plt.close(fig)
 
 
 def main():
     fig_validation()
+    if (RES / "central_question_test.csv").exists():
+        fig_encounter_vs_capture()
     fa = pd.read_csv(RES / "factorial.csv")
     g, fits = fit_functional_responses(fa)
     fig_functional_response(g, fits)
