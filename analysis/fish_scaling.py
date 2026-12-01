@@ -32,13 +32,25 @@ def visual_range(L_obs, L_target, I_z):
     return min(np.sqrt(I_z * L_target**2 / (e_s * C**2)), r_max)
 
 
+# King mackerel (Scomberomorus cavalla) – clupeid (e.g. Spanish sardine), Gulf of America.
+# Sources (see manuscript Table 2):
+#   predator burst: strike velocities 3.3–15.8 BL/s, mean 8.5 (king mackerel feeding study)
+#   predator cruise: scombrid travel speeds 0.33–2.2 BL/s (use 1.0)
+#   prey burst: schooling herring escape up to 18 BL/s (Clupea harengus escape study)
+#   prey cruise: 1 BL/s (generic; unsourced)
+#   strike success per attack: ~0.25 (piscivore reviews: <25% to ~50%), used to calibrate k
+#   turning radius ∝ body length ⇒ Ω = ν · (L_pred / L_prey)
+#   endurance, recovery, strike distance, ingestion time: illustrative (unsourced)
 PAIR = dict(
-    L_pred=0.50, L_prey=0.10,           # m
-    pred_burst=5.0, pred_cruise=1.0,    # BL/s (illustrative)
-    prey_burst=10.0, prey_cruise=1.0,   # BL/s (illustrative)
-    burst_dur=15.0, rest=60.0,          # s (illustrative)
-    strike=0.2,                         # capture radius, predator BL
-    handling=3.0,                       # s, ingestion only (digestion excluded)
+    L_pred=0.90, L_prey=0.15,           # m
+    pred_burst=8.5, pred_cruise=1.0,    # BL/s
+    prey_burst=18.0, prey_cruise=1.0,   # BL/s
+    pred_burst_dur=5.0, pred_rest=30.0, # s (illustrative)
+    prey_burst_dur=1.0, prey_rest=10.0, # s (illustrative; fast-start is sub-second)
+    strike=0.2,                         # capture radius, predator BL (illustrative)
+    handling=3.0,                       # s, ingestion only (illustrative)
+    miss_rest=2.0,                      # s after a missed strike (illustrative)
+    strike_success=0.25,                # field calibration target
 )
 
 
@@ -47,15 +59,19 @@ def scale(I_z, phi, prey_density_m3, pair=PAIR):
     r_prey = visual_range(pair["L_prey"], pair["L_pred"], I_z)
     u = pair["pred_burst"] * pair["L_pred"]              # reference speed, m/s
     T = R / u                                              # time unit, s
+    nu = pair["prey_burst"] * pair["L_prey"] / u
+    omega = nu * pair["L_pred"] / pair["L_prey"]
+    k = np.log(1 / pair["strike_success"] - 1) / np.log(omega)
     return dict(
         I_z=I_z, R_m=R, r_prey_m=r_prey, time_unit_s=T,
         rho_detect=r_prey / R, phi=phi, rho_eff=phi * r_prey / R,
-        nu=pair["prey_burst"] * pair["L_prey"] / u,
-        nu_cruise=pair["prey_cruise"] * pair["L_prey"] / u,
+        nu=nu, nu_cruise=pair["prey_cruise"] * pair["L_prey"] / u,
         uz_cruise=pair["pred_cruise"] * pair["L_pred"] / u,
         rc=pair["strike"] * pair["L_pred"] / R,
         tau_h=pair["handling"] / T,
-        burst=pair["burst_dur"] / T, rest=pair["rest"] / T,
+        burst_z=pair["pred_burst_dur"] / T, rest_z=pair["pred_rest"] / T,
+        burst_p=pair["prey_burst_dur"] / T, rest_p=pair["prey_rest"] / T,
+        rest_miss=pair["miss_rest"] / T, omega=omega, k_strike=k,
         nR3=prey_density_m3 * R**3,
     )
 

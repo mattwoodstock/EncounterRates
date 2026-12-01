@@ -306,27 +306,33 @@ def fig_gear():
 
 
 # -------------------------------------------------------------- Fig. 8 realistic fish pair
-def fig_fish(T_unit=0.2236, R_m=0.559):
+def fig_fish(T_unit=0.110, R_m=0.839):
     f = pd.read_csv(RES / "fish.csv")
-    f = f[f.burst_z < 1e9]                       # endurance on (identical to off here)
-    f["rho_eff"] = f.rho * f.phi
-    g = f.groupby(["rho_eff", "n"]).f.mean().reset_index()
+    f["rho_eff"] = (f.rho * f.phi).round(2)
+    f["strike"] = f.omega > 0
+    g = f.groupby(["strike", "rho_eff", "n"]).f.mean().reset_index()
     rhos = sorted(g.rho_eff.unique())
     cols = ramp(len(rhos))
-    fig, ax = plt.subplots(figsize=(3.8, 3.0))
-    for c, r in zip(cols, rhos):
-        s = g[g.rho_eff == r]
-        y = s.f / T_unit * 3600
-        lab = f"FID = {r:g} R" + (" (no captures)" if (y == 0).all() else "")
-        ax.plot(s.n / R_m**3, np.where(y > 0, y, np.nan), "o-", color=c, ms=4, label=lab)
-        if (y == 0).all():
-            ax.plot(s.n / R_m**3, np.full(len(s), 1.0), "x", color=c, ms=5)
-    ax.set(xscale="log", yscale="log", xlabel="forage fish density (m⁻³)",
-           ylabel="captures per predator per hour")
-    ax.legend(fontsize=7, loc="upper left")
-    ax.text(0.98, 0.14, "× = zero captures (plotted at 1)", transform=ax.transAxes,
-            ha="right", fontsize=7, color=TEXT2)
-    ax.set_ylim(0.5, 5e3)
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), sharey=True)
+    for ax, strike, title in [(axes[0], False, "every strike succeeds"),
+                              (axes[1], True, "strike success calibrated (p_s = 0.25)")]:
+        for c, r in zip(cols, rhos):
+            s = g[(g.strike == strike) & (g.rho_eff == r)]
+            y = s.f / T_unit * 3600
+            zero = (y < 2).all()
+            lab = f"FID = {r:g} R" + (" (≈ no captures)" if zero else "")
+            if zero:
+                ax.plot(s.n / R_m**3, np.full(len(s), 1.0), "x", color=c, ms=5, label=lab)
+            else:
+                ax.plot(s.n / R_m**3, y, "o-", color=c, ms=4, label=lab)
+        ax.set(xscale="log", yscale="log", title=title, xlabel="clupeid density (m⁻³)",
+               ylim=(0.5, 3e3))
+    axes[0].set_ylabel("captures per predator per h")
+    axes[0].legend(fontsize=7, loc="upper left")
+    axes[1].text(0.98, 0.14, "× = (almost) no captures, plotted at 1", transform=axes[1].transAxes,
+                 ha="right", fontsize=7, color=TEXT2)
+    for ax, s_ in zip(axes, "ab"):
+        label_panel(ax, s_)
     fig.tight_layout()
     fig.savefig(FIG / "fig8_fish_pair.png")
     plt.close(fig)
