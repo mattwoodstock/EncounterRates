@@ -153,7 +153,9 @@ def boot_ratios(rep, B=300, seed=1):
                 return pd.concat([q.iloc[rng.integers(0, len(q), len(q))] for _, q in x.groupby("n")])
             lo, mx = low_and_max(rs(g)); blo, bmx = low_and_max(rs(base))
             xs.append(lo / blo); ys.append(mx / bmx)
-        out[tr + "|" + lv] = np.percentile(xs, [2.5, 97.5]).tolist() + np.percentile(ys, [2.5, 97.5]).tolist()
+        lo, mx = low_and_max(g); blo, bmx = low_and_max(base)
+        out[tr + "|" + lv] = (np.percentile(xs, [2.5, 97.5]).tolist() + np.percentile(ys, [2.5, 97.5]).tolist()
+                              + [lo / blo, mx / bmx])
     return out
 
 
@@ -171,14 +173,19 @@ def fig_trait_map(t, d, cis=None):
         ax = axes[k]; style(ax)
         ax.axhline(0, color=TEXT2, lw=0.7); ax.axvline(0, color=TEXT2, lw=0.7)
         ax.scatter(t.x, t.y, s=8, color=GREY, alpha=0.55, lw=0, zorder=1)
-        sub = t[t.key.isin(keys)]
+        sub = t[t.key.isin(keys)].copy()
+        if cis is not None:   # headline settings: plot the ten-replicate estimate with its interval
+            for i, r in sub.iterrows():
+                if r.key in cis:
+                    sub.loc[i, "x"] = np.log2(np.clip(cis[r.key][4], 2 ** LO, 2 ** HI))
+                    sub.loc[i, "y"] = np.log2(np.clip(cis[r.key][5], 2 ** YLO, 2 ** HI))
         for _, r in sub.iterrows():
             ax.scatter(r.x, r.y, s=20, marker=SHAPE_MARK.get(r["shape"], "o"), color=SERIES[0],
                        edgecolor="white", lw=0.8, zorder=3)
             if cis is not None and r.key in cis:
                 c = cis[r.key]
                 ax.plot(np.log2(np.clip(c[:2], 2 ** LO, 2 ** HI)), [r.y, r.y], color=SERIES[0], lw=1, zorder=2)
-                ax.plot([r.x, r.x], np.log2(np.clip(c[2:], 2 ** YLO, 2 ** HI)), color=SERIES[0], lw=1, zorder=2)
+                ax.plot([r.x, r.x], np.log2(np.clip(c[2:4], 2 ** YLO, 2 ** HI)), color=SERIES[0], lw=1, zorder=2)
         big = sub[(sub.x.abs() > 0.32) | (sub.y.abs() > 0.32)].sort_values(["y", "x"], ascending=False)
         small = sub[~sub.index.isin(big.index)]
         texts = []
