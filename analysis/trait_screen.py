@@ -82,7 +82,7 @@ def tornado(t, groups, colours, fname):
             ax.set_xlabel(f"log₂ change in {title}")
         else:
             ax.axvline(1, color=TEXT2, lw=0.8)
-            ax.set_xlabel("generalised exponent q (1 = type II)")
+            ax.set_xlabel("generalized exponent q (1 = type II)")
             ax.set_xlim(0.5, 5.2)
         ax.barh(y, v - (1 if col == "q" else 0), left=(1 if col == "q" else 0), color=cols,
                 height=0.7)
@@ -95,7 +95,7 @@ def tornado(t, groups, colours, fname):
     axes[0].set_yticks(y)
     axes[0].set_yticklabels(s.label, fontsize=6)
     handles = [plt.Rectangle((0, 0), 1, 1, color=colours[g]) for g in groups if g in set(s.group)]
-    fig.legend(handles, [g for g in groups if g in set(s.group)], loc="lower center",
+    fig.legend(handles, [g.replace("manoeuv", "maneuv") for g in groups if g in set(s.group)], loc="lower center",
                ncol=len(handles), frameon=False, fontsize=6.2, bbox_to_anchor=(0.5, -0.02))
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     save(fig, fname)

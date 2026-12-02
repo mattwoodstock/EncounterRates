@@ -1,0 +1,3 @@
+trait,level,dispersion,w_abrupt (capped linear),w_type II,w_type III,w_type IV (dome),q,best,p_q_eq_1
+type-1 response,no search image,1,9.806e-51,0.5461,0.3019,0.1519,0.9594,type II,0.2412
+type-1 response,search image,8.677,0.0001077,0.000434,0.9979,0.001544,1.529,"generalised, q > 1 (sigmoid)",2.163e-05

@@ -192,11 +192,21 @@ def switching_test():
     rows = []
     for s, g in d.groupby("search_image"):
         y = np.column_stack([g.c1, g.captures_type2])
-        m = sm.GLM(y, sm.add_constant(g.la), family=sm.families.Binomial()).fit(scale="X2")
+        m = sm.GLM(y, sm.add_constant(g.la), family=sm.families.Binomial()).fit()   # binomial variance (data underdispersed)
         b, se = m.params["la"], m.bse["la"]
         rows.append(dict(search_image=s, slope=b, lo=b - 1.96 * se, hi=b + 1.96 * se,
-                         p_slope_gt_1=stats.norm.sf((b - 1) / se), dispersion=m.scale))
+                         p_slope_gt_1=stats.norm.sf((b - 1) / se)))
     return pd.DataFrame(rows)
+
+
+def switching_shape():
+    d = pd.read_csv(RES / "switching.csv")
+    d = d[d.design == "fr"].copy()
+    d["captures"] = d.captures - d.captures_type2
+    d["n"] = d.n1 / d.L ** 3
+    d["trait"] = "type-1 response"
+    d["level"] = np.where(d.search_image < 1, "search image", "no search image")
+    return shape_selection(d)
 
 
 def gear_test():
@@ -204,7 +214,12 @@ def gear_test():
     d["off"] = np.log(d.NZ * d.T_meas)
     rows = []
     for mode, g in d.groupby("mode"):
-        g = g.assign(cap=g.captures + 0.5)       # continuity for all-zero cells
+        tot = g.groupby("response").captures.transform("sum")
+        zero = sorted(g.loc[tot == 0, "response"].unique())
+        for resp in zero:                        # no catch at any speed: not estimable
+            rows.append(dict(mode=mode, response=resp, slope_nu=np.nan, lo=np.nan, hi=np.nan,
+                             p=np.nan, interaction_F=np.nan, interaction_p=np.nan, note="no catch"))
+        g = g[tot > 0]
         full = smf.glm("captures ~ C(response) * nu", g, family=sm.families.Poisson(), offset=g.off).fit(scale="X2")
         red = smf.glm("captures ~ C(response) + nu", g, family=sm.families.Poisson(), offset=g.off).fit(scale="X2")
         F = (red.deviance - full.deviance) / (red.df_resid - full.df_resid) / full.scale
@@ -223,6 +238,7 @@ def main():
            "stats_factorial_glm": factorial_glm(), "stats_sensitivity_sign": sensitivity_sign()}
     if (RES / "switching.csv").exists():
         out["stats_switching"] = switching_test()
+        out["stats_switching_shape"] = switching_shape()
     if (RES / "gear_response.csv").exists():
         out["stats_gear"] = gear_test()
     for k, v in out.items():

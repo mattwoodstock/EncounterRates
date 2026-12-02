@@ -1,0 +1,7 @@
+mode,response,slope_nu,lo,hi,p,interaction_F,interaction_p,note
+active,attract,1.706,1.329,2.082,6.194e-19,23.24,2.162e-09,
+active,avoid,-5.954,-6.59,-5.317,4.343e-75,23.24,2.162e-09,
+active,none,0.4248,0.3564,0.4932,4.289e-34,23.24,2.162e-09,
+passive,avoid,,,,,,,no catch
+passive,attract,1.478,1.066,1.889,1.903e-12,0.004961,0.944,
+passive,none,1.423,1.197,1.649,5.403e-35,0.004961,0.944,

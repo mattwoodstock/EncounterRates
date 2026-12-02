@@ -82,7 +82,7 @@ FACETS = [
                          "predator search persistence|straight", "interception pursuit|—",
                          "handling time|0.5", "handling time|10", "predator density|5",
                          "predator density|80"]),
-    ("Manoeuvrability", ["predator turning radius|0.1", "predator turning radius|0.3",
+    ("Maneuverability", ["predator turning radius|0.1", "predator turning radius|0.3",
                          "turning radii 0.3 / 0.03|—", "turning radii + protean escape|—",
                          "turning radii + chase give-up|—", "optimal-angle escape|instant turns",
                          "optimal-angle escape|turning radii + give-up", "schooling|turning radii"]),
@@ -102,7 +102,7 @@ SHORT = {
     "schooling + confusion|—": "+ confusion", "schooling + confusion|miss pause 1": "+ confusion, costly miss",
     "schooling + alarm|—": "+ alarm", "schooling + alarm + confusion|—": "+ alarm + confusion",
     "schooling|flash expansion": "+ flash expansion", "schooling|fountain": "+ fountain",
-    "schooling|full repertoire": "+ all manoeuvres", "schooling|refuge 10": "+ refuge 10",
+    "schooling|full repertoire": "+ all maneuvers", "schooling|refuge 10": "+ refuge 10",
     "vigilance (solitary prey)|g = 2": "vigilance g 2", "vigilance (solitary prey)|g = 10": "vigilance g 10",
     "vigilance (schooling)|g = 0.5": "school + vigilance", "vigilance (schooling)|g = 0.5 + alarm": "school + vigil. + alarm",
     "predator chase endurance|1": "chase endurance 1", "predator chase endurance|3": "chase endurance 3",
@@ -220,7 +220,7 @@ def fig_shapes(d):
         ("Flight: type II", [("prey escape speed", "0.9", "speed 0.9"),
                                     ("prey flight-initiation radius", "2", "flight distance 2")]),
         ("Schooling: sublinear", [("schooling", "cohesive flight", "school"),
-                                  ("schooling", "full repertoire", "all manoeuvres")]),
+                                  ("schooling", "full repertoire", "all maneuvers")]),
         ("Refuges: type III", [("refuge (constant number)", "10", "10 places"),
                                        ("refuge (constant number)", "50", "50 places")]),
         ("Confusion: dome", [("schooling + confusion", "miss pause 1", "costly miss"),
@@ -259,7 +259,7 @@ def fig_realism(d):
                               ("predator turning radius", "0.1", "radius 0.1"),
                               ("predator turning radius", "0.3", "radius 0.3"),
                               ("turning radii 0.3 / 0.03", "—", "radius 0.3, agile prey (0.03)")]),
-        ("Prey manoeuvres", [("protean escape", "1.5", "protean, instant turns"),
+        ("Prey maneuvers", [("protean escape", "1.5", "protean, instant turns"),
                              ("turning radii + protean escape", "—", "protean, turning limits"),
                              ("optimal-angle escape", "instant turns", "optimal angle, instant turns"),
                              ("turning radii + chase give-up", "—", "turning limits + give-up"),
@@ -270,10 +270,10 @@ def fig_realism(d):
                                      ("satiation", "escape speed 0.9", "speed 0.9, gut limit"),
                                      ("refuge (constant number)", "10", "refuge 10, no gut limit"),
                                      ("satiation", "refuge 10", "refuge 10, gut limit")]),
-        ("School manoeuvres", [("schooling", "cohesive flight", "school"),
+        ("School maneuvers", [("schooling", "cohesive flight", "school"),
                                ("schooling", "flash expansion", "+ flash expansion"),
                                ("schooling", "fountain", "+ fountain"),
-                               ("schooling", "full repertoire", "+ all manoeuvres"),
+                               ("schooling", "full repertoire", "+ all maneuvers"),
                                ("schooling", "turning radii", "+ turning limits")]),
         ("Vigilance (many eyes)", [("vigilance (solitary prey)", "g = 2", "solitary, g 2"),
                                    ("vigilance (solitary prey)", "g = 10", "solitary, g 10"),
@@ -289,7 +289,7 @@ def fig_realism(d):
         for i, (tr, lv, lab) in enumerate(items):
             curve(ax, d, tr, lv, lab, SERIES[i])
         ax.set_xscale("log"); ax.set_title(title, loc="left")
-        lo, hi = ax.get_ylim(); ax.set_ylim(min(0, lo), hi * (1.75 if title == "Prey manoeuvres" else 1.45))
+        lo, hi = ax.get_ylim(); ax.set_ylim(min(0, lo), hi * (1.75 if title == "Prey maneuvers" else 1.45))
         ax.legend(loc="upper left", fontsize=6, handlelength=1.4)
         letter(ax, "abcdef"[k])
     for ax in axes[1]:

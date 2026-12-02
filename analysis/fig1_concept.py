@@ -1,7 +1,7 @@
-"""Fig. 1: where each behaviour acts in the predation sequence and which part of the
+"""Fig. 1: where each behavior acts in the predation sequence and which part of the
 functional response it changes.
 
-    python3 analysis/fig1_concept.py   → figures/Fig1_where_behaviour_acts.{png,tiff,pdf}
+    python3 analysis/fig1_concept.py   → figures/Fig1_where_behavior_acts.{png,tiff,pdf}
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -74,7 +74,7 @@ def main():
             a.text(1.02, 0.6, "dome", color=WES[3], fontsize=6, transform=a.transAxes)
             a.text(1.02, 0.35, "abrupt", color=WES[4], fontsize=6, transform=a.transAxes)
             a.text(1.02, 0.1, "type II", color=GREY, fontsize=6, transform=a.transAxes)
-    save(fig, "Fig1_where_behaviour_acts")
+    save(fig, "Fig1_where_behavior_acts")
 
 
 if __name__ == "__main__":
