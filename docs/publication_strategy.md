@@ -51,3 +51,8 @@ time-step independence, decomposition into functional-response parameters) with 
 order as the main ecological insight rather than a law. Claims tempered; sensitivity analysis
 added (Table S1). Open question for the authors: Ecology Letters versus a methods-forward
 submission to Methods in Ecology and Evolution (see docs/reviewer_report_ecology_letters.md).
+
+Decisions (December 2026): target Ecology Letters; keep the title "Separating encounter from
+capture: an individual-based framework linking predator and prey movement to functional
+responses"; keep both applications (light/eye-size scenario, mackerel–clupeid pair) in the main
+text as illustrative sections.

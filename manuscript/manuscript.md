@@ -12,7 +12,7 @@ link-citations: true
 <!--
 AUTHOR NOTES (remove before submission)
 - Target: Ecology Letters (Letter; ≤5,000 words main text, ≤6 figures). Backup: The American
-  Naturalist; a methods-forward version would also suit Methods in Ecology and Evolution.
+  Naturalist. Decisions recorded in docs/publication_strategy.md.
   See docs/publication_strategy.md and docs/reviewer_report_ecology_letters.md.
 - Author list and affiliations carried over from the 2024 draft; confirm before circulating.
 - references.bib flags three entries whose volume/pages could not be verified
