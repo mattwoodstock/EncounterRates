@@ -352,7 +352,7 @@ def fig_fish(T_unit=0.1097, R_m=0.839):
                ylim=(0.5, 100))
     axes[0].set_ylabel("captures per predator per h")
     axes[0].legend(fontsize=7, loc="center right", bbox_to_anchor=(1.0, 0.45))
-    axes[1].text(0.98, 0.24, "× and + = (almost) no captures, plotted near 1", transform=axes[1].transAxes,
+    axes[1].text(0.98, 0.36, "× and + = (almost) no captures, plotted near 1", transform=axes[1].transAxes,
                  ha="right", fontsize=7, color=TEXT2)
     for ax, s_ in zip(axes, "ab"):
         label_panel(ax, s_)
