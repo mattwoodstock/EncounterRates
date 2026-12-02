@@ -163,9 +163,9 @@ def fig_functional_response(g, fits):
     cols = ramp(len(NU_SHOW))
     nn = np.logspace(-2.1, 0.4, 100)
     for ax, rho in zip(top, RHO_SHOW):
-        for c, nu in zip(cols, NU_SHOW):
+        for c, nu, mk in zip(cols, NU_SHOW, ["o", "o", "o", "o", "s", "^"]):
             d = g[(g.rho == rho) & np.isclose(g.nu, nu)].sort_values("n")
-            ax.plot(d.n, d.f, "o", color=c, ms=3.5, label=f"{nu:g}")
+            ax.plot(d.n, d.f, mk, color=c, ms=3.5 if mk == "o" else 4, label=f"{nu:g}")
             ft = fits[(fits.rho == rho) & np.isclose(fits.nu, nu)]
             if len(ft) and np.isfinite(ft.a_fit.iloc[0]) and nu < 1:
                 ax.plot(nn, type2(nn, ft.a_fit.iloc[0], ft.h_fit.iloc[0]), color=c, lw=1.5)
@@ -336,7 +336,7 @@ def fig_fish(T_unit=0.1097, R_m=0.839):
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), sharey=True)
     for ax, strike, title in [(axes[0], False, "every strike succeeds"),
                               (axes[1], True, "strike success calibrated (p_s = 0.25)")]:
-        for c, r in zip(cols, rhos):
+        for k, (c, r) in enumerate(zip(cols, rhos)):
             s = g[(g.strike == strike) & (g.rho_eff == r)]
             y = s.f / T_unit * 3600
             zero = (y < 2).all()
@@ -344,12 +344,13 @@ def fig_fish(T_unit=0.1097, R_m=0.839):
             if zero:
                 ax.plot(s.n / R_m**3, np.full(len(s), 1.0), "x", color=c, ms=5, label=lab)
             else:
-                ax.plot(s.n / R_m**3, y, "o-", color=c, ms=4, label=lab)
+                ax.plot(s.n / R_m**3, y, "o-" if k == 0 else "s--", color=c, ms=4 if k == 0 else 3.5,
+                        lw=2.2 if k == 0 else 1.4, label=lab, zorder=3 + k)
         ax.set(xscale="log", yscale="log", title=title, xlabel="clupeid density (m⁻³)",
                ylim=(0.5, 100))
     axes[0].set_ylabel("captures per predator per h")
-    axes[0].legend(fontsize=7, loc="upper left")
-    axes[1].text(0.98, 0.14, "× = (almost) no captures, plotted at 1", transform=axes[1].transAxes,
+    axes[0].legend(fontsize=7, loc="center right", bbox_to_anchor=(1.0, 0.45))
+    axes[1].text(0.98, 0.24, "× = (almost) no captures, plotted at 1", transform=axes[1].transAxes,
                  ha="right", fontsize=7, color=TEXT2)
     for ax, s_ in zip(axes, "ab"):
         label_panel(ax, s_)
