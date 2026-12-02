@@ -204,7 +204,7 @@ The trait screen showed that traits differed in which part of the functional res
 
 ![](../figures/Fig4_trait_map.png)
 
-**Figure 4.** Change in intake at the two lowest prey densities (x; log₂ ratio to baseline) against change in maximum intake (y; log₂ ratio to baseline) for every simulated setting, highlighting (a) prey flight, (b) refuges and vigilance, (c) schooling, (d) predator traits, (e) manoeuvrability and (f) satiation (blue) against all other settings (grey). Marker shape gives the curve shape with the highest QAICc weight; lines give bootstrap 95% intervals from ten-replicate runs. Settings within ±25% of baseline on both axes are listed in each panel; points on the left or bottom edge lie beyond the axis limits.
+**Figure 4.** Change in intake at the two lowest prey densities (x; log₂ ratio to baseline) against change in maximum intake (y; log₂ ratio to baseline) for every simulated setting, highlighting (a) prey flight, (b) refuges and vigilance, (c) schooling, (d) predator traits, (e) manoeuvrability and (f) satiation (blue) against all other settings (grey). Marker shape gives the curve shape with the highest QAICc weight; lines give bootstrap 95% intervals from ten-replicate runs. Numbers identify settings, listed in the key below the panels together with settings within ±25% of baseline on both axes; points on the left or bottom edge lie beyond the axis limits.
 
 Physiological limits on flight interacted with prey density through the predator's ability to wait out an escape. With slow cruising, prey that could sustain escape speed for only 1 time unit before 10 units of recovery shortened the effective handling time to 0.58 (0.56–0.60) of baseline and raised maximum intake 1.7-fold, whereas an endurance of 5 units left handling time unchanged (1.00; 0.96–1.03). This threshold arose because most chases at the baseline lasted about 3.5 units, so prey with an endurance of 5 rarely tired before a chase ended, whereas prey with an endurance of 1 tired in most chases. The outcome mirrors the contrast between burst and sustained swimming in fishes, in which burst speeds can be maintained only for seconds before recovery [@beamish1978]. Predator chase endurance acted in the opposite direction: an endurance of 1 unit lowered the attack rate to 0.46 (0.40–0.52) and raised the effective handling time 2.4-fold (2.30–2.53). Abandoned chases lowered the attack rate because predators recovering from a failed chase could not begin new ones, and they raised the effective handling time because time spent in failed chases was not converted into captures. Capture probability under limited predator endurance declined from 0.32 at the lowest prey density to 0.13–0.18 at the highest, which made the response significantly sublinear at an endurance of 3 ($q$ = 0.83, $P$ = 0.008). Endurance limits therefore modulated the curve through both parameters, in a direction set by whether predator or prey tired first.
 
@@ -408,7 +408,9 @@ The full trait screen is shown as bar charts of the change in attack rate, maxim
 
 **Figure S6.** Log₂ change in fitted attack rate and maximum intake relative to the baseline, and the generalised exponent $q$ (dashed line at $q = 1$), for (a) prey, predator and environmental traits and (b) manoeuvrability, satiation, school manoeuvres and vigilance settings, with comparison settings in grey; settings without a meaningful exponent are labelled by shape.
 
-![](../figures/FigS7_curve_gallery.png)
+![](../figures/FigS7a_curve_gallery.png)
+
+![](../figures/FigS7b_curve_gallery.png)
 
 **Figure S7.** Intake against prey density for every simulated setting (blue) with the baseline (grey), on common axes; panel titles give the setting and the curve shape with the highest QAICc weight. Planar (2D) settings use prey per unit area.
 
