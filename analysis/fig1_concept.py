@@ -18,7 +18,7 @@ PREY, PRED, GROUP, ENV = WES[0], WES[1], WES[2], WES[4]
 STAGES = [
     ("Search", [("search speed, persistence", PRED), ("predator density", PRED),
                 ("2D or 3D habitat", ENV), ("light, turbidity", ENV)]),
-    ("Detection", [("prey flight-initiation distance", PREY), ("predator eye size; prey contrast", ENV),
+    ("Detection", [("prey flight-initiation distance", PREY), ("eye size, prey contrast", ENV),
                    ("vigilance (many eyes)", GROUP), ("refuges", GROUP), ("schooling", GROUP),
                    ("search image (switching)", PRED)]),
     ("Pursuit", [("escape speed, cruise speed", PREY), ("reaction latency", PREY),
@@ -43,13 +43,13 @@ def main():
             ax.add_patch(FancyArrowPatch((x + w + 0.02, 3.625), (x + w + gap - 0.02, 3.625),
                                          arrowstyle="-|>", mutation_scale=7, lw=0.8, color=TEXT2))
         for i, (t, c) in enumerate(traits):
-            ax.text(x + 0.05, 3.0 - i * 0.36, "■ ", color=c, fontsize=5.5, va="top")
-            ax.text(x + 0.2, 3.0 - i * 0.36, t, color=TEXT, fontsize=5.4, va="top")
+            ax.text(x + 0.05, 3.0 - i * 0.36, "■ ", color=c, fontsize=6, va="top")
+            ax.text(x + 0.2, 3.0 - i * 0.36, t, color=TEXT, fontsize=6, va="top")
     ax.text(0.0, 4.4, "a", fontsize=8.5, fontweight="bold", va="top")
     for k, (lab, c) in enumerate([("prey trait", PREY), ("predator trait", PRED),
                                   ("group or refuge", GROUP), ("environment", ENV)]):
         ax.text(4.2 + k * 1.45, 0.0, "■ ", color=c, fontsize=6, va="top")
-        ax.text(4.35 + k * 1.45, 0.0, lab, color=TEXT2, fontsize=5.8, va="top")
+        ax.text(4.35 + k * 1.45, 0.0, lab, color=TEXT2, fontsize=6.2, va="top")
     # (b) what each group of stages changes
     n = np.logspace(-2, 0.4, 80)
     def t2(a, h, q=1.0):
@@ -70,10 +70,10 @@ def main():
         if k == 0:
             a.text(-0.12, 1.42, "b", transform=a.transAxes, fontsize=8.5, fontweight="bold")
         if k == 2:
-            a.text(1.02, 0.85, "type III", color=GROUP, fontsize=5.4, transform=a.transAxes)
-            a.text(1.02, 0.6, "dome", color=WES[3], fontsize=5.4, transform=a.transAxes)
-            a.text(1.02, 0.35, "abrupt", color=WES[4], fontsize=5.4, transform=a.transAxes)
-            a.text(1.02, 0.1, "type II", color=GREY, fontsize=5.4, transform=a.transAxes)
+            a.text(1.02, 0.85, "type III", color=GROUP, fontsize=6, transform=a.transAxes)
+            a.text(1.02, 0.6, "dome", color=WES[3], fontsize=6, transform=a.transAxes)
+            a.text(1.02, 0.35, "abrupt", color=WES[4], fontsize=6, transform=a.transAxes)
+            a.text(1.02, 0.1, "type II", color=GREY, fontsize=6, transform=a.transAxes)
     save(fig, "Fig1_where_behaviour_acts")
 
 

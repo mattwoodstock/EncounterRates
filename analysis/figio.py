@@ -1,16 +1,18 @@
 """Figure export for Ecology Letters (Wiley): 600 dpi PNG and LZW-compressed TIFF, plus vector PDF.
 
 Sizes follow Wiley guidance (80–180 mm wide): single column 82 mm, double column 173 mm.
-Text is set at 6–8 pt at final size.
+Text is set at 6–8 pt at final size; save() raises any smaller text to MIN_PT.
 """
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.text import Text
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 FIG = ROOT / "figures"
 DPI = 600
+MIN_PT = 6.0                                # smallest text size at final print size
 MM = 1 / 25.4
 SINGLE, DOUBLE = 82 * MM, 173 * MM          # figure widths in inches
 
@@ -26,6 +28,10 @@ def save(fig, stem):
     """Write figures/<stem>.png, figures/tiff/<stem>.tiff and figures/pdf/<stem>.pdf."""
     (FIG / "tiff").mkdir(parents=True, exist_ok=True)
     (FIG / "pdf").mkdir(parents=True, exist_ok=True)
+    small = 0
+    for t in fig.findobj(Text):              # enforce the minimum text size
+        if t.get_text() and t.get_fontsize() < MIN_PT:
+            t.set_fontsize(MIN_PT); small += 1
     png = FIG / f"{stem}.png"
     fig.savefig(png, dpi=DPI)
     fig.savefig(FIG / "pdf" / f"{stem}.pdf")
@@ -33,5 +39,6 @@ def save(fig, stem):
     im.save(FIG / "tiff" / f"{stem}.tiff", compression="tiff_lzw", dpi=(DPI, DPI))
     w_mm = im.width / DPI * 25.4
     flag = "" if 75 <= w_mm <= 180 else "  <-- outside 80–180 mm"
-    print(f"{stem}: {w_mm:.0f} × {im.height / DPI * 25.4:.0f} mm at {DPI} dpi{flag}")
+    print(f"{stem}: {w_mm:.0f} × {im.height / DPI * 25.4:.0f} mm at {DPI} dpi{flag}"
+          + (f"  ({small} text items raised to {MIN_PT:g} pt)" if small else ""))
     plt.close(fig)

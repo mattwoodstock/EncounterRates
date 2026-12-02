@@ -70,7 +70,7 @@ def tornado(t, groups, colours, fname):
     s["_o"] = s.group.map(order)
     s = s.sort_values(["_o", "trait", "level"], kind="stable")
     y = np.arange(len(s))[::-1]
-    fig, axes = plt.subplots(1, 3, figsize=(DOUBLE, 0.13 * len(s) + 0.9), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(DOUBLE, 0.15 * len(s) + 0.9), sharey=True)
     cols = s.group.map(colours)
     for ax, col, title in [(axes[0], "a_ratio", "attack rate a"),
                            (axes[1], "fmax_ratio", "maximum intake"),
@@ -89,11 +89,11 @@ def tornado(t, groups, colours, fname):
         if col == "q":                       # dome-shaped responses have no meaningful q
             for yi, sh in zip(y, s["shape"].values):
                 if sh in ("dome (type IV)", "abrupt saturation", "no predation"):
-                    ax.text(1.05, yi, sh, va="center", fontsize=5.4, color=TEXT2)
+                    ax.text(1.05, yi, sh, va="center", fontsize=6, color=TEXT2)
         ax.grid(axis="x", color="#e5e5e5", lw=0.6)
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_yticks(y)
-    axes[0].set_yticklabels(s.label, fontsize=5.6)
+    axes[0].set_yticklabels(s.label, fontsize=6)
     handles = [plt.Rectangle((0, 0), 1, 1, color=colours[g]) for g in groups if g in set(s.group)]
     fig.legend(handles, [g for g in groups if g in set(s.group)], loc="lower center",
                ncol=len(handles), frameon=False, fontsize=6.2, bbox_to_anchor=(0.5, -0.02))

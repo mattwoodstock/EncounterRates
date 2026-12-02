@@ -40,7 +40,7 @@ a,h,q,fmax,dome,shape,trait,level,group,crowding,captures,a_ratio,h_ratio,fmax_r
 2.912,5.933,0.9603,0.165,False,type II,turning radii + protean escape,—,manoeuvrability,,10463,0.924,1.039,0.9797,turning radii + protean escape|—,-0.04492,-0.02957
 0.05155,25.35,0.4658,0.03067,False,sublinear,turning radii + chase give-up,—,manoeuvrability,,1170,0.01636,4.441,0.1821,turning radii + chase give-up|—,-3.066,-2.457
 3.432,4.216,0.9889,0.2316,False,type II,optimal-angle escape,instant turns,manoeuvrability,,14139,1.089,0.7385,1.375,optimal-angle escape|instant turns,0.2487,0.4595
-0.0003451,1000,,0.0005833,True,type II,optimal-angle escape,turning radii + give-up,manoeuvrability,,27,0.0001095,175.2,0.003464,optimal-angle escape|turning radii + give-up,-6.886,-4.5
+0.0003451,1000,,0.0005833,True,no predation,optimal-angle escape,turning radii + give-up,manoeuvrability,,27,0.0001095,175.2,0.003464,optimal-angle escape|turning radii + give-up,-6.886,-4.5
 7.464,19.13,,0.05058,False,abrupt saturation,satiation,—,satiation,,4506,2.369,3.35,0.3003,satiation|—,-0.06711,-1.735
 4.749,18.99,,0.05025,False,sigmoid (type III),satiation,escape speed 0.9,satiation,,4302,1.507,3.327,0.2984,satiation|escape speed 0.9,-0.4324,-1.745
 14.79,19.44,,0.051,False,abrupt saturation,satiation,blind prey,satiation,,4597,4.693,3.405,0.3028,satiation|blind prey,0.06121,-1.723

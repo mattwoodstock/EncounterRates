@@ -48,7 +48,8 @@ def load():
                 "generalised, q < 1 (sublinear)": "sublinear", "type IV (dome)": "dome (type IV)",
                 "abrupt (capped linear)": "abrupt saturation", "no predation": "no predation"}
         m = dict(zip(q.trait + "|" + q.level, q.best.map(name)))
-        t["shape"] = t.key.map(m).fillna(t["shape"])
+        keep = t["shape"] == "no predation"
+        t.loc[~keep, "shape"] = t.key.map(m)[~keep].fillna(t["shape"][~keep])
     return d, t
 
 
@@ -163,8 +164,9 @@ def fig_trait_map(t, d, cis=None):
     t["x"] = np.log2(np.clip(t.key.map(r.lo_ratio).astype(float), 2 ** LO, 2 ** HI))
     t["y"] = np.log2(np.clip(t.key.map(r.max_ratio).astype(float), 2 ** YLO, 2 ** HI))
     t.to_csv(RES / "trait_map_points.csv", index=False, float_format="%.4g")
-    fig, axes = plt.subplots(2, 3, figsize=(DOUBLE, 5.3), sharex=True, sharey=True)
+    fig, axes = plt.subplots(2, 3, figsize=(DOUBLE, 6.4), sharex=True, sharey=True)
     axes = axes.ravel()
+    keylines = []
     for k, (title, keys) in enumerate(FACETS):
         ax = axes[k]; style(ax)
         ax.axhline(0, color=TEXT2, lw=0.7); ax.axvline(0, color=TEXT2, lw=0.7)
@@ -177,28 +179,21 @@ def fig_trait_map(t, d, cis=None):
                 c = cis[r.key]
                 ax.plot(np.log2(np.clip(c[:2], 2 ** LO, 2 ** HI)), [r.y, r.y], color=SERIES[0], lw=1, zorder=2)
                 ax.plot([r.x, r.x], np.log2(np.clip(c[2:], 2 ** YLO, 2 ** HI)), color=SERIES[0], lw=1, zorder=2)
-        big = sub[(sub.x.abs() > 0.32) | (sub.y.abs() > 0.32)]
+        big = sub[(sub.x.abs() > 0.32) | (sub.y.abs() > 0.32)].sort_values(["y", "x"], ascending=False)
         small = sub[~sub.index.isin(big.index)]
-        texts = [ax.text(r.x, r.y, SHORT.get(r.key, r.key), fontsize=5.6, color=TEXT)
-                 for _, r in big.iterrows()]
-        if len(small):
-            names = [SHORT.get(k, k) for k in small.key]
-            lines, cur = [], ""
-            for nm in names:
-                add = nm if not cur else cur + ", " + nm
-                if len(add) > 34:
-                    lines.append(cur + ","); cur = nm
-                else:
-                    cur = add
-            lines.append(cur)
-            ax.text(0.02, 0.98, "Within ±25% of baseline:\n" + "\n".join(lines), transform=ax.transAxes,
-                    fontsize=5.2, color=TEXT2, va="top", ha="left")
+        texts = []
+        for num, (_, r) in enumerate(big.iterrows(), start=1):
+            texts.append(ax.text(r.x, r.y, str(num), fontsize=6.5, color=TEXT, fontweight="bold"))
         try:
             from adjustText import adjust_text
             adjust_text(texts, ax=ax, arrowprops=dict(arrowstyle="-", color=TEXT2, lw=0.4),
-                        expand=(1.15, 1.3))
+                        expand=(1.6, 1.8), force_text=(0.4, 0.6))
         except ImportError:
             pass
+        key = "; ".join(f"{n} {SHORT.get(k_, k_)}" for n, k_ in enumerate(big.key, start=1))
+        if len(small):
+            key += "; within ±25% of baseline: " + ", ".join(SHORT.get(k_, k_) for k_ in small.key)
+        keylines.append(f"({'abcdef'[k]}) {key}")
         ax.set_title(title, loc="left")
         letter(ax, "abcdef"[k])
         ax.set_xlim(LO - 0.3, HI + 0.3); ax.set_ylim(YLO - 0.3, HI + 0.3)
@@ -210,8 +205,12 @@ def fig_trait_map(t, d, cis=None):
     hs = [Line2D([], [], ls="", marker=mk, color=SERIES[0], ms=4) for mk in SHAPE_MARK.values()]
     hs += [Line2D([], [], ls="", marker="o", color=GREY, ms=3), Line2D([], [], color=SERIES[0], lw=1)]
     labs = list(SHAPE_MARK.keys()) + ["all other settings", "95% bootstrap interval"]
-    fig.legend(hs, labs, loc="lower center", ncol=4, fontsize=6, bbox_to_anchor=(0.5, -0.06))
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.25, 1, 1))
+    fig.legend(hs, labs, loc="upper center", ncol=8, fontsize=6, bbox_to_anchor=(0.5, 0.245),
+               handletextpad=0.3, columnspacing=0.9)
+    import textwrap
+    body = "\n".join(textwrap.fill(k_, 165, subsequent_indent="      ") for k_ in keylines)
+    fig.text(0.01, 0.205, body, fontsize=6, va="top", ha="left", color=TEXT, linespacing=1.25)
     save(fig, "Fig4_trait_map")
 
 
@@ -243,7 +242,7 @@ def fig_shapes(d):
             s = d[(d.trait == tr) & (d.level == lv)].assign(r=lambda x: x.f * x.NZ / x.NP).groupby("n").r.mean()
             bot.plot(s.index, s, "-", marker="o", ms=3.2, color=col)
         top.set_title(title, loc="left"); top.set_ylim(0, top.get_ylim()[1] * 1.55)
-        top.legend(loc="upper left", fontsize=5.6, handlelength=1.4)
+        top.legend(loc="upper left", fontsize=6, handlelength=1.4)
         bot.set_xscale("log"); top.set_xscale("log"); bot.set_yscale("log")
         bot.set_xlabel("prey density")
         letter(top, "abcde"[c]); letter(bot, "fghij"[c])
@@ -291,7 +290,7 @@ def fig_realism(d):
             curve(ax, d, tr, lv, lab, SERIES[i])
         ax.set_xscale("log"); ax.set_title(title, loc="left")
         lo, hi = ax.get_ylim(); ax.set_ylim(min(0, lo), hi * (1.75 if title == "Prey manoeuvres" else 1.45))
-        ax.legend(loc="upper left", fontsize=5.6, handlelength=1.4)
+        ax.legend(loc="upper left", fontsize=6, handlelength=1.4)
         letter(ax, "abcdef"[k])
     for ax in axes[1]:
         ax.set_xlabel("prey density")
@@ -342,16 +341,16 @@ def fig_measurement():
                 axes[0].plot(N0, Ne / N0, "-", color=SERIES[k], lw=1)
         axes[0].set(xscale="log", xlabel="initial prey number", ylabel="proportion eaten",
                     title="Depletion trials (one predator)")
-        axes[0].legend(fontsize=5.4, loc="upper right")
+        axes[0].legend(fontsize=6, loc="upper right")
         # (b) recovered parameters
         f = fits.reset_index()
         x = np.arange(len(f)); w = 0.38
         axes[1].bar(x - w / 2, f.a_rogers, w, color=SERIES[0], label="depletion (Rogers)")
         axes[1].bar(x + w / 2, f.a_replacement, w, color=GREY, label="replacement design")
         axes[1].set_xticks(x, [s.replace("refuge (constant number) 10", "refuge 10") for s in f.setting],
-                           rotation=35, ha="right", fontsize=5.6)
+                           rotation=35, ha="right", fontsize=6)
         axes[1].set(ylabel="attack rate a", title="Recovered attack rate")
-        axes[1].legend(fontsize=5.4, loc="upper left")
+        axes[1].legend(fontsize=6, loc="upper left")
         axes[1].grid(axis="x", visible=False)
     # (c, d) switching
     if (RES / "switching.csv").exists() and "lock" not in str(RES / "switching.csv"):
@@ -365,7 +364,7 @@ def fig_measurement():
         axes[2].plot([0, 1], [0, 1], "--", color=TEXT2, lw=0.8)
         axes[2].set(xlabel="proportion of type 1 available", ylabel="proportion of type 1 in diet",
                     title="Predator switching")
-        axes[2].legend(fontsize=5.4, loc="upper left")
+        axes[2].legend(fontsize=6, loc="upper left")
         fr = d[d.design == "fr"].copy(); fr["f1"] = fr.c1 / (fr.NZ * fr.T_meas); fr["n"] = fr.n1 / fr.L ** 3
         for k, (si, g) in enumerate(fr.groupby("search_image")):
             m = g.groupby("n").f1.mean()
@@ -373,7 +372,7 @@ def fig_measurement():
                          label="no search image" if si == 1 else "search image")
         axes[3].set(xscale="log", xlabel="type-1 density (type 2 fixed)", ylabel="type-1 intake",
                     title="Type-1 functional response")
-        axes[3].legend(fontsize=5.4, loc="upper left")
+        axes[3].legend(fontsize=6, loc="upper left")
     else:
         pending(axes[2], "Predator switching:\nresults pending")
         pending(axes[3], "Type-1 functional response\nwith switching: results pending")
@@ -388,7 +387,7 @@ def fig_measurement():
                         color={"none": GREY, "avoid": SERIES[3], "attract": SERIES[0]}[resp],
                         label=f"{resp}" + ("" if resp == "none" else f", {rho:g} R"))
             ax.set(xlabel="prey speed", ylabel="catch per gear unit per time unit", title=title)
-            ax.legend(fontsize=5.2, loc="upper left")
+            ax.legend(fontsize=6, loc="upper left")
     else:
         pending(axes[4], "Stationary gear × prey response:\nresults pending")
         pending(axes[5], "Towed gear × prey response:\nresults pending")
@@ -401,25 +400,28 @@ def fig_measurement():
 # ------------------------------------------------------------- Fig. S7: curve gallery
 def fig_gallery(d, t):
     keys = list(t.key)
-    n = len(keys); ncol = 8; nrow = int(np.ceil(n / ncol))
-    fig, axes = plt.subplots(nrow, ncol, figsize=(DOUBLE, 1.05 * nrow + 0.3), sharex=True)
     base = d[d.trait == "baseline"].groupby("n").f.mean()
-    for ax, k in zip(axes.ravel(), keys):
-        tr, lv = k.split("|")
-        g = d[(d.trait == tr) & (d.level == lv)].groupby("n").f.mean()
-        ax.plot(base.index, base.values, color=GREY, lw=1)
-        ax.plot(g.index, g.values, "-o", color=SERIES[0], lw=0.8, ms=1.6)
-        ax.set_xscale("log")
-        sh = t.set_index("key").loc[k, "shape"]
-        ax.set_title(f"{SHORT.get(k, tr + ('' if lv == '—' else ' ' + lv))}\n{sh}", fontsize=4.6,
-                     fontweight="normal", pad=1.5)
-        ax.tick_params(labelsize=4.2, length=1.5, pad=1)
-        ax.spines[["top", "right"]].set_visible(False)
-    for ax in axes.ravel()[n:]:
-        ax.axis("off")
-    fig.supxlabel("prey density", fontsize=6); fig.supylabel("intake (captures per predator per time unit)", fontsize=6)
-    fig.tight_layout(h_pad=0.4, w_pad=0.2)
-    save(fig, "FigS7_curve_gallery")
+    half = int(np.ceil(len(keys) / 2))
+    for part, ks in (("a", keys[:half]), ("b", keys[half:])):
+        ncol = 5; nrow = int(np.ceil(len(ks) / ncol))
+        fig, axes = plt.subplots(nrow, ncol, figsize=(DOUBLE, 1.42 * nrow + 0.35), sharex=True)
+        for ax, k in zip(axes.ravel(), ks):
+            tr, lv = k.split("|")
+            g = d[(d.trait == tr) & (d.level == lv)].groupby("n").f.mean()
+            ax.plot(base.index, base.values, color=GREY, lw=1)
+            ax.plot(g.index, g.values, "-o", color=SERIES[0], lw=0.9, ms=2)
+            ax.set_xscale("log")
+            sh = t.set_index("key").loc[k, "shape"]
+            ax.set_title(f"{SHORT.get(k, tr + ('' if lv == '—' else ' ' + lv))}\n({sh})", fontsize=6,
+                         fontweight="normal", pad=2)
+            ax.tick_params(labelsize=6, length=2, pad=1)
+            ax.spines[["top", "right"]].set_visible(False)
+        for ax in axes.ravel()[len(ks):]:
+            ax.axis("off")
+        fig.supxlabel("prey density", fontsize=7)
+        fig.supylabel("intake (captures per predator per time unit)", fontsize=7)
+        fig.tight_layout(h_pad=0.6, w_pad=0.4)
+        save(fig, f"FigS7{part}_curve_gallery")
 
 
 if __name__ == "__main__":
