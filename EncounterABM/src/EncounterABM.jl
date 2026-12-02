@@ -516,8 +516,12 @@ function simulate(p::Params)
                 end
                 res.crowd_sum += cnt[]; res.crowd_n += 1
             end
+            # constant number: hide whenever a refuge place is free; constant proportion: one
+            # draw at the start of each threat (McNair 1986)
+            new_threat = threat_t[i] > 0 && threat_t[i] <= dt * 1.0001
             hide = fleeing && ((p.refuge_slots > 0 && nhid < p.refuge_slots) ||
-                               (p.refuge_slots == 0 && p.refuge_frac > 0 && rand(rng) < p.refuge_frac))
+                               (p.refuge_slots == 0 && p.refuge_frac > 0 && new_threat &&
+                                rand(rng) < p.refuge_frac))
             if hide                               # hide in a refuge
                 hd[i] = p.refuge_time; nhid += 1
                 vp[1, i] = vp[2, i] = vp[3, i] = 0.0
@@ -719,6 +723,8 @@ function pair_correlation(res::Result)
 end
 export pair_correlation
 
+csvfield(s) = occursin(',', s) || occursin('"', s) ? "\"" * replace(s, "\"" => "\"\"") * "\"" : s
+
 """Write a vector of NamedTuples to CSV (no external dependencies)."""
 function write_csv(path::AbstractString, rows::AbstractVector)
     isempty(rows) && return
@@ -726,7 +732,8 @@ function write_csv(path::AbstractString, rows::AbstractVector)
     open(path, "w") do io
         println(io, join(String.(ks), ","))
         for r in rows
-            println(io, join((v isa AbstractFloat ? @sprintf("%.6g", v) : string(v) for v in values(r)), ","))
+            println(io, join((v isa AbstractFloat ? @sprintf("%.6g", v) : csvfield(string(v))
+                              for v in values(r)), ","))
         end
     end
 end

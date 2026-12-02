@@ -225,10 +225,10 @@ function exp_traits()
         ("protean escape", "0.5", "prey", (protean = 0.5,)),
         ("protean escape", "1.5", "prey", (protean = 1.5,)),
         ("prey flight rule", "nearest", "prey", (evasion = :nearest,)),
-        ("refuge, constant number", "10", "prey", (; refuge_slots = 10, refuge...)),
-        ("refuge, constant number", "50", "prey", (; refuge_slots = 50, refuge...)),
-        ("refuge, constant proportion", "0.25", "prey", (; refuge_frac = 0.25, refuge...)),
-        ("refuge, constant proportion", "0.5", "prey", (; refuge_frac = 0.5, refuge...)),
+        ("refuge (constant number)", "10", "prey", (; refuge_slots = 10, refuge...)),
+        ("refuge (constant number)", "50", "prey", (; refuge_slots = 50, refuge...)),
+        ("refuge (constant proportion)", "0.25", "prey", (; refuge_frac = 0.25, refuge...)),
+        ("refuge (constant proportion)", "0.5", "prey", (; refuge_frac = 0.5, refuge...)),
         ("schooling", "cohesive flight", "prey", sch),
         ("schooling", "solitary flight", "prey", (; sch..., cohesive_flight = false)),
         ("schooling + confusion", "—", "prey", (; sch..., conf...)),
@@ -259,7 +259,33 @@ function exp_traits()
     save("traits", [merge(r, m) for (r, m) in zip(rows, meta)])
 end
 
-const EXPERIMENTS = Dict("traits" => exp_traits, "sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
+# E8b. Corrections to the trait screen: burst endurance only matters when prey cruise more
+# slowly than they flee, so it is tested with cruise speed 0.1 against that reference; and
+# constant-proportion refuges now use one draw per threat. Constant-number refuges are rerun
+# at the same seeds for completeness.
+function exp_traits_fix()
+    base = (nu = 0.75, rho = 1.0)
+    slow = (nu_cruise = 0.1,)
+    refuge = (refuge_time = 5.0,)
+    traits = [
+        ("prey cruise speed", "0.1", "prey", slow),
+        ("prey burst endurance", "1", "prey", (; slow..., burst_p = 1.0, rest_p = 10.0)),
+        ("prey burst endurance", "5", "prey", (; slow..., burst_p = 5.0, rest_p = 10.0)),
+        ("refuge (constant number)", "10", "prey", (; refuge_slots = 10, refuge...)),
+        ("refuge (constant number)", "50", "prey", (; refuge_slots = 50, refuge...)),
+        ("refuge (constant proportion)", "0.25", "prey", (; refuge_frac = 0.25, refuge...)),
+        ("refuge (constant proportion)", "0.5", "prey", (; refuge_frac = 0.5, refuge...)),
+    ]
+    ps = Params[]; meta = NamedTuple[]
+    for (trait, level, group, kw) in traits, np in NP_LEVELS, s in 1:3
+        push!(ps, with(Params(NP = np, seed = 3000s + np); base..., kw...))
+        push!(meta, (trait = trait, level = level, group = group))
+    end
+    rows, _ = run_batch(ps; tag = "traits_fix")
+    save("traits_fix", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+const EXPERIMENTS = Dict("traits_fix" => exp_traits_fix, "traits" => exp_traits, "sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
                          "factorial" => exp_factorial, "predators" => exp_predators,
                          "gear" => exp_gear)
 

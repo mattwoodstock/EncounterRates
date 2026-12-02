@@ -355,7 +355,7 @@ def fig_fish(T_unit=0.1097, R_m=0.839):
     for ax, s_ in zip(axes, "ab"):
         label_panel(ax, s_)
     fig.tight_layout()
-    fig.savefig(FIG / "fig6_mackerel_clupeid.png")
+    fig.savefig(FIG / "fig8_mackerel_clupeid.png")
     plt.close(fig)
 
 
@@ -420,7 +420,7 @@ def fig_light(phi=0.2):
     for ax, s_ in zip(axes, "ab"):
         label_panel(ax, s_)
     fig.tight_layout()
-    fig.savefig(FIG / "fig5_crepuscular_window.png")
+    fig.savefig(FIG / "fig7_light_window.png")
     plt.close(fig)
 
 

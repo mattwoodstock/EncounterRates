@@ -1,6 +1,6 @@
 """Trait screen: effect of each predator/prey trait on the fitted functional response.
 
-    python3 analysis/trait_screen.py   → results/trait_screen_fits.csv, figures/fig7_trait_screen.png
+    python3 analysis/trait_screen.py   → results/trait_screen_fits.csv, figures/fig5_trait_screen.png
 """
 from pathlib import Path
 
@@ -27,24 +27,38 @@ def real(n, a, h, q):
 
 def fit(d):
     g = d.groupby("n").f.agg(["mean", "std"]).reset_index()
-    if (g["mean"] <= 0).sum() > 2:
+    if (g["mean"] > 0).sum() < 4:
         return dict(a=np.nan, h=np.nan, q=np.nan, fmax=g["mean"].max())
-    sig = np.maximum(g["mean"] * 0.05, g["std"].fillna(0)) + 1e-6
-    try:
-        (a, h), _ = curve_fit(type2, g.n, g["mean"], p0=[3, 2], sigma=sig, bounds=(0, [1e3, 1e3]),
-                              maxfev=20000)
-    except RuntimeError:
-        a = h = np.nan
-    try:
-        (_, _, q), _ = curve_fit(real, g.n, g["mean"], p0=[3, 2, 1], sigma=sig,
-                                 bounds=([0, 0, 0.3], [1e3, 1e3, 3]), maxfev=20000)
-    except RuntimeError:
-        q = np.nan
+    sig = np.maximum(g["mean"] * 0.05, g["std"].fillna(0)) + 1e-3
+    def best(fun, starts, bounds):
+        out, sse = None, np.inf
+        for p0 in starts:
+            try:
+                par, _ = curve_fit(fun, g.n, g["mean"], p0=p0, sigma=sig, bounds=bounds,
+                                   maxfev=50000)
+                e = np.sum(((fun(g.n, *par) - g["mean"]) / sig) ** 2)
+                if e < sse:
+                    out, sse = par, e
+            except (RuntimeError, ValueError):
+                pass
+        return out
+    p2 = best(type2, [[3, 2], [1, 5], [0.3, 10]], (0, [1e3, 1e3]))
+    p3 = best(real, [[3, 2, 1], [1, 5, 2], [5, 5, 3], [0.5, 6, 1.5]], ([0, 0, 0.3], [1e4, 1e3, 5]))
+    a, h = (p2 if p2 is not None else (np.nan, np.nan))
+    q = p3[2] if p3 is not None else np.nan
     return dict(a=a, h=h, q=q, fmax=g["mean"].max())
 
 
 def main():
-    d = pd.read_csv(RES / "traits.csv")
+    a = pd.read_csv(RES / "traits.csv", dtype={"level": str})
+    fix = RES / "traits_fix.csv"
+    if fix.exists():                       # corrected settings replace the original rows
+        b = pd.read_csv(fix, dtype={"level": str})
+        key = lambda x: x.trait + "|" + x.level
+        a = a[~key(a).isin(set(key(b)))]
+        d = pd.concat([a, b], ignore_index=True)
+    else:
+        d = a
     rows = []
     for (trait, level, group), g in d.groupby(["trait", "level", "group"], sort=False):
         r = fit(g)
@@ -81,6 +95,7 @@ def main():
         else:
             ax.axvline(1, color=TEXT2, lw=0.8)
             ax.set_xlabel("generalised exponent q (1 = type II)")
+            ax.set_xlim(0.5, 5.2)
         ax.barh(y, v - (1 if col == "q" else 0), left=(1 if col == "q" else 0), color=cols,
                 height=0.7)
         ax.grid(axis="x", color="#e5e5e5", lw=0.6)
@@ -88,7 +103,27 @@ def main():
     axes[0].set_yticks(y)
     axes[0].set_yticklabels(s.label, fontsize=7)
     fig.tight_layout()
-    fig.savefig(FIG / "fig7_trait_screen.png", dpi=300, bbox_inches="tight")
+    fig.savefig(FIG / "fig5_trait_screen.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+    # curves for traits that change the shape or scale of the response
+    show = [("baseline", "—", "baseline", "#191919"),
+            ("refuge (constant number)", "10", "refuge, 10 places", CAT[0]),
+            ("refuge (constant number)", "50", "refuge, 50 places", "#0f4a96"),
+            ("refuge (constant proportion)", "0.5", "refuge, proportion 0.5", "#84b9f3"),
+            ("schooling", "cohesive flight", "schooling", CAT[1]),
+            ("schooling + confusion", "—", "schooling + confusion", "#f2a600"),
+            ("prey burst endurance", "1", "prey burst endurance 1", CAT[2])]
+    fig, ax = plt.subplots(figsize=(5.2, 3.4))
+    for trait, level, lab, c in show:
+        g = d[(d.trait == trait) & (d.level == level)].groupby("n").f.mean()
+        ax.plot(g.index, g.values, "o-", color=c, ms=3.5, lw=1.5, label=lab)
+    ax.set(xscale="log", xlabel="prey density n", ylabel="captures per predator per unit time")
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.grid(color="#e5e5e5", lw=0.6)
+    ax.legend(fontsize=7, frameon=False, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(FIG / "fig6_trait_curves.png", dpi=300, bbox_inches="tight")
 
 
 if __name__ == "__main__":

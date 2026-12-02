@@ -1,0 +1,37 @@
+a,h,q,fmax,trait,level,group,crowding,captures,a_ratio,h_ratio,fmax_ratio
+3.152,5.709,1.04,0.1684,baseline,—,reference,,10974,1,1,1
+3.69,2.657,1.004,0.3658,blind prey,—,reference,,20380,1.171,0.4654,2.172
+3.306,3.902,0.9893,0.2477,prey escape speed,0.5,prey,,14864,1.049,0.6836,1.471
+2.701,11.26,1.034,0.08717,prey escape speed,0.9,prey,,6177,0.857,1.973,0.5176
+3.669,3.747,1.027,0.2538,prey flight-initiation radius,0.5,prey,,15711,1.164,0.6563,1.507
+0.04617,21.08,1.004,0.03125,prey flight-initiation radius,2,prey,,1048,0.01465,3.692,0.1856
+3.587,4.701,1.024,0.205,prey reaction latency,0.25,prey,,13121,1.138,0.8235,1.217
+3.658,3.055,1.005,0.3165,prey reaction latency,1,prey,,18322,1.161,0.5352,1.879
+3.395,5.056,1.017,0.1931,protean escape,0.5,prey,,12251,1.077,0.8856,1.146
+3.598,3.44,1.008,0.2793,protean escape,1.5,prey,,16698,1.142,0.6026,1.659
+3.302,5.739,0.9869,0.1694,prey flight rule,nearest,prey,,11035,1.048,1.005,1.006
+0.6554,4.445,0.8987,0.1974,schooling,cohesive flight,prey,16.74,8310,0.208,0.7787,1.172
+1.681,7.213,0.8914,0.1393,schooling,solitary flight,prey,9.452,7915,0.5335,1.263,0.8273
+0.6699,6.249,0.8601,0.1497,schooling + confusion,—,prey,15.25,6750,0.2126,1.095,0.8887
+0.8187,6.869,0.9295,0.1371,schooling + alarm,—,prey,13.38,6706,0.2598,1.203,0.814
+0.766,7.179,0.9743,0.1297,schooling + alarm + confusion,—,prey,12.37,6393,0.2431,1.258,0.7699
+1.456,13.83,0.9545,0.07317,predator chase endurance,1,predator,,4640,0.462,2.422,0.4344
+2.686,10.52,0.8353,0.1004,predator chase endurance,3,predator,,6542,0.8522,1.842,0.5962
+1.731,9.873,0.994,0.09975,strike success,0.5,predator,,6280,0.5491,1.729,0.5923
+0.9998,18.3,1.098,0.0545,strike success,0.25,predator,,3407,0.3172,3.206,0.3236
+2.896,5.714,0.9779,0.1691,predator search persistence,0.5,predator,,10762,0.919,1.001,1.004
+3.213,5.718,1.021,0.1684,predator search persistence,straight,predator,,11007,1.02,1.002,1
+3.142,5.735,1.059,0.1681,interception pursuit,—,predator,,10920,0.997,1.005,0.998
+3.041,4.235,1.018,0.2257,handling time,0.5,predator,,13684,0.9648,0.7419,1.34
+3.508,13.97,1.051,0.07,handling time,10,predator,,5392,1.113,2.447,0.4156
+3.478,5.769,1.04,0.1673,predator density,5,predator,,2768,1.104,1.011,0.9936
+2.285,5.554,1.023,0.1725,predator density,80,predator,,41605,0.7249,0.9729,1.024
+1.326,5.032,0.9066,0.2023,planar (2D) space,sighted,environment,,15640,0.4206,0.8815,1.201
+2.021,2.212,0.86,0.4684,planar (2D) space,blind,environment,,33620,0.6414,0.3875,2.781
+2.787,5.711,0.9918,0.1685,prey cruise speed,0.1,prey,,10681,0.8844,1,1
+2.909,3.339,0.9508,0.2929,prey burst endurance,1,prey,,16184,0.9231,0.5849,1.739
+2.798,5.7,0.9959,0.1683,prey burst endurance,5,prey,,10705,0.8878,0.9986,0.9995
+0.4969,4.429,2.39,0.1608,refuge (constant number),10,prey,,7890,0.1577,0.7759,0.9545
+0.07788,1.485e-14,3.192,0.1424,refuge (constant number),50,prey,,4416,0.02471,2.601e-15,0.8456
+2.382,5.683,0.9844,0.172,refuge (constant proportion),0.25,prey,,10324,0.7559,0.9955,1.021
+1.546,5.588,0.9539,0.1717,refuge (constant proportion),0.5,prey,,9359,0.4905,0.9789,1.019
