@@ -53,40 +53,16 @@ def fit(d):
     return dict(a=a, h=h, q=q, fmax=g["mean"].max(), dome=dome)
 
 
-def main():
-    d = pd.read_csv(RES / "traits.csv", dtype={"level": str})
-    key = lambda x: x.trait + "|" + x.level
-    for name in ("traits_fix.csv", "traits_alarm.csv", "traits_confusion.csv"):   # corrections replace original rows
-        fix = RES / name
-        if fix.exists():
-            b = pd.read_csv(fix, dtype={"level": str})
-            d = pd.concat([d[~key(d).isin(set(key(b)))], b], ignore_index=True)
-    d.to_csv(RES / "traits_merged.csv", index=False)
-    rows = []
-    for (trait, level, group), g in d.groupby(["trait", "level", "group"], sort=False):
-        r = fit(g)
-        r.update(trait=trait, level=level, group=group,
-                 crowding=g.crowding.mean() if "crowding" in g else np.nan,
-                 captures=g.captures.sum())
-        rows.append(r)
-    t = pd.DataFrame(rows)
-    b = t[t.trait == "baseline"].iloc[0]
-    t["a_ratio"] = t.a / b.a
-    t["h_ratio"] = t.h / b.h
-    t["fmax_ratio"] = t.fmax / b.fmax
-    t.to_csv(RES / "trait_screen_fits.csv", index=False, float_format="%.4g")
-    print(t[["group", "trait", "level", "a", "h", "q", "a_ratio", "h_ratio", "fmax_ratio",
-             "crowding"]].round(3).to_string())
-
-    # figure: log2 change in attack rate and maximum intake for each trait level
+def tornado(t, groups, colours, fname):
+    """Log2 change in attack rate and maximum intake, and exponent q, for each trait level."""
     s = t[~t.trait.isin(["baseline"])].copy()
     s["label"] = s.trait + np.where(s.level == "—", "", " (" + s.level + ")")
-    order = {"reference": 0, "prey": 1, "predator": 2, "environment": 3}
-    s = s.sort_values(["group", "trait"], key=lambda c: c.map(order) if c.name == "group" else c)
+    order = {g: k for k, g in enumerate(groups)}
+    s["_o"] = s.group.map(order)
+    s = s.sort_values(["_o", "trait", "level"], kind="stable")
     y = np.arange(len(s))[::-1]
     fig, axes = plt.subplots(1, 3, figsize=(10, 0.24 * len(s) + 1.2), sharey=True)
-    cols = s.group.map({"reference": TEXT2, "prey": CAT[0], "predator": CAT[1],
-                        "environment": CAT[2]})
+    cols = s.group.map(colours)
     for ax, col, title in [(axes[0], "a_ratio", "attack rate a"),
                            (axes[1], "fmax_ratio", "maximum intake"),
                            (axes[2], "q", "shape exponent q")]:
@@ -109,9 +85,54 @@ def main():
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_yticks(y)
     axes[0].set_yticklabels(s.label, fontsize=7)
-    fig.tight_layout()
-    fig.savefig(FIG / "fig5_trait_screen.png", dpi=300, bbox_inches="tight")
+    handles = [plt.Rectangle((0, 0), 1, 1, color=colours[g]) for g in groups if g in set(s.group)]
+    fig.legend(handles, [g for g in groups if g in set(s.group)], loc="lower center",
+               ncol=len(handles), frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.02))
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    fig.savefig(FIG / fname, dpi=300, bbox_inches="tight")
     plt.close(fig)
+
+
+def main():
+    d = pd.read_csv(RES / "traits.csv", dtype={"level": str})
+    key = lambda x: x.trait + "|" + x.level
+    for name in ("traits_fix.csv", "traits_alarm.csv", "traits_confusion.csv", "realism.csv",
+                 "vigilance.csv"):   # corrections replace original rows; new settings are added
+        fix = RES / name
+        if fix.exists():
+            b = pd.read_csv(fix, dtype={"level": str})
+            d = pd.concat([d[~key(d).isin(set(key(b)))], b], ignore_index=True)
+    d.to_csv(RES / "traits_merged.csv", index=False)
+    rows = []
+    for (trait, level, group), g in d.groupby(["trait", "level", "group"], sort=False):
+        r = fit(g)
+        r.update(trait=trait, level=level, group=group,
+                 crowding=g.crowding.mean() if "crowding" in g else np.nan,
+                 captures=g.captures.sum())
+        rows.append(r)
+    t = pd.DataFrame(rows)
+    b = t[t.trait == "baseline"].iloc[0]
+    t["a_ratio"] = t.a / b.a
+    t["h_ratio"] = t.h / b.h
+    t["fmax_ratio"] = t.fmax / b.fmax
+    t.to_csv(RES / "trait_screen_fits.csv", index=False, float_format="%.4g")
+    print(t[["group", "trait", "level", "a", "h", "q", "a_ratio", "h_ratio", "fmax_ratio",
+             "crowding"]].round(3).to_string())
+
+    main_groups = ["reference", "prey", "predator", "environment"]
+    tornado(t[t.group.isin(main_groups)], main_groups,
+            {"reference": TEXT2, "prey": CAT[0], "predator": CAT[1], "environment": CAT[2]},
+            "fig5_trait_screen.png")
+    ext_groups = ["comparison", "manoeuvrability", "satiation", "school manoeuvres", "vigilance"]
+    comp = t[(t.trait + "|" + t.level).isin([
+        "blind prey|—", "prey escape speed|0.9", "protean escape|1.5", "schooling|cohesive flight",
+        "refuge (constant number)|10", "schooling + alarm|—"])].copy()
+    comp["group"] = "comparison"
+    ext = pd.concat([comp, t[t.group.isin(ext_groups)]], ignore_index=True)
+    if len(ext) > len(comp):
+        tornado(ext, ext_groups, {"comparison": TEXT2, "manoeuvrability": CAT[0],
+                                  "satiation": CAT[1], "school manoeuvres": CAT[2],
+                                  "vigilance": "#b5179e"}, "fig7_extended_traits.png")
 
     # curves for traits that change the shape or scale of the response
     show = [("baseline", "—", "baseline", "#191919"),
@@ -126,7 +147,7 @@ def main():
     for trait, level, lab, c in show:
         g = d[(d.trait == trait) & (d.level == level)].groupby("n").f.mean()
         ax.plot(g.index, g.values, "o-", color=c, ms=3.5, lw=1.5, label=lab)
-    ax.set(xscale="log", xlabel="prey density n", ylabel="captures per predator per unit time")
+    ax.set(xscale="log", xlabel="prey density n", ylabel="captures per predator per time unit")
     ax.spines[["top", "right"]].set_visible(False)
     ax.grid(color="#e5e5e5", lw=0.6)
     ax.legend(fontsize=7, frameon=False, loc="upper left")
