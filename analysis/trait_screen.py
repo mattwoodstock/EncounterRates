@@ -13,7 +13,8 @@ from scipy.optimize import curve_fit
 
 ROOT = Path(__file__).resolve().parents[1]
 RES, FIG = ROOT / "results", ROOT / "figures"
-CAT = ["#257de0", "#f47230", "#00b894"]
+from palette import WES
+CAT = WES[:3]
 TEXT2 = "#666666"
 
 
@@ -138,16 +139,16 @@ def main():
     if len(ext) > len(comp):
         tornado(ext, ext_groups, {"comparison": TEXT2, "manoeuvrability": CAT[0],
                                   "satiation": CAT[1], "school manoeuvres": CAT[2],
-                                  "vigilance": "#b5179e"}, "fig7_extended_traits.png")
+                                  "vigilance": WES[5]}, "fig7_extended_traits.png")
 
     # curves for traits that change the shape or scale of the response
     show = [("baseline", "—", "baseline", "#191919"),
             ("refuge (constant number)", "10", "refuge, 10 places", CAT[0]),
-            ("refuge (constant number)", "50", "refuge, 50 places", "#0f4a96"),
-            ("refuge (constant proportion)", "0.5", "refuge, proportion 0.5", "#84b9f3"),
+            ("refuge (constant number)", "50", "refuge, 50 places", WES[3]),
+            ("refuge (constant proportion)", "0.5", "refuge, proportion 0.5", WES[4]),
             ("schooling", "cohesive flight", "schooling", CAT[1]),
-            ("schooling + confusion", "—", "schooling + confusion, no miss pause", "#f2a600"),
-            ("schooling + confusion", "miss pause 1", "schooling + confusion, miss pause 1", "#b5179e"),
+            ("schooling + confusion", "—", "schooling + confusion, no miss pause", WES[5]),
+            ("schooling + confusion", "miss pause 1", "schooling + confusion, miss pause 1", "#5B1A18"),
             ("prey burst endurance", "1", "prey burst endurance 1", CAT[2])]
     fig, ax = plt.subplots(figsize=(5.2, 3.4))
     for trait, level, lab, c in show:

@@ -14,8 +14,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RES, FIG = ROOT / "results", ROOT / "figures"
-TEXT, TEXT2, GRID, GREY = "#191919", "#666666", "#e5e5e5", "#b9b9b9"
-SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+from palette import WES as SERIES, TEXT, TEXT2, GRID, GREY
 SHAPE_MARK = {"type II": "o", "sublinear": "v", "sigmoid (type III)": "^", "dome (type IV)": "D",
               "abrupt saturation": "s", "no predation": "X"}
 plt.rcParams.update({"font.size": 8, "axes.edgecolor": TEXT2, "axes.labelcolor": TEXT,

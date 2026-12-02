@@ -10,7 +10,8 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch
 
 ROOT = Path(__file__).resolve().parents[1]
-BLUE, ORANGE, AQUA, TEXT, TEXT2 = "#257de0", "#f47230", "#00b894", "#191919", "#666666"
+from palette import WES, TEXT, TEXT2
+BLUE, ORANGE, AQUA = WES[0], WES[1], WES[2]
 plt.rcParams.update({"font.size": 8.5, "savefig.dpi": 300, "savefig.bbox": "tight"})
 
 

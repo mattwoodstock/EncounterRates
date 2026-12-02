@@ -19,15 +19,14 @@ RES, FIG = ROOT / "results", ROOT / "figures"
 FIG.mkdir(exist_ok=True)
 
 # Reference palette (dataviz skill): categorical slots + ordinal blue ramp (steps 250→700).
-CAT = ["#257de0", "#f47230", "#00b894", "#f2a600"]
-RAMP = ["#84b9f3", "#519ced", "#257de0", "#1b64be", "#0f4a96", "#0e3d7e"]
+from palette import WES, zissou
+CAT = WES[:4]
 TEXT2, GRID = "#666666", "#e5e5e5"
 
 
 def ramp(k):
     """k ordered colours from the blue ramp, light→dark."""
-    idx = np.round(np.linspace(0, len(RAMP) - 1, k)).astype(int)
-    return [RAMP[i] for i in idx]
+    return zissou(k)
 
 
 plt.rcParams.update({

@@ -22,7 +22,8 @@ import pandas as pd
 import statsmodels.formula.api as smf
 
 ROOT = Path(__file__).resolve().parents[1]
-CAT = ["#257de0", "#f47230"]
+from palette import WES
+CAT = WES[:2]
 TEXT2 = "#666666"
 
 PASSIVE_GROUPS = {"Chlorophyte", "Diatom", "Cryptophyte", "Haptophyte", "Non living food",
