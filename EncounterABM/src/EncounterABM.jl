@@ -55,8 +55,9 @@ Base.@kwdef struct Params
     rc::Float64 = 0.05         # capture radius
     tau_h::Float64 = 2.0       # handling time (predator immobile, cannot capture)
     pursuit::Bool = true       # predators chase the nearest detected prey
-    evasion::Symbol = :weighted # :none | :nearest | :weighted (inverse-square risk) | :optimal
-                                # (:optimal = escape at arccos(ν/u) to the nearest predator's heading)
+    evasion::Symbol = :weighted # :none | :nearest | :weighted (inverse-square risk) | :optimal | :attract
+                                # (:optimal = escape at arccos(ν/u) to the nearest predator's heading;
+                                #  :attract = move toward the nearest collector, e.g. baited gear)
     swept::Bool = true         # continuous-time capture test (false = endpoint test)
     fear_handling::Bool = true # prey flee handling predators too
     dt::Float64 = 0.025
@@ -544,6 +545,9 @@ function simulate(p::Params)
                         ax = D[1, j, i] / d; ay = D[2, j, i] / d; az = D[3, j, i] / d
                     end
                     p.evasion === :weighted && d < dbest && (dbest = d)
+                end
+                if p.evasion === :attract           # attraction to gear, bait or light: move toward
+                    ax, ay, az = -ax, -ay, -az
                 end
                 if p.evasion === :optimal && jbest > 0
                     # escape at angle θ to the predator's heading, cos θ = ν/u, on the prey's side

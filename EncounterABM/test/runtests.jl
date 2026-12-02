@@ -154,3 +154,11 @@ end
     rr = summary_row(simulate(with(base; NP = 400, frac_type2 = 0.2, search_image = 0.5)))
     @test rr.captures_type2 / rr.captures < 0.2
 end
+
+@testset "gear attraction" begin
+    g = Params(NZ = 10, NP = 250, uz = 0.0, tau_z = Inf, nu = 0.5, rc = 0.25, tau_h = 0.0,
+               pursuit = false, T_meas = 100.0, seed = 4)
+    none = summary_row(simulate(with(g; rho = 0.0, evasion = :none))).captures
+    @test summary_row(simulate(with(g; rho = 1.0, evasion = :attract))).captures > none
+    @test summary_row(simulate(with(g; rho = 1.0, evasion = :nearest))).captures < none
+end

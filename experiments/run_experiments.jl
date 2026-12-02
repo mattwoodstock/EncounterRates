@@ -444,7 +444,26 @@ function exp_switching()
     save("switching", [merge(r, m) for (r, m) in zip(rows, meta)])
 end
 
-const EXPERIMENTS = Dict("depletion" => exp_depletion, "vigilance" => exp_vigilance,
+# E14. Fishing gear and prey response: stationary (passive: traps, hooks, gillnets) and towed
+# (active: trawls) collectors that do not pursue, with prey that ignore, avoid or are attracted
+# to the gear (bait, light, fish-aggregating devices) within a response distance rho.
+function exp_gear_response()
+    ps = Params[]; meta = NamedTuple[]
+    for mode in (:passive, :active), (resp, rho, ev) in (("none", 0.0, :none),
+            ("avoid", 0.5, :nearest), ("avoid", 1.0, :nearest),
+            ("attract", 0.5, :attract), ("attract", 1.0, :attract)),
+        nu in (0.1, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5), s in REPS
+        uz = mode === :passive ? 0.0 : 1.0
+        push!(ps, Params(NZ = 10, NP = 250, uz = uz, tau_z = Inf, nu = nu, tau_p = 5.0,
+                         rho = rho, rc = 0.25, tau_h = 0.0, pursuit = false,
+                         evasion = ev, seed = 10s))
+        push!(meta, (mode = String(mode), response = resp))
+    end
+    rows, _ = run_batch(ps; tag = "gear_response")
+    save("gear_response", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+const EXPERIMENTS = Dict("gear_response" => exp_gear_response, "depletion" => exp_depletion, "vigilance" => exp_vigilance,
                          "replicates" => exp_replicates, "switching" => exp_switching, "realism" => exp_realism, "traits_confusion" => exp_traits_confusion, "traits_alarm" => exp_traits_alarm, "traits_fix" => exp_traits_fix, "traits" => exp_traits, "sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
                          "factorial" => exp_factorial, "predators" => exp_predators,
                          "gear" => exp_gear)
