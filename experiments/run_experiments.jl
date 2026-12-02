@@ -180,7 +180,27 @@ function exp_light()
     save("light", rows)
 end
 
-const EXPERIMENTS = Dict("fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
+# E7. Sensitivity of the encounter-vs-capture result to modelling choices. Low prey density
+# (n = 0.05), where encounters are well defined. Each variant changes one rule relative to the
+# baseline: flee rule, movement persistence, capture radius, predator density.
+function exp_sensitivity()
+    ps = Params[]; meta = NamedTuple[]
+    variants = [("baseline", (;)),
+                ("flee nearest predator", (evasion = :nearest,)),
+                ("short persistence (tau = 1)", (tau_z = 1.0, tau_p = 1.0)),
+                ("straight-line search", (tau_z = Inf, tau_p = Inf)),
+                ("large capture radius (0.2)", (rc = 0.2,)),
+                ("low predator density (5)", (NZ = 5,)),
+                ("high predator density (80)", (NZ = 80,))]
+    for (name, kw) in variants, nu in (0.5, 0.75), rho in (0.0, 0.5, 1.0, 2.0), s in 1:6
+        push!(ps, with(Params(NP = 50, nu = nu, rho = rho, seed = 500s + round(Int, 100nu)); kw...))
+        push!(meta, (variant = name,))
+    end
+    rows, _ = run_batch(ps; tag = "sensitivity")
+    save("sensitivity", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+const EXPERIMENTS = Dict("sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
                          "factorial" => exp_factorial, "predators" => exp_predators,
                          "gear" => exp_gear)
 

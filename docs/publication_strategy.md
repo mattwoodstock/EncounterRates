@@ -43,3 +43,11 @@ empirical support for the threshold (light/turbidity, reaction distance, field e
 an optics-based crepuscular scenario; a literature-parameterised mackerel–clupeid pair with an
 out-of-sample check of per-chase capture success. Remaining for a PNAS/NEE reach: a direct
 quantitative field test of the threshold, and the closure implemented in SwimmingIndividuals.
+
+## Update after mock review (December 2026)
+
+Reframed around the modelling framework (separating encounter from capture,
+time-step independence, decomposition into functional-response parameters) with perception
+order as the main ecological insight rather than a law. Claims tempered; sensitivity analysis
+added (Table S1). Open question for the authors: Ecology Letters versus a methods-forward
+submission to Methods in Ecology and Evolution (see docs/reviewer_report_ecology_letters.md).

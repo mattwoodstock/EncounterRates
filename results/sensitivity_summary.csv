@@ -1,0 +1,43 @@
+variant,nu,rho,enc_ratio,cap_ratio
+baseline,0.5,0.5,0.927,0.918
+baseline,0.5,1,0.805,0.793
+baseline,0.5,2,0.143,0.133
+baseline,0.75,0.5,0.889,0.88
+baseline,0.75,1,0.715,0.673
+baseline,0.75,2,0.0271,0.0223
+flee nearest predator,0.5,0.5,0.943,0.928
+flee nearest predator,0.5,1,0.825,0.803
+flee nearest predator,0.5,2,0.176,0.145
+flee nearest predator,0.75,0.5,0.885,0.871
+flee nearest predator,0.75,1,0.732,0.684
+flee nearest predator,0.75,2,0.0554,0.0317
+high predator density (80),0.5,0.5,0.966,0.933
+high predator density (80),0.5,1,0.845,0.777
+high predator density (80),0.5,2,0.285,0.255
+high predator density (80),0.75,0.5,0.881,0.816
+high predator density (80),0.75,1,0.75,0.616
+high predator density (80),0.75,2,0.112,0.0878
+large capture radius (0.2),0.5,0.5,0.92,0.913
+large capture radius (0.2),0.5,1,0.812,0.796
+large capture radius (0.2),0.5,2,0.142,0.138
+large capture radius (0.2),0.75,0.5,0.925,0.908
+large capture radius (0.2),0.75,1,0.732,0.679
+large capture radius (0.2),0.75,2,0.0188,0.0148
+low predator density (5),0.5,0.5,0.902,0.906
+low predator density (5),0.5,1,0.798,0.807
+low predator density (5),0.5,2,0.0933,0.0902
+low predator density (5),0.75,0.5,0.9,0.9
+low predator density (5),0.75,1,0.697,0.697
+low predator density (5),0.75,2,0.00793,0.00798
+short persistence (tau = 1),0.5,0.5,0.93,0.93
+short persistence (tau = 1),0.5,1,0.841,0.829
+short persistence (tau = 1),0.5,2,0.0627,0.0596
+short persistence (tau = 1),0.75,0.5,0.878,0.861
+short persistence (tau = 1),0.75,1,0.703,0.663
+short persistence (tau = 1),0.75,2,0.0054,0.0046
+straight-line search,0.5,0.5,0.905,0.903
+straight-line search,0.5,1,0.816,0.792
+straight-line search,0.5,2,0.183,0.173
+straight-line search,0.75,0.5,0.898,0.878
+straight-line search,0.75,1,0.719,0.67
+straight-line search,0.75,2,0.0277,0.0209
