@@ -28,7 +28,7 @@ def real(n, a, h, q):
 def fit(d):
     g = d.groupby("n").f.agg(["mean", "std"]).reset_index()
     if (g["mean"] > 0).sum() < 4:
-        return dict(a=np.nan, h=np.nan, q=np.nan, fmax=g["mean"].max(), dome=False)
+        return dict(a=np.nan, h=np.nan, q=np.nan, fmax=g["mean"].max(), dome=False, shape="no predation")
     sig = np.maximum(g["mean"] * 0.05, g["std"].fillna(0)) + 1e-3
     def best(fun, starts, bounds):
         out, sse = None, np.inf
@@ -48,9 +48,15 @@ def fit(d):
     q = p3[2] if p3 is not None else np.nan
     # dome-shaped (type IV) response: intake falls at high density; neither model applies
     dome = g["mean"].iloc[-1] < 0.8 * g["mean"].max()
-    if dome:
+    # abrupt (digestion-limited) saturation: intake reaches its plateau by the third density and
+    # stays flat; the generalised exponent then describes the corner, not a sigmoid
+    m = g["mean"].values
+    abrupt = (not dome) and m[2] >= 0.9 * m.max() and m[-4:].std() < 0.05 * m.max()
+    shape = "no predation" if m.max() < 0.005 else "dome (type IV)" if dome else "abrupt saturation" if abrupt else (
+        "sigmoid (type III)" if q > 1.3 else "sublinear" if q < 0.92 else "type II")
+    if dome or abrupt:
         q = np.nan
-    return dict(a=a, h=h, q=q, fmax=g["mean"].max(), dome=dome)
+    return dict(a=a, h=h, q=q, fmax=g["mean"].max(), dome=dome, shape=shape)
 
 
 def tornado(t, groups, colours, fname):
@@ -78,9 +84,9 @@ def tornado(t, groups, colours, fname):
         ax.barh(y, v - (1 if col == "q" else 0), left=(1 if col == "q" else 0), color=cols,
                 height=0.7)
         if col == "q":                       # dome-shaped responses have no meaningful q
-            for yi, dm in zip(y, s.dome.values):
-                if dm is True or dm == 1.0:
-                    ax.text(1.05, yi, "dome (type IV)", va="center", fontsize=6.5, color=TEXT2)
+            for yi, sh in zip(y, s["shape"].values):
+                if sh in ("dome (type IV)", "abrupt saturation", "no predation"):
+                    ax.text(1.05, yi, sh, va="center", fontsize=6.5, color=TEXT2)
         ax.grid(axis="x", color="#e5e5e5", lw=0.6)
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_yticks(y)
