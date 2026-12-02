@@ -1,0 +1,58 @@
+trait,level,dispersion,w_abrupt (capped linear),w_type II,w_type III,w_type IV (dome),q,best,p_q_eq_1
+baseline,—,1,2.25e-45,0.6036,0.2163,0.1801,1.041,type II,0.3558
+blind prey,—,1,7.224e-87,0.6796,0.1614,0.159,0.9953,type II,0.8616
+prey escape speed,0.5,1,9.907e-75,0.6795,0.1615,0.159,0.994,type II,0.8594
+prey escape speed,0.9,1,9.907e-25,0.6593,0.1796,0.1611,1.039,type II,0.5812
+prey flight-initiation radius,0.5,1,8.588e-69,0.4934,0.2353,0.2713,1.04,type II,0.2326
+prey flight-initiation radius,2,1.005,2.727e-05,0.6709,0.1711,0.158,1.034,type II,0.6783
+prey reaction latency,0.25,1,1.396e-64,0.6185,0.1946,0.1869,1.03,type II,0.4414
+prey reaction latency,1,1,3.616e-78,0.6781,0.1632,0.1587,1.007,type II,0.8121
+protean escape,0.5,1,5.116e-60,0.6738,0.1686,0.1576,1.015,type II,0.7141
+protean escape,1.5,1,4.697e-80,0.6809,0.1598,0.1593,1.002,type II,0.9383
+prey flight rule,nearest,1,2.399e-51,0.679,0.1594,0.1616,0.9964,type II,0.9346
+schooling,cohesive flight,1.042,2.288e-68,0.145,0.8211,0.03393,0.9195,"generalised, q < 1 (sublinear)",0.01159
+schooling,solitary flight,1,3.615e-45,0.2109,0.7398,0.04934,0.8977,"generalised, q < 1 (sublinear)",0.01996
+schooling + confusion,—,1.585,1.127e-38,0.2599,0.6793,0.06081,0.8966,"generalised, q < 1 (sublinear)",0.02802
+predator chase endurance,1,1,3.22e-23,0.6696,0.1737,0.1567,0.9679,type II,0.6496
+predator chase endurance,3,1,3.291e-40,0.1079,0.8669,0.02524,0.8271,"generalised, q < 1 (sublinear)",0.007825
+strike success,0.5,1,2.838e-34,0.671,0.172,0.157,0.9758,type II,0.6689
+strike success,0.25,1,5.565e-13,0.5457,0.3267,0.1277,1.117,type II,0.1704
+predator search persistence,0.5,1,1.227e-60,0.6713,0.165,0.1637,0.9867,type II,0.7527
+predator search persistence,straight,1,4.742e-46,0.6291,0.1818,0.1891,1.029,type II,0.5156
+interception pursuit,—,1,1.739e-47,0.5539,0.2913,0.1549,1.057,type II,0.2031
+handling time,0.5,1,4.067e-64,0.6434,0.1787,0.178,1.021,type II,0.5582
+handling time,10,1,1.321e-17,0.6507,0.1782,0.1712,1.054,type II,0.5749
+predator density,5,1,1.038e-12,0.6614,0.1701,0.1686,1.039,type II,0.6638
+predator density,80,1,1.533e-183,0.5537,0.2733,0.173,1.025,type II,0.2218
+planar (2D) space,sighted,1,6.197e-79,0.5098,0.3709,0.1193,0.903,type II,0.132
+planar (2D) space,blind,1,4.672e-167,0.0001377,0.9998,3.222e-05,0.8409,"generalised, q < 1 (sublinear)",5.412e-06
+prey cruise speed,0.1,1,1.363e-59,0.6712,0.1578,0.171,0.996,type II,0.924
+prey burst endurance,1,1,4.892e-80,0.44,0.4571,0.1029,0.9488,"generalised, q < 1 (sublinear)",0.08422
+prey burst endurance,5,1,7.031e-60,0.6613,0.1547,0.184,1,type II,0.9969
+refuge (constant number),10,5.973,5.638e-12,7.502e-18,1,2.784e-15,2.466,"generalised, q > 1 (sigmoid)",1.53e-19
+refuge (constant number),50,4.533,7.159e-25,5.469e-31,1,2.257e-27,3.039,"generalised, q > 1 (sigmoid)",8.499e-33
+refuge (constant proportion),0.25,1,5.372e-56,0.6756,0.1663,0.1581,0.9868,type II,0.7492
+refuge (constant proportion),0.5,1,1.814e-41,0.6431,0.2064,0.1505,0.9701,type II,0.4264
+schooling + alarm,—,1,7.919e-57,0.1515,0.8131,0.03544,0.9085,"generalised, q < 1 (sublinear)",0.01231
+schooling + alarm + confusion,—,2.102,4.882e-20,0.5774,0.2875,0.1351,0.9241,type II,0.2191
+schooling + confusion,miss pause 1,3.53,0.4129,7.84e-05,0.0127,0.5743,1.941,type IV (dome),0.0002985
+predator turning radius,0.1,1,1.361e-59,0.6768,0.1589,0.1643,1.004,type II,0.9316
+predator turning radius,0.3,1,8.099e-43,0.6724,0.1698,0.1578,1.016,type II,0.6963
+turning radii 0.3 / 0.03,—,1,2.573e-48,0.6016,0.2432,0.1552,1.045,type II,0.2957
+turning radii + protean escape,—,1,5.581e-61,0.6244,0.2295,0.1461,0.9588,type II,0.3418
+turning radii + chase give-up,—,2.246,2.867e-20,1.742e-09,1,4.076e-10,0.3914,"generalised, q < 1 (sublinear)",4.839e-11
+optimal-angle escape,instant turns,1,1.168e-79,0.6674,0.1764,0.1561,0.9823,type II,0.6212
+optimal-angle escape,turning radii + give-up,1,0.3732,0.3854,0.1261,0.1152,25.93,type II,0.4127
+satiation,—,1,0.7269,3.16e-06,0.2731,7.919e-06,3.21,abrupt (capped linear),4.116e-07
+satiation,escape speed 0.9,1,0.01955,2.402e-05,0.9802,0.0002493,1.855,"generalised, q > 1 (sigmoid)",8.964e-07
+satiation,blind prey,1,0.8078,0.0002514,0.1918,0.000158,4.688,abrupt (capped linear),5.761e-05
+satiation,refuge 10,1,3.494e-72,3.794e-116,1,1.463e-101,7.727,"generalised, q > 1 (sigmoid)",3.058e-118
+schooling,flash expansion,2.128,2.321e-35,0.03031,0.9626,0.007092,0.8254,"generalised, q < 1 (sublinear)",0.001725
+schooling,fountain,2.234,2.244e-33,0.3169,0.6089,0.07415,0.9065,"generalised, q < 1 (sublinear)",0.04016
+schooling,full repertoire,3.285,1.209e-22,0.03383,0.9583,0.007914,0.7768,"generalised, q < 1 (sublinear)",0.001953
+schooling,turning radii,2.985,9.473e-30,8.644e-05,0.9999,2.022e-05,0.6688,"generalised, q < 1 (sublinear)",3.329e-06
+schooling,refuge 10,11.43,1.744e-05,0.01732,0.9779,0.004738,1.485,"generalised, q > 1 (sigmoid)",0.0009247
+vigilance (solitary prey),g = 2,3.452,1.297e-43,7.942e-08,1,1.858e-08,0.6281,"generalised, q < 1 (sublinear)",2.42e-09
+vigilance (solitary prey),g = 10,2.98,1.199e-61,8.691e-14,1,2.033e-14,0.5788,"generalised, q < 1 (sublinear)",2.012e-15
+vigilance (schooling),g = 0.5,4.513,7.309e-21,0.2253,0.722,0.05271,0.8912,"generalised, q < 1 (sublinear)",0.02215
+vigilance (schooling),g = 0.5 + alarm,2.625,1.752e-22,0.448,0.4472,0.1048,0.8891,type II,0.08848

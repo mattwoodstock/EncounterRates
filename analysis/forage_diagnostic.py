@@ -23,6 +23,7 @@ import statsmodels.formula.api as smf
 
 ROOT = Path(__file__).resolve().parents[1]
 from palette import WES
+from figio import save, PRINT_RC, SINGLE
 CAT = WES[:2]
 TEXT2 = "#666666"
 
@@ -123,7 +124,8 @@ def main(path):
     arena_test(m)
 
     d, mod = mods["all predators"]
-    fig, ax = plt.subplots(figsize=(3.6, 3.0))
+    plt.rcParams.update(PRINT_RC)
+    fig, ax = plt.subplots(figsize=(SINGLE, 2.6))
     # partial residuals: remove predator-mass and dimensionality effects
     adj = d.log_h - mod.params["log_Mz"] * (d.log_Mz - d.log_Mz.mean())
     for k, (mob, lab) in enumerate([("passive", "immobile prey"), ("mobile", "mobile prey")]):
@@ -137,7 +139,7 @@ def main(path):
     ax.grid(color="#e5e5e5", lw=0.6)
     ax.legend(frameon=False, fontsize=7)
     fig.tight_layout()
-    fig.savefig(ROOT / "figures" / "figS7_forage_handling.png", dpi=300)
+    save(fig, "FigS8_forage_handling")
 
 
 if __name__ == "__main__":

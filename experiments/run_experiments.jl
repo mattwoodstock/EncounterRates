@@ -431,8 +431,8 @@ function exp_switching()
     ps = Params[]; meta = NamedTuple[]
     for simg in (1.0, 0.5), f1 in (0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95), s in 1:5
         push!(ps, with(Params(NP = 500, frac_type2 = 1 - f1, search_image = simg,
-                              seed = 11_000s + round(Int, 100f1)); base...))
-        push!(meta, (design = "diet", search_image = simg, n1 = round(Int, 500f1), n2 = 500 - round(Int, 500f1)))
+                              seed = 11_000s + round(Int, 100 * f1)); base...))
+        push!(meta, (design = "diet", search_image = simg, n1 = round(Int, 500 * f1), n2 = 500 - round(Int, 500 * f1)))
     end
     for simg in (1.0, 0.5), n1 in (10, 25, 50, 100, 250, 500, 1000), s in 1:5
         np = n1 + 250

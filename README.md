@@ -20,7 +20,10 @@ PlanktonIndividuals-based code (`legacy/`).
 |---|---|
 | `EncounterABM/` | Julia package (standard library only): model, analytic benchmarks, tests |
 | `experiments/run_experiments.jl` | Runs experiments (validation, timestep, factorial, predators, gear, fish, light, sensitivity, traits, traits_fix, traits_alarm, traits_confusion) → `results/*.csv` |
-| `analysis/make_figures.py` | Fits and figures → `figures/*.png`, `results/fr_fits.csv` |
+| `analysis/make_all_figures.sh` | Rebuilds every figure, statistic and manuscript table from `results/` |
+| `analysis/figio.py`, `analysis/palette.py` | Figure export (600 dpi PNG, LZW TIFF in `figures/tiff/`, vector PDF in `figures/pdf/`; Wiley widths 82 / 173 mm) and Wes Anderson colours |
+| `analysis/make_figures.py`, `analysis/main_figures.py`, `analysis/fig1_concept.py` | Main and supporting figures |
+| `analysis/stats.py`, `analysis/make_tables.py` | Quasi-Poisson statistics (trait vs baseline, QAICc shape selection, GLMs) and Tables 5 / S2 |
 | `manuscript/` | Manuscript draft (Markdown + BibTeX; render with pandoc) |
 | `docs/framework_review.md` | What was wrong with the original framework, and the fixes |
 | `docs/questions_for_author.md` | Open design and methodology decisions |
@@ -28,7 +31,6 @@ PlanktonIndividuals-based code (`legacy/`).
 | `analysis/fish_scaling.py` | Maps a piscivore–forage fish pair to model units (SwimmingIndividuals visual model) |
 | `analysis/forage_diagnostic.py` | Model-vs-data test of the handling-time prediction with FoRAGE |
 | `analysis/theory.py` | Closed-form approximations (avoidance factor, pursuit time) vs simulations |
-| `analysis/fig1_schematic.py` | Figure 1 schematic |
 | `analysis/trait_screen.py` | Trait screen fits and Figs 5–6 → `results/trait_screen_fits.csv` |
 | `legacy/` | Original 2023–24 code, outputs and draft (kept for reference) |
 
@@ -43,11 +45,7 @@ julia -t auto --project=EncounterABM experiments/run_experiments.jl
 ```
 
 ```bash
-python3 analysis/make_figures.py
-```
-
-```bash
-python3 analysis/trait_screen.py
+bash analysis/make_all_figures.sh /path/to/FoRAGE_V6_November_2026_sources_and_meta.csv
 ```
 
 ```bash

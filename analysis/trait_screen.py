@@ -14,6 +14,8 @@ from scipy.optimize import curve_fit
 ROOT = Path(__file__).resolve().parents[1]
 RES, FIG = ROOT / "results", ROOT / "figures"
 from palette import WES
+from figio import save, PRINT_RC, DOUBLE, SINGLE
+plt.rcParams.update(PRINT_RC)
 CAT = WES[:3]
 TEXT2 = "#666666"
 
@@ -68,7 +70,7 @@ def tornado(t, groups, colours, fname):
     s["_o"] = s.group.map(order)
     s = s.sort_values(["_o", "trait", "level"], kind="stable")
     y = np.arange(len(s))[::-1]
-    fig, axes = plt.subplots(1, 3, figsize=(10, 0.24 * len(s) + 1.2), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(DOUBLE, 0.13 * len(s) + 0.9), sharey=True)
     cols = s.group.map(colours)
     for ax, col, title in [(axes[0], "a_ratio", "attack rate a"),
                            (axes[1], "fmax_ratio", "maximum intake"),
@@ -87,17 +89,16 @@ def tornado(t, groups, colours, fname):
         if col == "q":                       # dome-shaped responses have no meaningful q
             for yi, sh in zip(y, s["shape"].values):
                 if sh in ("dome (type IV)", "abrupt saturation", "no predation"):
-                    ax.text(1.05, yi, sh, va="center", fontsize=6.5, color=TEXT2)
+                    ax.text(1.05, yi, sh, va="center", fontsize=5.4, color=TEXT2)
         ax.grid(axis="x", color="#e5e5e5", lw=0.6)
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_yticks(y)
-    axes[0].set_yticklabels(s.label, fontsize=7)
+    axes[0].set_yticklabels(s.label, fontsize=5.6)
     handles = [plt.Rectangle((0, 0), 1, 1, color=colours[g]) for g in groups if g in set(s.group)]
     fig.legend(handles, [g for g in groups if g in set(s.group)], loc="lower center",
-               ncol=len(handles), frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.02))
+               ncol=len(handles), frameon=False, fontsize=6.2, bbox_to_anchor=(0.5, -0.02))
     fig.tight_layout(rect=(0, 0.03, 1, 1))
-    fig.savefig(FIG / fname, dpi=300, bbox_inches="tight")
-    plt.close(fig)
+    save(fig, fname)
 
 
 def main():
@@ -129,7 +130,7 @@ def main():
     main_groups = ["reference", "prey", "predator", "environment"]
     tornado(t[t.group.isin(main_groups)], main_groups,
             {"reference": TEXT2, "prey": CAT[0], "predator": CAT[1], "environment": CAT[2]},
-            "fig5_trait_screen.png")
+            "FigS6a_trait_screen")
     ext_groups = ["comparison", "manoeuvrability", "satiation", "school manoeuvres", "vigilance"]
     comp = t[(t.trait + "|" + t.level).isin([
         "blind prey|—", "prey escape speed|0.9", "protean escape|1.5", "schooling|cohesive flight",
@@ -139,27 +140,7 @@ def main():
     if len(ext) > len(comp):
         tornado(ext, ext_groups, {"comparison": TEXT2, "manoeuvrability": CAT[0],
                                   "satiation": CAT[1], "school manoeuvres": CAT[2],
-                                  "vigilance": WES[5]}, "fig7_extended_traits.png")
-
-    # curves for traits that change the shape or scale of the response
-    show = [("baseline", "—", "baseline", "#191919"),
-            ("refuge (constant number)", "10", "refuge, 10 places", CAT[0]),
-            ("refuge (constant number)", "50", "refuge, 50 places", WES[3]),
-            ("refuge (constant proportion)", "0.5", "refuge, proportion 0.5", WES[4]),
-            ("schooling", "cohesive flight", "schooling", CAT[1]),
-            ("schooling + confusion", "—", "schooling + confusion, no miss pause", WES[5]),
-            ("schooling + confusion", "miss pause 1", "schooling + confusion, miss pause 1", "#5B1A18"),
-            ("prey burst endurance", "1", "prey burst endurance 1", CAT[2])]
-    fig, ax = plt.subplots(figsize=(5.2, 3.4))
-    for trait, level, lab, c in show:
-        g = d[(d.trait == trait) & (d.level == level)].groupby("n").f.mean()
-        ax.plot(g.index, g.values, "o-", color=c, ms=3.5, lw=1.5, label=lab)
-    ax.set(xscale="log", xlabel="prey density n", ylabel="captures per predator per time unit")
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.grid(color="#e5e5e5", lw=0.6)
-    ax.legend(fontsize=7, frameon=False, loc="upper left")
-    fig.tight_layout()
-    fig.savefig(FIG / "fig6_trait_curves.png", dpi=300, bbox_inches="tight")
+                                  "vigilance": WES[5]}, "FigS6b_extended_traits")
 
 
 if __name__ == "__main__":

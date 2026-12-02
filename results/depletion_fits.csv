@@ -1,0 +1,6 @@
+setting,a_rogers,h_rogers,a_replacement,h_replacement,q_replacement,juliano_linear,juliano_p,shape
+baseline,3.413,5.703,3.152,5.709,1.04,-0.6244,1.307e-43,type II
+blind prey,3.718,2.665,3.69,2.657,1.004,-0.4756,1.783e-41,type II
+refuge (constant number) 10,0.007923,5.289e-07,0.4969,4.429,2.39,15.55,0.9991,type II
+schooling,1.986,6.032,0.6554,4.445,0.8987,-0.644,2.949e-38,type II
+satiation,6.57,13.57,7.464,19.13,,-0.9162,3.333e-50,type II

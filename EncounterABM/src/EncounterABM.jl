@@ -368,8 +368,11 @@ function simulate(p::Params)
     vig = trues(NP)                      # prey currently vigilant (able to detect predators)
     n2 = round(Int, p.frac_type2 * NP)
     ptype = [i > NP - n2 ? 2 : 1 for i in 1:NP]
-    simg = ones(Int, NZ)                 # predator search image (prey type)
     switching = p.search_image < 1 && n2 > 0
+    simg = ones(Int, NZ)                 # predator search image (prey type)
+    if switching                         # first image in proportion to availability (no lock-in)
+        for j in 1:NZ; simg[j] = rand(rng) < n2 / NP ? 2 : 1; end
+    end
     zb = zeros(NZ); zr = zeros(NZ)       # predator burst duration / rest remaining
     pb = zeros(NP); pr = zeros(NP)       # prey flight duration / rest remaining
     uzc = pred_cruise(p)

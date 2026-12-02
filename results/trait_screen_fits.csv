@@ -52,3 +52,7 @@ a,h,q,fmax,dome,shape,trait,level,group,crowding,captures,a_ratio,h_ratio,fmax_r
 0.547,6.849,0.7948,0.1362,False,sublinear,schooling,full repertoire,school manoeuvres,16.47,5909,0.1736,1.2,0.8085
 0.5242,7.695,0.684,0.1367,False,sublinear,schooling,turning radii,school manoeuvres,16.57,5450,0.1663,1.348,0.8115
 0.3838,3.489,1.571,0.1963,False,sigmoid (type III),schooling,refuge 10,school manoeuvres,11.41,7854,0.1218,0.6112,1.165
+2.744,4.573,0.733,0.267,False,sublinear,vigilance (solitary prey),g = 2,vigilance,0.007496,12940,0.8708,0.8012,1.585
+2.631,4.376,0.6702,0.2851,False,sublinear,vigilance (solitary prey),g = 10,vigilance,0.007461,13342,0.835,0.7666,1.693
+0.6877,2.102,0.9153,0.3556,False,sublinear,vigilance (schooling),g = 0.5,vigilance,15.67,13023,0.2182,0.3681,2.111
+0.7857,6.462,0.8374,0.1511,False,sublinear,vigilance (schooling),g = 0.5 + alarm,vigilance,17.24,6998,0.2493,1.132,0.8971
