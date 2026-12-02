@@ -342,7 +342,9 @@ def fig_fish(T_unit=0.1097, R_m=0.839):
             zero = (y < 2).all()
             lab = f"FID = {r:g} R" + (" (≈ no captures)" if zero else "")
             if zero:
-                ax.plot(s.n / R_m**3, np.full(len(s), 1.0), "x", color=c, ms=5, label=lab)
+                yz = 1.0 if r == max(rhos) else 1.5      # offset so overlapping series stay visible
+                ax.plot(s.n / R_m**3, np.full(len(s), yz), "x" if r == max(rhos) else "+", color=c,
+                        ms=5.5, mew=1.4, label=lab)
             else:
                 ax.plot(s.n / R_m**3, y, "o-" if k == 0 else "s--", color=c, ms=4 if k == 0 else 3.5,
                         lw=2.2 if k == 0 else 1.4, label=lab, zorder=3 + k)
@@ -350,7 +352,7 @@ def fig_fish(T_unit=0.1097, R_m=0.839):
                ylim=(0.5, 100))
     axes[0].set_ylabel("captures per predator per h")
     axes[0].legend(fontsize=7, loc="center right", bbox_to_anchor=(1.0, 0.45))
-    axes[1].text(0.98, 0.24, "× = (almost) no captures, plotted at 1", transform=axes[1].transAxes,
+    axes[1].text(0.98, 0.24, "× and + = (almost) no captures, plotted near 1", transform=axes[1].transAxes,
                  ha="right", fontsize=7, color=TEXT2)
     for ax, s_ in zip(axes, "ab"):
         label_panel(ax, s_)
