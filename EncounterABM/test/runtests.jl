@@ -112,3 +112,27 @@ end
     ubar2 = 1.0 + 0.5^2 / 4                       # ≈ 2D mean relative speed (exact: elliptic integral)
     @test isapprox(f2, 2 * 0.2 * ubar2 * 500 / 30^2; rtol = 0.1)
 end
+
+@testset "manoeuvrability, satiation and school manoeuvres" begin
+    # turn limit rotates by at most the allowed angle, within the plane of the two headings
+    e = reshape([0.0, 1.0, 0.0], 3, 1)
+    EncounterABM.turn_limit!(e, 1, 1.0, 0.0, 0.0, 0.1, 3)
+    @test acos(e[1, 1]) ≈ 0.1 atol = 1e-9
+    @test abs(e[3, 1]) < 1e-12
+    e = reshape([-1.0, 0.0, 0.0], 3, 1)          # reversal
+    EncounterABM.turn_limit!(e, 1, 1.0, 0.0, 0.0, 0.2, 2)
+    @test e[1, 1] ≈ cos(0.2) && abs(e[3, 1]) < 1e-12
+    base = Params(NP = 100, nu = 0.75, rho = 1.0, seed = 5, T_meas = 100.0)
+    r0 = summary_row(simulate(base))
+    # all new traits off reproduce the baseline exactly
+    @test summary_row(simulate(with(base; turn_rz = 0.0, turn_rp = 0.0, gut_cap = Inf,
+                                         flash_radius = 0.0))).captures == r0.captures
+    # a wide predator turning circle lowers capture probability
+    @test summary_row(simulate(with(base; turn_rz = 0.3))).p_capture < r0.p_capture
+    # satiation caps intake at the digestion rate (gut of one prey, 20 units to digest)
+    rs = summary_row(simulate(with(base; NP = 500, gut_cap = 1.0, digest_time = 20.0, T_burn = 50.0)))
+    @test rs.f <= 1 / 20 + 0.005
+    # flash expansion and fountain escape run within schools
+    @test summary_row(simulate(with(base; NP = 200, school = true, flash_radius = 0.3,
+                                          evasion = :optimal))).captures > 0
+end

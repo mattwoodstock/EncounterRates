@@ -55,7 +55,8 @@ Base.@kwdef struct Params
     rc::Float64 = 0.05         # capture radius
     tau_h::Float64 = 2.0       # handling time (predator immobile, cannot capture)
     pursuit::Bool = true       # predators chase the nearest detected prey
-    evasion::Symbol = :weighted # :none | :nearest | :weighted (inverse-square risk)
+    evasion::Symbol = :weighted # :none | :nearest | :weighted (inverse-square risk) | :optimal
+                                # (:optimal = escape at arccos(ν/u) to the nearest predator's heading)
     swept::Bool = true         # continuous-time capture test (false = endpoint test)
     fear_handling::Bool = true # prey flee handling predators too
     dt::Float64 = 0.025
@@ -95,6 +96,13 @@ Base.@kwdef struct Params
     alarm::Bool = false        # prey flee when a neighbour within r_ori was fleeing last step
     alarm_memory::Float64 = 0.5 # alarm decays: relayed only within this time of a direct sighting
     cohesive_flight::Bool = true # schooling prey keep social forces while fleeing (cohesive escape)
+    flash_radius::Float64 = 0.0  # flash expansion: schooling prey this close to a predator drop social forces
+    # --- manoeuvrability (Howland 1974): minimum turning radius; 0 ⇒ instantaneous turns ---
+    turn_rz::Float64 = 0.0     # predator minimum turning radius (units of R)
+    turn_rp::Float64 = 0.0     # prey minimum turning radius
+    # --- satiation (gut capacity and digestion; Jeschke et al. 2002) -----------------
+    gut_cap::Float64 = Inf     # gut capacity in prey; predators ignore prey when the gut cannot take one more
+    digest_time::Float64 = 0.0 # time to digest one prey (gut empties at 1/digest_time)
 end
 
 """Probability that a strike at contact succeeds, given turning-rate ratio Ω."""
@@ -166,6 +174,31 @@ type2(n, a, h) = a * n / (1 + a * h * n)
     dims == 2 && (z = 0.0)
     s = sqrt(x * x + y * y + z * z)
     e[1, k] = x / s; e[2, k] = y / s; e[3, k] = z / s
+    return nothing
+end
+
+"""Rotate heading column k of e from old heading (ox,oy,oz) toward its current value by at most
+`maxang` radians (spherical interpolation); planar runs keep z = 0."""
+@inline function turn_limit!(e, k, ox, oy, oz, maxang, dims)
+    bx, by, bz = e[1, k], e[2, k], e[3, k]
+    c = clamp(ox * bx + oy * by + oz * bz, -1.0, 1.0)
+    φ = acos(c)
+    φ <= maxang && return nothing
+    if φ > π - 1e-6                       # reversal: turn about any perpendicular axis
+        if dims == 2
+            px, py, pz = -oy, ox, 0.0
+        else
+            px, py, pz = abs(ox) < 0.9 ? (0.0, -oz, oy) : (-oz, 0.0, ox)
+        end
+        pn = sqrt(px^2 + py^2 + pz^2)
+        nx, ny, nz = cos(maxang) * ox + sin(maxang) * px / pn, cos(maxang) * oy + sin(maxang) * py / pn,
+                     cos(maxang) * oz + sin(maxang) * pz / pn
+    else
+        sφ = sin(φ); w1 = sin(φ - maxang) / sφ; w2 = sin(maxang) / sφ
+        nx, ny, nz = w1 * ox + w2 * bx, w1 * oy + w2 * by, w1 * oz + w2 * bz
+    end
+    n = sqrt(nx^2 + ny^2 + nz^2)
+    e[1, k] = nx / n; e[2, k] = ny / n; e[3, k] = nz / n
     return nothing
 end
 
@@ -316,6 +349,11 @@ function simulate(p::Params)
     ep_prev = zeros(3, NP); fl_prev = falses(NP); fl_now = falses(NP)
     age_prev = fill(Inf, NP); age_now = fill(Inf, NP)   # time since the alarm left a direct sighting
     threat_t = zeros(NP)                 # time a threat has been continuously present
+    turning_z = p.turn_rz > 0; turning_p = p.turn_rp > 0
+    ezo = copy(ez); epo = copy(ep)       # headings at the start of the step (turn limits)
+    gz = copy(ez); gp = copy(ep)         # cruising goal headings (used with turn limits)
+    ezh = copy(ez)                       # predator headings seen by prey (previous step)
+    gut = zeros(NZ)                      # gut content (prey)
     zb = zeros(NZ); zr = zeros(NZ)       # predator burst duration / rest remaining
     pb = zeros(NP); pr = zeros(NP)       # prey flight duration / rest remaining
     uzc = pred_cruise(p)
@@ -339,6 +377,12 @@ function simulate(p::Params)
     for step in 1:nsteps
         t = step * dt
         measuring = step > nburn
+        copyto!(ezh, ez)
+        turning_z && copyto!(ezo, ez)
+        turning_p && copyto!(epo, ep)
+        if p.digest_time > 0
+            @inbounds for j in 1:NZ; gut[j] = max(0.0, gut[j] - dt / p.digest_time); end
+        end
 
         # --- pairwise geometry at time t ---------------------------------------
         @inbounds for i in 1:NP, j in 1:NZ
@@ -378,7 +422,8 @@ function simulate(p::Params)
                     dmin = dist[j, i]; inear = i
                 end
             end
-            inrange = dmin <= R
+            hungry = gut[j] <= p.gut_cap - 1
+            inrange = dmin <= R && hungry
             # episode bookkeeping
             if inrange && !ep_on[j]
                 ep_on[j] = true; ep_t0[j] = t; ep_counted[j] = measuring
@@ -431,10 +476,14 @@ function simulate(p::Params)
                 ez[1, j] = D[1, j, inear] / dmin
                 ez[2, j] = D[2, j, inear] / dmin
                 ez[3, j] = D[3, j, inear] / dmin
+            elseif turning_z
+                pturn_z > 0 && rand(rng) < pturn_z && randdir!(gz, j, rng, p.dims)
+                ez[1, j] = gz[1, j]; ez[2, j] = gz[2, j]; ez[3, j] = gz[3, j]
             elseif pturn_z > 0 && rand(rng) < pturn_z
                 randdir!(ez, j, rng, p.dims)
             end
             sz = chasing ? p.uz : uzc
+            turning_z && turn_limit!(ez, j, ezo[1, j], ezo[2, j], ezo[3, j], sz * dt / p.turn_rz, p.dims)
             vz[1, j] = sz * ez[1, j]; vz[2, j] = sz * ez[2, j]; vz[3, j] = sz * ez[3, j]
         end
 
@@ -458,7 +507,7 @@ function simulate(p::Params)
             end
             fleeing = false
             if p.evasion !== :none && Rp > 0 && p.nu > 0
-                ax = ay = az = 0.0; dbest = Inf
+                ax = ay = az = 0.0; dbest = Inf; jbest = 0
                 for j in 1:NZ
                     d = dist[j, i]
                     (d > Rp || d == 0) && continue
@@ -467,8 +516,22 @@ function simulate(p::Params)
                         w = 1 / (d * d * d)       # unit vector × 1/d²
                         ax += D[1, j, i] * w; ay += D[2, j, i] * w; az += D[3, j, i] * w
                     elseif d < dbest
-                        dbest = d
+                        dbest = d; jbest = j
                         ax = D[1, j, i] / d; ay = D[2, j, i] / d; az = D[3, j, i] / d
+                    end
+                    p.evasion === :weighted && d < dbest && (dbest = d)
+                end
+                if p.evasion === :optimal && jbest > 0
+                    # escape at angle θ to the predator's heading, cos θ = ν/u, on the prey's side
+                    # (Weihs & Webb 1984; Domenici 2002): the fountain effect in schools
+                    hx, hy, hzz = ezh[1, jbest], ezh[2, jbest], ezh[3, jbest]
+                    pr_ = ax * hx + ay * hy + az * hzz
+                    qx, qy, qz = ax - pr_ * hx, ay - pr_ * hy, az - pr_ * hzz
+                    qn = sqrt(qx^2 + qy^2 + qz^2)
+                    if qn > 1e-9
+                        ct = min(1.0, p.nu / p.uz); st = sqrt(1 - ct^2)
+                        ax = ct * hx + st * qx / qn; ay = ct * hy + st * qy / qn
+                        az = ct * hzz + st * qz / qn
                     end
                 end
                 s = sqrt(ax * ax + ay * ay + az * az)
@@ -485,7 +548,7 @@ function simulate(p::Params)
                             en = sqrt(ex_^2 + ey_^2 + ez_^2)
                             ex_ /= en; ey_ /= en; ez_ /= en
                         end
-                        if p.school && p.cohesive_flight   # flee as a group: add social heading
+                        if p.school && p.cohesive_flight && !(dbest < p.flash_radius)   # flee as a group
                             sx, sy, sz = social_heading(xp, ep_prev, hd, i, cellhead, cnext, csz,
                                                         ncell, L, p.r_rep, p.r_ori, p.r_att)
                             sn = sqrt(sx^2 + sy^2 + sz^2)
@@ -552,7 +615,10 @@ function simulate(p::Params)
                     end
                 end
             end
-            if !fleeing && !schooled && pturn_p > 0 && rand(rng) < pturn_p
+            if !fleeing && !schooled && turning_p
+                pturn_p > 0 && rand(rng) < pturn_p && randdir!(gp, i, rng, p.dims)
+                ep[1, i] = gp[1, i]; ep[2, i] = gp[2, i]; ep[3, i] = gp[3, i]
+            elseif !fleeing && !schooled && pturn_p > 0 && rand(rng) < pturn_p
                 randdir!(ep, i, rng, p.dims)
             end
             sp = vcr
@@ -568,6 +634,10 @@ function simulate(p::Params)
                 pb[i] = 0.0
             end
             pr[i] > 0 && (pr[i] = max(0.0, pr[i] - dt))
+            if turning_p
+                turn_limit!(ep, i, epo[1, i], epo[2, i], epo[3, i], sp * dt / p.turn_rp, p.dims)
+                (fleeing || schooled) && (gp[1, i] = ep[1, i]; gp[2, i] = ep[2, i]; gp[3, i] = ep[3, i])
+            end
             vp[1, i] = sp * ep[1, i]; vp[2, i] = sp * ep[2, i]; vp[3, i] = sp * ep[3, i]
             if measuring
                 res.prey_time += dt
@@ -619,6 +689,7 @@ function simulate(p::Params)
                 vz[k, j] = 0.0
             end
             hz[j] = p.tau_h + dt     # +dt because it is decremented below this step
+            gut[j] += 1.0
             if measuring
                 res.captures += 1; res.captures_by_pred[j] += 1
             end
@@ -652,6 +723,7 @@ function simulate(p::Params)
                 p.dims == 2 && (xp[3, i] = L / 2)
                 threat_t[i] = 0.0
                 p.school || randdir!(ep, i, rng, p.dims)
+                turning_p && (gp[1, i] = ep[1, i]; gp[2, i] = ep[2, i]; gp[3, i] = ep[3, i])
                 pb[i] = 0.0; pr[i] = 0.0
             else
                 for k in 1:3; xp[k, i] = mod(xp[k, i] + vp[k, i] * dt, L); end
@@ -694,7 +766,8 @@ function summary_row(res::Result)
         intercept = p.intercept, react_delay = p.react_delay, protean = p.protean,
         refuge_slots = p.refuge_slots, refuge_time = p.refuge_time, refuge_frac = p.refuge_frac,
         confusion = p.confusion, confusion_radius = p.confusion_radius, dims = p.dims,
-        school = p.school, alarm = p.alarm, alarm_memory = p.alarm_memory, cohesive_flight = p.cohesive_flight,
+        school = p.school, alarm = p.alarm, alarm_memory = p.alarm_memory, flash_radius = p.flash_radius,
+        turn_rz = p.turn_rz, turn_rp = p.turn_rp, gut_cap = p.gut_cap, digest_time = p.digest_time, cohesive_flight = p.cohesive_flight,
         crowding = res.crowd_n > 0 ? res.crowd_sum / res.crowd_n : NaN,
         prey_near_target = res.strike_n > 0 ? res.strike_k_sum / res.strike_n : NaN,
         strike_success_obs = res.captures + res.misses > 0 ?

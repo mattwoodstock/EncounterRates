@@ -319,7 +319,45 @@ function exp_traits_confusion()
     save("traits_confusion", [merge(r, m) for (r, m) in zip(rows, meta)])
 end
 
-const EXPERIMENTS = Dict("traits_confusion" => exp_traits_confusion, "traits_alarm" => exp_traits_alarm, "traits_fix" => exp_traits_fix, "traits" => exp_traits, "sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
+# E9. Realism traits: turning limits (Howland 1974), satiation (gut capacity and digestion;
+# Jeschke et al. 2002), school manoeuvres (flash expansion, fountain/optimal-angle escape) and
+# selected interactions, one at a time from the trait-screen baseline.
+function exp_realism()
+    base = (nu = 0.75, rho = 1.0)
+    turn = (turn_rz = 0.3, turn_rp = 0.03)
+    giveup = (burst_z = 3.0, rest_z = 5.0)
+    gut = (gut_cap = 3.0, digest_time = 20.0, T_burn = 100.0)
+    sch = (school = true,)
+    traits = [
+        ("predator turning radius", "0.1", "manoeuvrability", (turn_rz = 0.1,)),
+        ("predator turning radius", "0.3", "manoeuvrability", (turn_rz = 0.3,)),
+        ("turning radii 0.3 / 0.03", "—", "manoeuvrability", turn),
+        ("turning radii + protean escape", "—", "manoeuvrability", (; turn..., protean = 1.5)),
+        ("turning radii + chase give-up", "—", "manoeuvrability", (; turn..., giveup...)),
+        ("optimal-angle escape", "instant turns", "manoeuvrability", (evasion = :optimal,)),
+        ("optimal-angle escape", "turning radii + give-up", "manoeuvrability",
+         (; evasion = :optimal, turn..., giveup...)),
+        ("satiation", "—", "satiation", gut),
+        ("satiation", "escape speed 0.9", "satiation", (; gut..., nu = 0.9)),
+        ("satiation", "blind prey", "satiation", (; gut..., rho = 0.0)),
+        ("satiation", "refuge 10", "satiation", (; gut..., refuge_slots = 10, refuge_time = 5.0)),
+        ("schooling", "flash expansion", "school manoeuvres", (; sch..., flash_radius = 0.3)),
+        ("schooling", "fountain", "school manoeuvres", (; sch..., evasion = :optimal)),
+        ("schooling", "full repertoire", "school manoeuvres",
+         (; sch..., flash_radius = 0.3, evasion = :optimal, alarm = true)),
+        ("schooling", "turning radii", "school manoeuvres", (; sch..., turn...)),
+        ("schooling", "refuge 10", "school manoeuvres", (; sch..., refuge_slots = 10, refuge_time = 5.0)),
+    ]
+    ps = Params[]; meta = NamedTuple[]
+    for (trait, level, group, kw) in traits, np in NP_LEVELS, s in 1:3
+        push!(ps, with(Params(NP = np, seed = 3000s + np); base..., kw...))
+        push!(meta, (trait = trait, level = level, group = group))
+    end
+    rows, _ = run_batch(ps; tag = "realism")
+    save("realism", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+const EXPERIMENTS = Dict("realism" => exp_realism, "traits_confusion" => exp_traits_confusion, "traits_alarm" => exp_traits_alarm, "traits_fix" => exp_traits_fix, "traits" => exp_traits, "sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
                          "factorial" => exp_factorial, "predators" => exp_predators,
                          "gear" => exp_gear)
 
