@@ -50,15 +50,14 @@ def fit(d):
 
 
 def main():
-    a = pd.read_csv(RES / "traits.csv", dtype={"level": str})
-    fix = RES / "traits_fix.csv"
-    if fix.exists():                       # corrected settings replace the original rows
-        b = pd.read_csv(fix, dtype={"level": str})
-        key = lambda x: x.trait + "|" + x.level
-        a = a[~key(a).isin(set(key(b)))]
-        d = pd.concat([a, b], ignore_index=True)
-    else:
-        d = a
+    d = pd.read_csv(RES / "traits.csv", dtype={"level": str})
+    key = lambda x: x.trait + "|" + x.level
+    for name in ("traits_fix.csv", "traits_alarm.csv", "traits_confusion.csv"):   # corrections replace original rows
+        fix = RES / name
+        if fix.exists():
+            b = pd.read_csv(fix, dtype={"level": str})
+            d = pd.concat([d[~key(d).isin(set(key(b)))], b], ignore_index=True)
+    d.to_csv(RES / "traits_merged.csv", index=False)
     rows = []
     for (trait, level, group), g in d.groupby(["trait", "level", "group"], sort=False):
         r = fit(g)

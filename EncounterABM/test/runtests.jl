@@ -99,11 +99,11 @@ end
                                           confusion_radius = 0.3))).misses > 0
     # schooling forms groups (crowding far above the uniform expectation)
     @test summary_row(simulate(with(base; NP = 300, school = true))).crowding > 1
-    # schooling raises local prey clustering; alarm propagation raises time fleeing
+    # alarm propagation lowers captures, and alarms decay rather than sustain themselves
     sch = summary_row(simulate(with(base; NP = 300, school = true)))
-    @test sch.captures >= 0
-    @test summary_row(simulate(with(base; NP = 300, school = true, alarm = true))).prey_frac_fleeing >
-          summary_row(simulate(with(base; NP = 300, school = true))).prey_frac_fleeing
+    alm = summary_row(simulate(with(base; NP = 300, school = true, alarm = true)))
+    @test alm.captures < sch.captures
+    @test alm.prey_frac_fleeing < 0.5
     # planar space reproduces the 2D mass-action kernel 2 r_c ū n
     p2 = Params(NZ = 50, NP = 500, L = 30.0, dims = 2, uz = 1.0, nu = 0.5, tau_z = Inf, tau_p = Inf,
                 rc = 0.2, tau_h = 0.0, pursuit = false, evasion = :none, dt = 0.05, T_burn = 0.0,

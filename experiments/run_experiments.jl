@@ -285,7 +285,41 @@ function exp_traits_fix()
     save("traits_fix", [merge(r, m) for (r, m) in zip(rows, meta)])
 end
 
-const EXPERIMENTS = Dict("traits_fix" => exp_traits_fix, "traits" => exp_traits, "sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
+# E8c. Alarm propagation with decay: alarms are relayed only within alarm_memory (0.5) of a
+# direct sighting, which prevents self-sustaining alarm waves within schools.
+function exp_traits_alarm()
+    base = (nu = 0.75, rho = 1.0)
+    sch = (school = true,)
+    conf = (confusion = 1.0, confusion_radius = 0.3)
+    traits = [
+        ("schooling + alarm", "—", "prey", (; sch..., alarm = true)),
+        ("schooling + alarm + confusion", "—", "prey", (; sch..., alarm = true, conf...)),
+    ]
+    ps = Params[]; meta = NamedTuple[]
+    for (trait, level, group, kw) in traits, np in NP_LEVELS, s in 1:3
+        push!(ps, with(Params(NP = np, seed = 3000s + np); base..., kw...))
+        push!(meta, (trait = trait, level = level, group = group))
+    end
+    rows, _ = run_batch(ps; tag = "traits_alarm")
+    save("traits_alarm", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E8d. Confusion effect with the same 1-unit pause after a missed strike as the strike-success
+# trait, so that confused strikes cost the predator time.
+function exp_traits_confusion()
+    base = (nu = 0.75, rho = 1.0)
+    traits = [("schooling + confusion", "miss pause 1", "prey",
+               (school = true, confusion = 1.0, confusion_radius = 0.3, rest_miss = 1.0))]
+    ps = Params[]; meta = NamedTuple[]
+    for (trait, level, group, kw) in traits, np in NP_LEVELS, s in 1:3
+        push!(ps, with(Params(NP = np, seed = 3000s + np); base..., kw...))
+        push!(meta, (trait = trait, level = level, group = group))
+    end
+    rows, _ = run_batch(ps; tag = "traits_confusion")
+    save("traits_confusion", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+const EXPERIMENTS = Dict("traits_confusion" => exp_traits_confusion, "traits_alarm" => exp_traits_alarm, "traits_fix" => exp_traits_fix, "traits" => exp_traits, "sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
                          "factorial" => exp_factorial, "predators" => exp_predators,
                          "gear" => exp_gear)
 

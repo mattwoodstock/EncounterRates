@@ -93,6 +93,7 @@ Base.@kwdef struct Params
     r_ori::Float64 = 0.15      # zone of orientation radius
     r_att::Float64 = 0.4       # zone of attraction radius
     alarm::Bool = false        # prey flee when a neighbour within r_ori was fleeing last step
+    alarm_memory::Float64 = 0.5 # alarm decays: relayed only within this time of a direct sighting
     cohesive_flight::Bool = true # schooling prey keep social forces while fleeing (cohesive escape)
 end
 
@@ -242,14 +243,15 @@ function social_heading(x, e, hd, i, cellhead, cnext, csz, ncell, L, r_rep, r_or
 end
 
 """Mean heading of neighbours within r that were fleeing in the previous step."""
-function social_alarm(x, e, fl, hd, i, cellhead, cnext, csz, ncell, L, r)
-    ax = ay = az = 0.0
+function social_alarm(x, e, fl, age, hd, i, cellhead, cnext, csz, ncell, L, r, maxage)
+    ax = ay = az = 0.0; amin = Inf
     foreach_neighbour(x, hd, i, cellhead, cnext, csz, ncell, L, r) do k, rx, ry, rz, d
-        if fl[k]
+        if fl[k] && age[k] < maxage
             ax += e[1, k]; ay += e[2, k]; az += e[3, k]
+            amin = min(amin, age[k])
         end
     end
-    return ax, ay, az
+    return ax, ay, az, amin
 end
 
 # ----------------------------------------------------------------------------
@@ -312,6 +314,7 @@ function simulate(p::Params)
     csz = L / ncell
     cellhead = zeros(Int, social ? ncell^3 : 1); cnext = zeros(Int, NP)
     ep_prev = zeros(3, NP); fl_prev = falses(NP); fl_now = falses(NP)
+    age_prev = fill(Inf, NP); age_now = fill(Inf, NP)   # time since the alarm left a direct sighting
     threat_t = zeros(NP)                 # time a threat has been continuously present
     zb = zeros(NZ); zr = zeros(NZ)       # predator burst duration / rest remaining
     pb = zeros(NP); pr = zeros(NP)       # prey flight duration / rest remaining
@@ -440,6 +443,7 @@ function simulate(p::Params)
         if social                              # rebuild prey cell list
             fill!(cellhead, 0)
             copyto!(ep_prev, ep); copyto!(fl_prev, fl_now); fill!(fl_now, false)
+            copyto!(age_prev, age_now); fill!(age_now, Inf)
             @inbounds for i in 1:NP
                 hd[i] > 0 && continue
                 c = cellindex(xp, i, csz, ncell)
@@ -500,15 +504,18 @@ function simulate(p::Params)
             end
             # alarm propagation: flee with fleeing neighbours (collective vigilance)
             if !fleeing && p.alarm && p.nu > 0
-                axn, ayn, azn = social_alarm(xp, ep_prev, fl_prev, hd, i, cellhead, cnext, csz,
-                                             ncell, L, p.r_ori)
+                axn, ayn, azn, amin = social_alarm(xp, ep_prev, fl_prev, age_prev, hd, i, cellhead,
+                                                   cnext, csz, ncell, L, p.r_ori, p.alarm_memory)
                 sn = sqrt(axn^2 + ayn^2 + azn^2)
                 if sn > 0
-                    fleeing = true
+                    fleeing = true; age_now[i] = amin + dt
                     ep[1, i] = axn / sn; ep[2, i] = ayn / sn; ep[3, i] = azn / sn
                 end
             end
             social && (fl_now[i] = fleeing)
+            if social && fleeing && threat_t[i] > 0
+                age_now[i] = 0.0               # direct sighting starts a fresh alarm
+            end
             if social && measuring && (step - nburn) % sample_stride == 0
                 cnt = Ref(0)
                 foreach_neighbour(xp, hd, i, cellhead, cnext, csz, ncell, L, p.r_ori) do k, rx, ry, rz, d
@@ -687,7 +694,7 @@ function summary_row(res::Result)
         intercept = p.intercept, react_delay = p.react_delay, protean = p.protean,
         refuge_slots = p.refuge_slots, refuge_time = p.refuge_time, refuge_frac = p.refuge_frac,
         confusion = p.confusion, confusion_radius = p.confusion_radius, dims = p.dims,
-        school = p.school, alarm = p.alarm, cohesive_flight = p.cohesive_flight,
+        school = p.school, alarm = p.alarm, alarm_memory = p.alarm_memory, cohesive_flight = p.cohesive_flight,
         crowding = res.crowd_n > 0 ? res.crowd_sum / res.crowd_n : NaN,
         prey_near_target = res.strike_n > 0 ? res.strike_k_sum / res.strike_n : NaN,
         strike_success_obs = res.captures + res.misses > 0 ?
