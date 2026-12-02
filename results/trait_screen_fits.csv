@@ -13,8 +13,6 @@ a,h,q,fmax,trait,level,group,crowding,captures,a_ratio,h_ratio,fmax_ratio
 0.6554,4.445,0.8987,0.1974,schooling,cohesive flight,prey,16.74,8310,0.208,0.7787,1.172
 1.681,7.213,0.8914,0.1393,schooling,solitary flight,prey,9.452,7915,0.5335,1.263,0.8273
 0.6699,6.249,0.8601,0.1497,schooling + confusion,—,prey,15.25,6750,0.2126,1.095,0.8887
-0.8187,6.869,0.9295,0.1371,schooling + alarm,—,prey,13.38,6706,0.2598,1.203,0.814
-0.766,7.179,0.9743,0.1297,schooling + alarm + confusion,—,prey,12.37,6393,0.2431,1.258,0.7699
 1.456,13.83,0.9545,0.07317,predator chase endurance,1,predator,,4640,0.462,2.422,0.4344
 2.686,10.52,0.8353,0.1004,predator chase endurance,3,predator,,6542,0.8522,1.842,0.5962
 1.731,9.873,0.994,0.09975,strike success,0.5,predator,,6280,0.5491,1.729,0.5923
@@ -35,3 +33,5 @@ a,h,q,fmax,trait,level,group,crowding,captures,a_ratio,h_ratio,fmax_ratio
 0.07788,1.485e-14,3.192,0.1424,refuge (constant number),50,prey,,4416,0.02471,2.601e-15,0.8456
 2.382,5.683,0.9844,0.172,refuge (constant proportion),0.25,prey,,10324,0.7559,0.9955,1.021
 1.546,5.588,0.9539,0.1717,refuge (constant proportion),0.5,prey,,9359,0.4905,0.9789,1.019
+0.7288,6.11,0.9239,0.1506,schooling + alarm,—,prey,17.43,7026,0.2313,1.07,0.8941
+0.7869,7.568,0.8971,0.1275,schooling + alarm + confusion,—,prey,15.55,6245,0.2497,1.326,0.7571
