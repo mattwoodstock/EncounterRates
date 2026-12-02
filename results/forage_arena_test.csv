@@ -1,0 +1,5 @@
+test,n,estimate,ci_low,ci_high,p_value
+3-way interaction (all predators),2299,-0.1214,-0.4166,0.1739,0.4205
+"mobile − immobile slope, small arenas (rel. size 0.3–5 BL)",778,-0.1312,-0.6703,0.4078,0.6332
+"mobile − immobile slope, medium arenas (rel. size 5.5–11 BL)",755,0.3254,-0.07618,0.727,0.1122
+"mobile − immobile slope, large arenas (rel. size 11.4–18646 BL)",766,-0.2825,-0.4572,-0.1078,0.001527

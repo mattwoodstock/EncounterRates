@@ -1,0 +1,457 @@
+# Run all simulation experiments for the manuscript.
+#
+#   julia -t auto --project=EncounterABM experiments/run_experiments.jl [names...]
+#
+# names ∈ validation, timestep, factorial, predators, gear (default: all).
+# Results are written to results/*.csv. Every run is seeded, so results are reproducible.
+
+using EncounterABM
+using Printf, Base.Threads
+
+const OUT = joinpath(@__DIR__, "..", "results")
+mkpath(OUT)
+
+"Run a vector of Params in parallel; return summary rows and g(r) rows."
+function run_batch(ps::Vector{Params}; tag = "")
+    rows = Vector{Any}(undef, length(ps))
+    grs = Vector{Any}(undef, length(ps))
+    done = Atomic{Int}(0)
+    t0 = time()
+    @threads :dynamic for k in eachindex(ps)
+        res = simulate(ps[k])
+        rows[k] = merge((run_id = k,), summary_row(res))
+        r, g = pair_correlation(res)
+        grs[k] = [(run_id = k, r = r[b], g = g[b]) for b in eachindex(r)]
+        c = atomic_add!(done, 1) + 1
+        if c % max(1, length(ps) ÷ 10) == 0
+            @printf("  [%s] %d/%d runs (%.0f s)\n", tag, c, length(ps), time() - t0)
+        end
+    end
+    return rows, reduce(vcat, grs)
+end
+
+function save(name, rows, grs = nothing)
+    write_csv(joinpath(OUT, "$name.csv"), rows)
+    grs === nothing || write_csv(joinpath(OUT, "$(name)_gr.csv"), grs)
+    println("wrote results/$name.csv ($(length(rows)) runs)")
+end
+
+const NP_LEVELS = [10, 25, 50, 100, 250, 500, 1000, 2000]
+const REPS = 1:4
+
+# E0. Validation against the ballistic (Gerritsen–Strickler) encounter kernel, and the
+# departure expected when motion becomes diffusive (short persistence time).
+function exp_validation()
+    ps = Params[]
+    for uz in (0.0, 1.0), nu in 0.0:0.25:2.0, tau in (Inf, 0.2), s in REPS
+        uz == 0 && nu == 0 && continue
+        push!(ps, Params(NZ = 50, NP = 500, uz = uz, nu = nu, tau_z = tau, tau_p = tau,
+                         rc = 0.2, tau_h = 0.0, pursuit = false, evasion = :none,
+                         dt = 0.02, T_burn = 5.0, T_meas = 100.0, seed = s))
+    end
+    rows, _ = run_batch(ps; tag = "validation")
+    save("validation", rows)
+end
+
+# E1. Time-step convergence: swept-sphere vs endpoint capture tests.
+function exp_timestep()
+    ps = Params[]
+    # (a) pursuit + evasion: chases continue until contact, so the capture test matters less
+    # (b) no pursuit (pure kinetic encounters, as for towed gear): the test matters a lot
+    for dt in (0.0125, 0.025, 0.05, 0.1, 0.2, 0.4), swept in (true, false), s in REPS
+        push!(ps, Params(NP = 250, nu = 0.75, rho = 1.0, dt = dt, swept = swept, seed = s))
+        push!(ps, Params(NZ = 50, NP = 500, nu = 0.5, rho = 0.0, dt = dt, swept = swept,
+                         seed = s, rc = 0.1, pursuit = false, evasion = :none, tau_h = 0.0,
+                         tau_z = Inf, tau_p = Inf))
+    end
+    rows, _ = run_batch(ps; tag = "timestep")
+    rows = [merge(r, (scenario = r.pursuit ? "pursuit_evasion" : "kinetic",)) for r in rows]
+    save("timestep", rows)
+end
+
+# E2. Main factorial: prey escape speed × prey detection range × prey density.
+function exp_factorial()
+    ps = Params[]
+    for nu in (0.0, 0.25, 0.5, 0.75, 0.9, 1.0, 1.1, 1.25, 1.5),
+        rho in (0.0, 0.25, 0.5, 1.0, 2.0), np in NP_LEVELS, s in REPS
+        push!(ps, Params(NP = np, nu = nu, rho = rho, seed = 1000s + np))
+    end
+    rows, grs = run_batch(ps; tag = "factorial")
+    save("factorial", rows, grs)
+end
+
+# E3. Predator density and collective ("group chase") capture of fast prey.
+function exp_predators()
+    ps = Params[]
+    for nz in (1, 2, 5, 10, 20, 40, 80), nu in (0.5, 0.9, 1.1, 1.5), s in REPS
+        push!(ps, Params(NZ = nz, NP = 250, nu = nu, rho = 1.0, seed = 100s + nz))
+    end
+    rows, _ = run_batch(ps; tag = "predators")
+    save("predators", rows)
+end
+
+# E4. Foraging mode / fishing gear: stationary (ambush, passive gear) vs cruising
+# (towed, active gear) collectors that do not pursue. Prey (fish) cruise at speed nu and
+# flee at speed nu when within rho of a collector. tau_h = 0 (no gear saturation).
+function exp_gear()
+    ps = Params[]
+    for mode in (:passive, :active), nu in (0.1, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5),
+        rho in (0.0, 0.5, 1.0), s in REPS
+        uz = mode === :passive ? 0.0 : 1.0
+        push!(ps, Params(NZ = 10, NP = 250, uz = uz, tau_z = Inf, nu = nu, tau_p = 5.0,
+                         rho = rho, rc = 0.25, tau_h = 0.0, pursuit = false,
+                         evasion = :nearest, seed = 10s))
+    end
+    rows, _ = run_batch(ps; tag = "gear")
+    rows = [merge(r, (mode = r.uz == 0 ? "passive" : "active",)) for r in rows]
+    save("gear", rows)
+end
+
+# E5. Generic mackerel (0.9 m) – clupeid (0.15 m) at surface daylight, scaled by
+# analysis/fish_scaling.py (SwimmingIndividuals visual model; literature parameters, Table 2).
+# Prey detect predators 5.4× farther than vice versa; flight-initiation fraction phi sets
+# rho_eff. Strike success p_s = 1/(1+Ω^k), Ω = 2.12, k = 1.46 (calibrated to p_s = 0.25).
+# Handling 120 s (FoRAGE fish-on-fish 10th percentile) ⇒ long runs (T_meas ≈ 55 min).
+function exp_fish()
+    ps = Params[]
+    L = 15.0
+    for phi in (0.1, 0.15, 0.2, 0.5), nR3 in (0.003, 0.01, 0.03, 0.1, 0.3),
+        strike in (true, false), s in 1:2
+        np = max(2, round(Int, nR3 * L^3))
+        push!(ps, Params(L = L, NZ = 10, NP = np, uz = 1.0, uz_cruise = 0.118,
+                         nu = 0.353, nu_cruise = 0.0588, rho = 5.367, phi = phi,
+                         rc = 0.751, tau_h = 1094.8, tau_z = 20.0, tau_p = 20.0,
+                         burst_z = 136.8, rest_z = 21896.0, burst_p = 136.8, rest_p = 21896.0,
+                         omega = strike ? 2.118 : 0.0, k_strike = 1.464,
+                         rest_miss = strike ? 9.12 : 0.0,
+                         dt = 0.1, T_burn = 2000.0, T_meas = 30000.0, sample_every = 20.0,
+                         seed = 7000s + np + round(Int, 100phi)))
+    end
+    rows, _ = run_batch(ps; tag = "fish")
+    save("fish", rows)
+end
+
+# E6. Light, eye size, camouflage and turbidity (crepuscular scenario). Mackerel–clupeid pair
+# as in E5. Visual range r follows Aksnes & Utne (1997):
+#     r² exp(c r) = C₀ A_target E′ · I / (K_e + I)
+# with beam attenuation c (m⁻¹), irradiance I in units of the PREY's half-saturation
+# irradiance, and eye size entering through K_e ∝ 1/A² (photon catch ∝ pupil area A²;
+# Nilsson et al. 2014): K_e,pred = 1/a_ratio², a_ratio = predator/prey pupil diameter.
+# Saturating ranges in clear water are calibrated to the SwimmingIndividuals visual model:
+# predator sees prey at 0.839 m · √c_prey (camouflage lowers C₀), prey see predator at 4.50 m.
+# A strike requires detection, so the strike radius is capped at the detection range.
+function visrange(rsat2, c, I, K)
+    S = rsat2 * I / (K + I)
+    c == 0 && return sqrt(S)
+    lo, hi = 0.0, sqrt(S)                 # r² e^{cr} = S has a unique root in (0, √S]
+    for _ in 1:80
+        m = (lo + hi) / 2
+        (m^2 * exp(c * m) < S) ? (lo = m) : (hi = m)
+    end
+    return (lo + hi) / 2
+end
+
+const LIGHTS = (0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 100.0)
+
+function exp_light()
+    ps = Params[]; meta = NamedTuple[]
+    u = 7.65                                   # predator burst speed, m/s
+    for I in LIGHTS, a_ratio in (1.0, 3.16), c_prey in (1.0, 0.5), phi in (0.1, 0.2),
+        c_att in (0.0, 0.5), s in 1:2
+        Kpred = 1 / a_ratio^2
+        R = visrange(0.839^2 * c_prey, c_att, I, Kpred)
+        r = visrange(4.50^2, c_att, I, 1.0)
+        T = R / u                              # model time unit, s
+        push!(ps, Params(L = 15.87 / R, NZ = 5, NP = 200, uz = 1.0, uz_cruise = 0.118,
+                         nu = 0.353, nu_cruise = 0.0588, rho = r / R, phi = phi,
+                         rc = min(0.63, R) / R, tau_h = 120 / T, tau_z = 2 / T, tau_p = 2 / T,
+                         burst_z = 15 / T, rest_z = 2400 / T, burst_p = 15 / T,
+                         rest_p = 2400 / T, omega = 2.118, k_strike = 1.464,
+                         rest_miss = 1 / T, dt = 0.02 / T, T_burn = 120 / T,
+                         T_meas = 1800 / T, sample_every = 10 / T,
+                         seed = 9000s + round(Int, 100phi) + round(Int, 10a_ratio) +
+                                round(Int, 1000I) + round(Int, 100c_att)))
+        push!(meta, (I = I, pupil_ratio = a_ratio, c_prey = c_prey, phi = phi,
+                     c_att = c_att, R_m = R, r_prey_m = r))
+    end
+    rows, _ = run_batch(ps; tag = "light")
+    rows = [merge(r, m, (captures_per_h = r.captures / (r.NZ * 1800) * 3600,))
+            for (r, m) in zip(rows, meta)]
+    save("light", rows)
+end
+
+# E7. Sensitivity of the encounter-vs-capture result to modelling choices. Low prey density
+# (n = 0.05), where encounters are well defined. Each variant changes one rule relative to the
+# baseline: flee rule, movement persistence, capture radius, predator density.
+function exp_sensitivity()
+    ps = Params[]; meta = NamedTuple[]
+    variants = [("baseline", (;)),
+                ("flee nearest predator", (evasion = :nearest,)),
+                ("short persistence (tau = 1)", (tau_z = 1.0, tau_p = 1.0)),
+                ("straight-line search", (tau_z = Inf, tau_p = Inf)),
+                ("large capture radius (0.2)", (rc = 0.2,)),
+                ("low predator density (5)", (NZ = 5,)),
+                ("high predator density (80)", (NZ = 80,))]
+    for (name, kw) in variants, nu in (0.5, 0.75), rho in (0.0, 0.5, 1.0, 2.0), s in 1:6
+        push!(ps, with(Params(NP = 50, nu = nu, rho = rho, seed = 500s + round(Int, 100nu)); kw...))
+        push!(meta, (variant = name,))
+    end
+    rows, _ = run_batch(ps; tag = "sensitivity")
+    save("sensitivity", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E8. Trait screen: one-at-a-time variation of predator and prey traits around a common
+# baseline (prey escape speed 0.75, flight radius 1), across eight prey densities, to measure
+# each trait's effect on the fitted functional-response parameters.
+function exp_traits()
+    base = (nu = 0.75, rho = 1.0)
+    refuge = (refuge_time = 5.0,)
+    sch = (school = true,)
+    conf = (confusion = 1.0, confusion_radius = 0.3)
+    traits = [
+        # reference levels
+        ("baseline", "—", "reference", (;)),
+        ("blind prey", "—", "reference", (rho = 0.0,)),
+        # prey traits
+        ("prey escape speed", "0.5", "prey", (nu = 0.5,)),
+        ("prey escape speed", "0.9", "prey", (nu = 0.9,)),
+        ("prey flight-initiation radius", "0.5", "prey", (rho = 0.5,)),
+        ("prey flight-initiation radius", "2", "prey", (rho = 2.0,)),
+        ("prey cruise speed", "0.1", "prey", (nu_cruise = 0.1,)),
+        ("prey burst endurance", "1", "prey", (burst_p = 1.0, rest_p = 10.0)),
+        ("prey burst endurance", "5", "prey", (burst_p = 5.0, rest_p = 10.0)),
+        ("prey reaction latency", "0.25", "prey", (react_delay = 0.25,)),
+        ("prey reaction latency", "1", "prey", (react_delay = 1.0,)),
+        ("protean escape", "0.5", "prey", (protean = 0.5,)),
+        ("protean escape", "1.5", "prey", (protean = 1.5,)),
+        ("prey flight rule", "nearest", "prey", (evasion = :nearest,)),
+        ("refuge (constant number)", "10", "prey", (; refuge_slots = 10, refuge...)),
+        ("refuge (constant number)", "50", "prey", (; refuge_slots = 50, refuge...)),
+        ("refuge (constant proportion)", "0.25", "prey", (; refuge_frac = 0.25, refuge...)),
+        ("refuge (constant proportion)", "0.5", "prey", (; refuge_frac = 0.5, refuge...)),
+        ("schooling", "cohesive flight", "prey", sch),
+        ("schooling", "solitary flight", "prey", (; sch..., cohesive_flight = false)),
+        ("schooling + confusion", "—", "prey", (; sch..., conf...)),
+        ("schooling + alarm", "—", "prey", (; sch..., alarm = true)),
+        ("schooling + alarm + confusion", "—", "prey", (; sch..., alarm = true, conf...)),
+        # predator traits
+        ("predator chase endurance", "1", "predator", (burst_z = 1.0, rest_z = 5.0)),
+        ("predator chase endurance", "3", "predator", (burst_z = 3.0, rest_z = 5.0)),
+        ("strike success", "0.5", "predator", (omega = 1.0, k_strike = 1.0, rest_miss = 1.0)),
+        ("strike success", "0.25", "predator", (omega = 3.0, k_strike = 1.0, rest_miss = 1.0)),
+        ("predator search persistence", "0.5", "predator", (tau_z = 0.5,)),
+        ("predator search persistence", "straight", "predator", (tau_z = Inf,)),
+        ("interception pursuit", "—", "predator", (intercept = true,)),
+        ("handling time", "0.5", "predator", (tau_h = 0.5,)),
+        ("handling time", "10", "predator", (tau_h = 10.0,)),
+        ("predator density", "5", "predator", (NZ = 5,)),
+        ("predator density", "80", "predator", (NZ = 80,)),
+        # environment
+        ("planar (2D) space", "sighted", "environment", (dims = 2,)),
+        ("planar (2D) space", "blind", "environment", (dims = 2, rho = 0.0)),
+    ]
+    ps = Params[]; meta = NamedTuple[]
+    for (trait, level, group, kw) in traits, np in NP_LEVELS, s in 1:3
+        push!(ps, with(Params(NP = np, seed = 3000s + np); base..., kw...))
+        push!(meta, (trait = trait, level = level, group = group))
+    end
+    rows, _ = run_batch(ps; tag = "traits")
+    save("traits", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E8b. Corrections to the trait screen: burst endurance only matters when prey cruise more
+# slowly than they flee, so it is tested with cruise speed 0.1 against that reference; and
+# constant-proportion refuges now use one draw per threat. Constant-number refuges are rerun
+# at the same seeds for completeness.
+function exp_traits_fix()
+    base = (nu = 0.75, rho = 1.0)
+    slow = (nu_cruise = 0.1,)
+    refuge = (refuge_time = 5.0,)
+    traits = [
+        ("prey cruise speed", "0.1", "prey", slow),
+        ("prey burst endurance", "1", "prey", (; slow..., burst_p = 1.0, rest_p = 10.0)),
+        ("prey burst endurance", "5", "prey", (; slow..., burst_p = 5.0, rest_p = 10.0)),
+        ("refuge (constant number)", "10", "prey", (; refuge_slots = 10, refuge...)),
+        ("refuge (constant number)", "50", "prey", (; refuge_slots = 50, refuge...)),
+        ("refuge (constant proportion)", "0.25", "prey", (; refuge_frac = 0.25, refuge...)),
+        ("refuge (constant proportion)", "0.5", "prey", (; refuge_frac = 0.5, refuge...)),
+    ]
+    ps = Params[]; meta = NamedTuple[]
+    for (trait, level, group, kw) in traits, np in NP_LEVELS, s in 1:3
+        push!(ps, with(Params(NP = np, seed = 3000s + np); base..., kw...))
+        push!(meta, (trait = trait, level = level, group = group))
+    end
+    rows, _ = run_batch(ps; tag = "traits_fix")
+    save("traits_fix", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E8c. Alarm propagation with decay: alarms are relayed only within alarm_memory (0.5) of a
+# direct sighting, which prevents self-sustaining alarm waves within schools.
+function exp_traits_alarm()
+    base = (nu = 0.75, rho = 1.0)
+    sch = (school = true,)
+    conf = (confusion = 1.0, confusion_radius = 0.3)
+    traits = [
+        ("schooling + alarm", "—", "prey", (; sch..., alarm = true)),
+        ("schooling + alarm + confusion", "—", "prey", (; sch..., alarm = true, conf...)),
+    ]
+    ps = Params[]; meta = NamedTuple[]
+    for (trait, level, group, kw) in traits, np in NP_LEVELS, s in 1:3
+        push!(ps, with(Params(NP = np, seed = 3000s + np); base..., kw...))
+        push!(meta, (trait = trait, level = level, group = group))
+    end
+    rows, _ = run_batch(ps; tag = "traits_alarm")
+    save("traits_alarm", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E8d. Confusion effect with the same 1-unit pause after a missed strike as the strike-success
+# trait, so that confused strikes cost the predator time.
+function exp_traits_confusion()
+    base = (nu = 0.75, rho = 1.0)
+    traits = [("schooling + confusion", "miss pause 1", "prey",
+               (school = true, confusion = 1.0, confusion_radius = 0.3, rest_miss = 1.0))]
+    ps = Params[]; meta = NamedTuple[]
+    for (trait, level, group, kw) in traits, np in NP_LEVELS, s in 1:3
+        push!(ps, with(Params(NP = np, seed = 3000s + np); base..., kw...))
+        push!(meta, (trait = trait, level = level, group = group))
+    end
+    rows, _ = run_batch(ps; tag = "traits_confusion")
+    save("traits_confusion", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E9. Realism traits: turning limits (Howland 1974), satiation (gut capacity and digestion;
+# Jeschke et al. 2002), school manoeuvres (flash expansion, fountain/optimal-angle escape) and
+# selected interactions, one at a time from the trait-screen baseline.
+function exp_realism()
+    base = (nu = 0.75, rho = 1.0)
+    turn = (turn_rz = 0.3, turn_rp = 0.03)
+    giveup = (burst_z = 3.0, rest_z = 5.0)
+    gut = (gut_cap = 3.0, digest_time = 20.0, T_burn = 100.0)
+    sch = (school = true,)
+    traits = [
+        ("predator turning radius", "0.1", "manoeuvrability", (turn_rz = 0.1,)),
+        ("predator turning radius", "0.3", "manoeuvrability", (turn_rz = 0.3,)),
+        ("turning radii 0.3 / 0.03", "—", "manoeuvrability", turn),
+        ("turning radii + protean escape", "—", "manoeuvrability", (; turn..., protean = 1.5)),
+        ("turning radii + chase give-up", "—", "manoeuvrability", (; turn..., giveup...)),
+        ("optimal-angle escape", "instant turns", "manoeuvrability", (evasion = :optimal,)),
+        ("optimal-angle escape", "turning radii + give-up", "manoeuvrability",
+         (; evasion = :optimal, turn..., giveup...)),
+        ("satiation", "—", "satiation", gut),
+        ("satiation", "escape speed 0.9", "satiation", (; gut..., nu = 0.9)),
+        ("satiation", "blind prey", "satiation", (; gut..., rho = 0.0)),
+        ("satiation", "refuge 10", "satiation", (; gut..., refuge_slots = 10, refuge_time = 5.0)),
+        ("schooling", "flash expansion", "school manoeuvres", (; sch..., flash_radius = 0.3)),
+        ("schooling", "fountain", "school manoeuvres", (; sch..., evasion = :optimal)),
+        ("schooling", "full repertoire", "school manoeuvres",
+         (; sch..., flash_radius = 0.3, evasion = :optimal, alarm = true)),
+        ("schooling", "turning radii", "school manoeuvres", (; sch..., turn...)),
+        ("schooling", "refuge 10", "school manoeuvres", (; sch..., refuge_slots = 10, refuge_time = 5.0)),
+    ]
+    ps = Params[]; meta = NamedTuple[]
+    for (trait, level, group, kw) in traits, np in NP_LEVELS, s in 1:3
+        push!(ps, with(Params(NP = np, seed = 3000s + np); base..., kw...))
+        push!(meta, (trait = trait, level = level, group = group))
+    end
+    rows, _ = run_batch(ps; tag = "realism")
+    save("realism", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E10. Laboratory-style depletion trials: one predator, prey not replaced, fixed trial length,
+# many replicates; fitted with the Rogers random-predator equation and compared with the
+# replacement design.
+function exp_depletion()
+    settings = [
+        ("baseline", (;)),
+        ("blind prey", (rho = 0.0,)),
+        ("refuge (constant number) 10", (refuge_slots = 10, refuge_time = 5.0)),
+        ("schooling", (school = true,)),
+        ("satiation", (gut_cap = 3.0, digest_time = 20.0)),
+    ]
+    ps = Params[]; meta = NamedTuple[]
+    for (lab, kw) in settings, np in (5, 10, 25, 50, 100, 250, 500, 1000), s in 1:10
+        push!(ps, with(Params(NZ = 1, NP = np, nu = 0.75, rho = 1.0, replace_prey = false,
+                              T_burn = 0.0, T_meas = 100.0, seed = 9000s + np); kw...))
+        push!(meta, (setting = lab,))
+    end
+    rows, _ = run_batch(ps; tag = "depletion")
+    save("depletion", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E11. Group-size-dependent vigilance ("many eyes"): each prey is vigilant (able to detect
+# predators) with probability 1/(1 + g·k), k neighbours within 0.4, re-drawn every 1 time unit
+# on average; with and without schooling and alarm propagation.
+function exp_vigilance()
+    base = (nu = 0.75, rho = 1.0)
+    traits = [
+        ("vigilance (solitary prey)", "g = 2", (vig_g = 2.0,)),
+        ("vigilance (solitary prey)", "g = 10", (vig_g = 10.0,)),
+        ("vigilance (schooling)", "g = 0.5", (school = true, vig_g = 0.5)),
+        ("vigilance (schooling)", "g = 0.5 + alarm", (school = true, vig_g = 0.5, alarm = true)),
+    ]
+    ps = Params[]; meta = NamedTuple[]
+    for (trait, level, kw) in traits, np in NP_LEVELS, s in 1:3
+        push!(ps, with(Params(NP = np, seed = 3000s + np); base..., kw...))
+        push!(meta, (trait = trait, level = level, group = "vigilance"))
+    end
+    rows, _ = run_batch(ps; tag = "vigilance")
+    save("vigilance", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E12. Ten replicates of the headline settings (new seeds) for bootstrap confidence intervals.
+function exp_replicates()
+    base = (nu = 0.75, rho = 1.0)
+    traits = [
+        ("baseline", "—", (;)),
+        ("blind prey", "—", (rho = 0.0,)),
+        ("prey flight-initiation radius", "2", (rho = 2.0,)),
+        ("refuge (constant number)", "10", (refuge_slots = 10, refuge_time = 5.0)),
+        ("refuge (constant number)", "50", (refuge_slots = 50, refuge_time = 5.0)),
+        ("refuge (constant proportion)", "0.5", (refuge_frac = 0.5, refuge_time = 5.0)),
+        ("schooling", "cohesive flight", (school = true,)),
+        ("schooling + confusion", "miss pause 1",
+         (school = true, confusion = 1.0, confusion_radius = 0.3, rest_miss = 1.0)),
+        ("strike success", "0.25", (omega = 3.0, k_strike = 1.0, rest_miss = 1.0)),
+        ("predator chase endurance", "1", (burst_z = 1.0, rest_z = 5.0)),
+        ("satiation", "—", (gut_cap = 3.0, digest_time = 20.0, T_burn = 100.0)),
+    ]
+    ps = Params[]; meta = NamedTuple[]
+    for (trait, level, kw) in traits, np in NP_LEVELS, s in 1:10
+        push!(ps, with(Params(NP = np, seed = 50_000 + 1000s + np); base..., kw...))
+        push!(meta, (trait = trait, level = level))
+    end
+    rows, _ = run_batch(ps; tag = "replicates")
+    save("replicates", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E13. Two prey types and predator switching (search image): diet composition across the
+# proportion of type 1, and the functional response for type 1 at fixed type-2 density.
+function exp_switching()
+    base = (nu = 0.75, rho = 1.0)
+    ps = Params[]; meta = NamedTuple[]
+    for simg in (1.0, 0.5), f1 in (0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95), s in 1:5
+        push!(ps, with(Params(NP = 500, frac_type2 = 1 - f1, search_image = simg,
+                              seed = 11_000s + round(Int, 100f1)); base...))
+        push!(meta, (design = "diet", search_image = simg, n1 = round(Int, 500f1), n2 = 500 - round(Int, 500f1)))
+    end
+    for simg in (1.0, 0.5), n1 in (10, 25, 50, 100, 250, 500, 1000), s in 1:5
+        np = n1 + 250
+        push!(ps, with(Params(NP = np, frac_type2 = 250 / np, search_image = simg,
+                              seed = 12_000s + n1); base...))
+        push!(meta, (design = "fr", search_image = simg, n1 = n1, n2 = 250))
+    end
+    rows, _ = run_batch(ps; tag = "switching")
+    save("switching", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+const EXPERIMENTS = Dict("depletion" => exp_depletion, "vigilance" => exp_vigilance,
+                         "replicates" => exp_replicates, "switching" => exp_switching, "realism" => exp_realism, "traits_confusion" => exp_traits_confusion, "traits_alarm" => exp_traits_alarm, "traits_fix" => exp_traits_fix, "traits" => exp_traits, "sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
+                         "factorial" => exp_factorial, "predators" => exp_predators,
+                         "gear" => exp_gear)
+
+names = isempty(ARGS) ? ["validation", "timestep", "factorial", "predators", "gear"] : ARGS
+println("threads: ", nthreads())
+for n in names
+    t = @elapsed EXPERIMENTS[n]()
+    @printf("%s finished in %.1f s\n", n, t)
+end
