@@ -56,3 +56,8 @@ Decisions (December 2026): target Ecology Letters; keep the title "Separating en
 capture: an individual-based framework linking predator and prey movement to functional
 responses"; keep both applications (light/eye-size scenario, mackerel–clupeid pair) in the main
 text as illustrative sections.
+
+Refocus (December 2026): the paper is organised around one hypothesis, that prey escape
+behaviour modulates predator functional response curves, with three predictions (P1 attack
+rate, P2 handling time, P3 curve shape). Every scenario is reported as evidence for or against
+these predictions (manuscript Table 3). Title changed accordingly; revert if preferred.

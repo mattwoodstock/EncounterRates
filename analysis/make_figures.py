@@ -156,22 +156,43 @@ RHO_SHOW = [0.0, 0.25, 0.5, 1.0, 2.0]
 
 
 def fig_functional_response(g, fits):
-    fig, axes = plt.subplots(1, 5, figsize=(10, 2.7), sharey=True)
+    fig = plt.figure(figsize=(10, 5.6))
+    gs = fig.add_gridspec(2, 10, height_ratios=[1, 1], hspace=0.55, wspace=1.2)
+    top = [fig.add_subplot(gs[0, 2 * i:2 * i + 2]) for i in range(5)]
+    for ax in top[1:]:
+        ax.sharey(top[0]); ax.tick_params(labelleft=False)
     cols = ramp(len(NU_SHOW))
     nn = np.logspace(-2.1, 0.4, 100)
-    for ax, rho in zip(axes, RHO_SHOW):
+    for ax, rho in zip(top, RHO_SHOW):
         for c, nu in zip(cols, NU_SHOW):
             d = g[(g.rho == rho) & np.isclose(g.nu, nu)].sort_values("n")
-            ax.plot(d.n, d.f, "o", color=c, ms=4, label=f"ν = {nu:g}")
+            ax.plot(d.n, d.f, "o", color=c, ms=3.5, label=f"{nu:g}")
             ft = fits[(fits.rho == rho) & np.isclose(fits.nu, nu)]
             if len(ft) and np.isfinite(ft.a_fit.iloc[0]) and nu < 1:
                 ax.plot(nn, type2(nn, ft.a_fit.iloc[0], ft.h_fit.iloc[0]), color=c, lw=1.5)
         ax.set(xscale="log", title="blind prey (ρ = 0)" if rho == 0 else f"ρ = {rho:g}",
                xlabel="prey density n")
-    axes[0].set_ylabel("captures per predator per R/v")
-    axes[0].legend(title="prey speed", loc="upper left", fontsize=7, title_fontsize=7)
-    fig.tight_layout()
-    fig.savefig(FIG / "fig3_functional_responses.png")
+    top[0].set_ylabel("captures per predator\nper unit time")
+    fig.legend(*top[0].get_legend_handles_labels(), title="prey speed ν", loc="upper center",
+               ncol=6, fontsize=7, title_fontsize=7, bbox_to_anchor=(0.5, 1.03))
+    label_panel(top[0], "a")
+    # fitted parameters
+    axa = fig.add_subplot(gs[1, 1:5]); axh = fig.add_subplot(gs[1, 6:10])
+    f = fits[fits.nu < 1]
+    rcols = ramp(len(RHO_SHOW))
+    for c, rho in zip(rcols, RHO_SHOW):
+        s_ = f[f.rho == rho].sort_values("nu")
+        lab = "blind" if rho == 0 else f"ρ = {rho:g}"
+        axa.plot(s_.nu, s_.a_fit, "o-", color=c, ms=4, label=lab)
+        if rho <= 1:
+            axh.plot(s_.nu, s_.h_fit, "o-", color=c, ms=4, label=lab)
+    axh.axhline(2.0, color=TEXT2, lw=0.8, ls="--")
+    axh.text(0.45, 1.3, "physiological handling time", color=TEXT2, fontsize=7)
+    axa.set(xlabel="prey escape speed ν", ylabel="fitted attack rate a", ylim=(0, None))
+    axh.set(xlabel="prey escape speed ν", ylabel="fitted handling time h", ylim=(0, None))
+    axa.legend(fontsize=7, title="prey flight\nradius", title_fontsize=7, loc="center left", bbox_to_anchor=(1.01, 0.5))
+    label_panel(axa, "b"); label_panel(axh, "c")
+    fig.savefig(FIG / "fig2_functional_responses.png")
     plt.close(fig)
 
 
@@ -425,7 +446,7 @@ def fig_encounter_vs_capture():
     for ax, s_ in zip(axes, "ab"):
         label_panel(ax, s_)
     fig.tight_layout()
-    fig.savefig(FIG / "fig2_encounter_vs_capture.png")
+    fig.savefig(FIG / "fig3_encounter_vs_capture.png")
     plt.close(fig)
 
 
