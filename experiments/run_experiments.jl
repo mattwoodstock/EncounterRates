@@ -357,7 +357,95 @@ function exp_realism()
     save("realism", [merge(r, m) for (r, m) in zip(rows, meta)])
 end
 
-const EXPERIMENTS = Dict("realism" => exp_realism, "traits_confusion" => exp_traits_confusion, "traits_alarm" => exp_traits_alarm, "traits_fix" => exp_traits_fix, "traits" => exp_traits, "sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
+# E10. Laboratory-style depletion trials: one predator, prey not replaced, fixed trial length,
+# many replicates; fitted with the Rogers random-predator equation and compared with the
+# replacement design.
+function exp_depletion()
+    settings = [
+        ("baseline", (;)),
+        ("blind prey", (rho = 0.0,)),
+        ("refuge (constant number) 10", (refuge_slots = 10, refuge_time = 5.0)),
+        ("schooling", (school = true,)),
+        ("satiation", (gut_cap = 3.0, digest_time = 20.0)),
+    ]
+    ps = Params[]; meta = NamedTuple[]
+    for (lab, kw) in settings, np in (5, 10, 25, 50, 100, 250, 500, 1000), s in 1:10
+        push!(ps, with(Params(NZ = 1, NP = np, nu = 0.75, rho = 1.0, replace_prey = false,
+                              T_burn = 0.0, T_meas = 100.0, seed = 9000s + np); kw...))
+        push!(meta, (setting = lab,))
+    end
+    rows, _ = run_batch(ps; tag = "depletion")
+    save("depletion", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E11. Group-size-dependent vigilance ("many eyes"): each prey is vigilant (able to detect
+# predators) with probability 1/(1 + g·k), k neighbours within 0.4, re-drawn every 1 time unit
+# on average; with and without schooling and alarm propagation.
+function exp_vigilance()
+    base = (nu = 0.75, rho = 1.0)
+    traits = [
+        ("vigilance (solitary prey)", "g = 2", (vig_g = 2.0,)),
+        ("vigilance (solitary prey)", "g = 10", (vig_g = 10.0,)),
+        ("vigilance (schooling)", "g = 0.5", (school = true, vig_g = 0.5)),
+        ("vigilance (schooling)", "g = 0.5 + alarm", (school = true, vig_g = 0.5, alarm = true)),
+    ]
+    ps = Params[]; meta = NamedTuple[]
+    for (trait, level, kw) in traits, np in NP_LEVELS, s in 1:3
+        push!(ps, with(Params(NP = np, seed = 3000s + np); base..., kw...))
+        push!(meta, (trait = trait, level = level, group = "vigilance"))
+    end
+    rows, _ = run_batch(ps; tag = "vigilance")
+    save("vigilance", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E12. Ten replicates of the headline settings (new seeds) for bootstrap confidence intervals.
+function exp_replicates()
+    base = (nu = 0.75, rho = 1.0)
+    traits = [
+        ("baseline", "—", (;)),
+        ("blind prey", "—", (rho = 0.0,)),
+        ("prey flight-initiation radius", "2", (rho = 2.0,)),
+        ("refuge (constant number)", "10", (refuge_slots = 10, refuge_time = 5.0)),
+        ("refuge (constant number)", "50", (refuge_slots = 50, refuge_time = 5.0)),
+        ("refuge (constant proportion)", "0.5", (refuge_frac = 0.5, refuge_time = 5.0)),
+        ("schooling", "cohesive flight", (school = true,)),
+        ("schooling + confusion", "miss pause 1",
+         (school = true, confusion = 1.0, confusion_radius = 0.3, rest_miss = 1.0)),
+        ("strike success", "0.25", (omega = 3.0, k_strike = 1.0, rest_miss = 1.0)),
+        ("predator chase endurance", "1", (burst_z = 1.0, rest_z = 5.0)),
+        ("satiation", "—", (gut_cap = 3.0, digest_time = 20.0, T_burn = 100.0)),
+    ]
+    ps = Params[]; meta = NamedTuple[]
+    for (trait, level, kw) in traits, np in NP_LEVELS, s in 1:10
+        push!(ps, with(Params(NP = np, seed = 50_000 + 1000s + np); base..., kw...))
+        push!(meta, (trait = trait, level = level))
+    end
+    rows, _ = run_batch(ps; tag = "replicates")
+    save("replicates", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E13. Two prey types and predator switching (search image): diet composition across the
+# proportion of type 1, and the functional response for type 1 at fixed type-2 density.
+function exp_switching()
+    base = (nu = 0.75, rho = 1.0)
+    ps = Params[]; meta = NamedTuple[]
+    for simg in (1.0, 0.5), f1 in (0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95), s in 1:5
+        push!(ps, with(Params(NP = 500, frac_type2 = 1 - f1, search_image = simg,
+                              seed = 11_000s + round(Int, 100f1)); base...))
+        push!(meta, (design = "diet", search_image = simg, n1 = round(Int, 500f1), n2 = 500 - round(Int, 500f1)))
+    end
+    for simg in (1.0, 0.5), n1 in (10, 25, 50, 100, 250, 500, 1000), s in 1:5
+        np = n1 + 250
+        push!(ps, with(Params(NP = np, frac_type2 = 250 / np, search_image = simg,
+                              seed = 12_000s + n1); base...))
+        push!(meta, (design = "fr", search_image = simg, n1 = n1, n2 = 250))
+    end
+    rows, _ = run_batch(ps; tag = "switching")
+    save("switching", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+const EXPERIMENTS = Dict("depletion" => exp_depletion, "vigilance" => exp_vigilance,
+                         "replicates" => exp_replicates, "switching" => exp_switching, "realism" => exp_realism, "traits_confusion" => exp_traits_confusion, "traits_alarm" => exp_traits_alarm, "traits_fix" => exp_traits_fix, "traits" => exp_traits, "sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
                          "factorial" => exp_factorial, "predators" => exp_predators,
                          "gear" => exp_gear)
 

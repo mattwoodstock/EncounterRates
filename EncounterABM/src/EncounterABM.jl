@@ -103,6 +103,15 @@ Base.@kwdef struct Params
     # --- satiation (gut capacity and digestion; Jeschke et al. 2002) -----------------
     gut_cap::Float64 = Inf     # gut capacity in prey; predators ignore prey when the gut cannot take one more
     digest_time::Float64 = 0.0 # time to digest one prey (gut empties at 1/digest_time)
+    # --- experimental design: prey depletion (no replacement), as in laboratory trials ---
+    replace_prey::Bool = true  # false ⇒ captured prey are removed
+    # --- group-size-dependent vigilance ("many eyes"; Pulliam 1973) ---------------------
+    vig_g::Float64 = 0.0       # vigilance fraction v = 1/(1 + vig_g·k), k neighbours within vig_r
+    vig_r::Float64 = 0.4
+    vig_tau::Float64 = 1.0     # mean time between vigilance re-draws
+    # --- two prey types and predator switching (search image; Murdoch 1969) -------------
+    frac_type2::Float64 = 0.0  # fraction of prey that are type 2 (identical otherwise)
+    search_image::Float64 = 1.0 # detection radius multiplier for the type not in the search image
 end
 
 """Probability that a strike at contact succeeds, given turning-rate ratio Ω."""
@@ -313,6 +322,7 @@ mutable struct Result
     crowd_n::Int
     strike_k_sum::Float64         # summed prey count within confusion radius of targets at strikes
     strike_n::Int
+    captures_type2::Int           # captures of prey type 2
 end
 
 # ----------------------------------------------------------------------------
@@ -342,7 +352,7 @@ function simulate(p::Params)
     end
     hz = zeros(NZ)                       # handling time remaining
     hd = zeros(NP)                       # refuge time remaining (hidden prey)
-    social = p.school || p.alarm
+    social = p.school || p.alarm || p.vig_g > 0
     ncell = social ? max(1, floor(Int, L / p.r_att)) : 1
     csz = L / ncell
     cellhead = zeros(Int, social ? ncell^3 : 1); cnext = zeros(Int, NP)
@@ -354,6 +364,11 @@ function simulate(p::Params)
     gz = copy(ez); gp = copy(ep)         # cruising goal headings (used with turn limits)
     ezh = copy(ez)                       # predator headings seen by prey (previous step)
     gut = zeros(NZ)                      # gut content (prey)
+    vig = trues(NP)                      # prey currently vigilant (able to detect predators)
+    n2 = round(Int, p.frac_type2 * NP)
+    ptype = [i > NP - n2 ? 2 : 1 for i in 1:NP]
+    simg = ones(Int, NZ)                 # predator search image (prey type)
+    switching = p.search_image < 1 && n2 > 0
     zb = zeros(NZ); zr = zeros(NZ)       # predator burst duration / rest remaining
     pb = zeros(NP); pr = zeros(NP)       # prey flight duration / rest remaining
     uzc = pred_cruise(p)
@@ -365,7 +380,7 @@ function simulate(p::Params)
 
     nb = p.gr_nbins; dr = p.gr_rmax / nb
     res = Result(p, 0, zeros(Int, NZ), 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0,
-                 Int[], zeros(nb), 0, 0.0, 0.0, 0, 0.0, 0, 0.0, 0)
+                 Int[], zeros(nb), 0, 0.0, 0.0, 0, 0.0, 0, 0.0, 0, 0)
 
     nsteps = round(Int, (p.T_burn + p.T_meas) / dt)
     nburn = round(Int, p.T_burn / dt)
@@ -416,14 +431,16 @@ function simulate(p::Params)
                 measuring && (res.T_handle += dt)
                 continue
             end
-            inear = 0; dmin = Inf
+            inear = 0; dmin = Inf; demin = Inf
             for i in 1:NP
-                if dist[j, i] < dmin
-                    dmin = dist[j, i]; inear = i
+                de = (switching && ptype[i] != simg[j]) ? dist[j, i] / p.search_image : dist[j, i]
+                if de < demin
+                    demin = de; inear = i
                 end
             end
+            inear > 0 && (dmin = dist[j, inear])
             hungry = gut[j] <= p.gut_cap - 1
-            inrange = dmin <= R && hungry
+            inrange = demin <= R && hungry
             # episode bookkeeping
             if inrange && !ep_on[j]
                 ep_on[j] = true; ep_t0[j] = t; ep_counted[j] = measuring
@@ -488,7 +505,7 @@ function simulate(p::Params)
         end
 
         # --- prey decisions ----------------------------------------------------
-        nhid = p.refuge_slots > 0 ? count(>(0), hd) : 0
+        nhid = p.refuge_slots > 0 ? count(x -> 0 < x < Inf, hd) : 0
         if social                              # rebuild prey cell list
             fill!(cellhead, 0)
             copyto!(ep_prev, ep); copyto!(fl_prev, fl_now); fill!(fl_now, false)
@@ -506,7 +523,14 @@ function simulate(p::Params)
                 continue
             end
             fleeing = false
-            if p.evasion !== :none && Rp > 0 && p.nu > 0
+            if p.vig_g > 0 && rand(rng) < dt / p.vig_tau   # re-draw vigilance from neighbour count
+                kv = Ref(0)
+                foreach_neighbour(xp, hd, i, cellhead, cnext, csz, ncell, L, p.vig_r) do k, rx, ry, rz, d
+                    kv[] += 1
+                end
+                vig[i] = rand(rng) < 1 / (1 + p.vig_g * kv[])
+            end
+            if p.evasion !== :none && Rp > 0 && p.nu > 0 && (vig[i] || threat_t[i] > 0)
                 ax = ay = az = 0.0; dbest = Inf; jbest = 0
                 for j in 1:NZ
                     d = dist[j, i]
@@ -690,6 +714,8 @@ function simulate(p::Params)
             end
             hz[j] = p.tau_h + dt     # +dt because it is decremented below this step
             gut[j] += 1.0
+            simg[j] = ptype[i]
+            measuring && ptype[i] == 2 && (res.captures_type2 += 1)
             if measuring
                 res.captures += 1; res.captures_by_pred[j] += 1
             end
@@ -709,7 +735,9 @@ function simulate(p::Params)
             xz[k, j] = mod(xz[k, j] + vz[k, j] * dt, L)
         end
         @inbounds for i in 1:NP
-            if captured_p[i]           # respawn uniformly (constant prey density)
+            if captured_p[i] && !p.replace_prey    # depletion: remove the prey
+                hd[i] = Inf; vp[1, i] = vp[2, i] = vp[3, i] = 0.0
+            elseif captured_p[i]           # respawn uniformly (constant prey density)
                 if p.school && NP > 1           # replacement joins the schooled population
                     m = rand(rng, 1:NP)
                     m == i && (m = mod1(i + 1, NP))
@@ -767,6 +795,7 @@ function summary_row(res::Result)
         refuge_slots = p.refuge_slots, refuge_time = p.refuge_time, refuge_frac = p.refuge_frac,
         confusion = p.confusion, confusion_radius = p.confusion_radius, dims = p.dims,
         school = p.school, alarm = p.alarm, alarm_memory = p.alarm_memory, flash_radius = p.flash_radius,
+        replace_prey = p.replace_prey, vig_g = p.vig_g, frac_type2 = p.frac_type2, search_image = p.search_image,
         turn_rz = p.turn_rz, turn_rp = p.turn_rp, gut_cap = p.gut_cap, digest_time = p.digest_time, cohesive_flight = p.cohesive_flight,
         crowding = res.crowd_n > 0 ? res.crowd_sum / res.crowd_n : NaN,
         prey_near_target = res.strike_n > 0 ? res.strike_k_sum / res.strike_n : NaN,
@@ -774,7 +803,7 @@ function summary_row(res::Result)
                              res.captures / (res.captures + res.misses) : NaN,
         tau_h = p.tau_h, pursuit = p.pursuit, evasion = String(p.evasion),
         swept = p.swept, dt = p.dt, T_meas = T, seed = p.seed,
-        captures = res.captures, f = f,
+        captures = res.captures, f = f, captures_type2 = res.captures_type2,
         episodes = res.episodes, successes = res.successes, failures = res.failures,
         lambda = λ, p_capture = pc, t_pursuit = tp,
         frac_search = res.T_search / (p.NZ * T),

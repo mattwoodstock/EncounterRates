@@ -136,3 +136,21 @@ end
     @test summary_row(simulate(with(base; NP = 200, school = true, flash_radius = 0.3,
                                           evasion = :optimal))).captures > 0
 end
+
+@testset "depletion, vigilance and prey switching" begin
+    base = Params(NP = 100, nu = 0.75, rho = 1.0, seed = 9, T_meas = 100.0)
+    r0 = summary_row(simulate(base))
+    @test summary_row(simulate(with(base; replace_prey = true, vig_g = 0.0, frac_type2 = 0.0,
+                                         search_image = 1.0))).captures == r0.captures
+    # depletion: captured prey are removed, so captures cannot exceed the initial number
+    rd = summary_row(simulate(with(base; NP = 20, replace_prey = false, T_burn = 0.0, T_meas = 400.0)))
+    @test 0 < rd.captures <= 20
+    # less vigilant prey (large groups) are caught more often
+    @test summary_row(simulate(with(base; NP = 300, school = true, vig_g = 5.0))).captures >
+          summary_row(simulate(with(base; NP = 300, school = true))).captures
+    # search images bias the diet toward the type eaten last; equal types without images ≈ 50:50
+    rs = summary_row(simulate(with(base; NP = 400, frac_type2 = 0.5)))
+    @test isapprox(rs.captures_type2 / rs.captures, 0.5; atol = 0.1)
+    rr = summary_row(simulate(with(base; NP = 400, frac_type2 = 0.2, search_image = 0.5)))
+    @test rr.captures_type2 / rr.captures < 0.2
+end
