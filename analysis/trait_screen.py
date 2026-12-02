@@ -28,7 +28,7 @@ def real(n, a, h, q):
 def fit(d):
     g = d.groupby("n").f.agg(["mean", "std"]).reset_index()
     if (g["mean"] > 0).sum() < 4:
-        return dict(a=np.nan, h=np.nan, q=np.nan, fmax=g["mean"].max())
+        return dict(a=np.nan, h=np.nan, q=np.nan, fmax=g["mean"].max(), dome=False)
     sig = np.maximum(g["mean"] * 0.05, g["std"].fillna(0)) + 1e-3
     def best(fun, starts, bounds):
         out, sse = None, np.inf
@@ -46,7 +46,11 @@ def fit(d):
     p3 = best(real, [[3, 2, 1], [1, 5, 2], [5, 5, 3], [0.5, 6, 1.5]], ([0, 0, 0.3], [1e4, 1e3, 5]))
     a, h = (p2 if p2 is not None else (np.nan, np.nan))
     q = p3[2] if p3 is not None else np.nan
-    return dict(a=a, h=h, q=q, fmax=g["mean"].max())
+    # dome-shaped (type IV) response: intake falls at high density; neither model applies
+    dome = g["mean"].iloc[-1] < 0.8 * g["mean"].max()
+    if dome:
+        q = np.nan
+    return dict(a=a, h=h, q=q, fmax=g["mean"].max(), dome=dome)
 
 
 def main():
@@ -97,6 +101,10 @@ def main():
             ax.set_xlim(0.5, 5.2)
         ax.barh(y, v - (1 if col == "q" else 0), left=(1 if col == "q" else 0), color=cols,
                 height=0.7)
+        if col == "q":                       # dome-shaped responses have no meaningful q
+            for yi, dm in zip(y, s.dome.values):
+                if dm is True or dm == 1.0:
+                    ax.text(1.05, yi, "dome (type IV)", va="center", fontsize=6.5, color=TEXT2)
         ax.grid(axis="x", color="#e5e5e5", lw=0.6)
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_yticks(y)
@@ -111,7 +119,8 @@ def main():
             ("refuge (constant number)", "50", "refuge, 50 places", "#0f4a96"),
             ("refuge (constant proportion)", "0.5", "refuge, proportion 0.5", "#84b9f3"),
             ("schooling", "cohesive flight", "schooling", CAT[1]),
-            ("schooling + confusion", "—", "schooling + confusion", "#f2a600"),
+            ("schooling + confusion", "—", "schooling + confusion, no miss pause", "#f2a600"),
+            ("schooling + confusion", "miss pause 1", "schooling + confusion, miss pause 1", "#b5179e"),
             ("prey burst endurance", "1", "prey burst endurance 1", CAT[2])]
     fig, ax = plt.subplots(figsize=(5.2, 3.4))
     for trait, level, lab, c in show:
