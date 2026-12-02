@@ -200,7 +200,66 @@ function exp_sensitivity()
     save("sensitivity", [merge(r, m) for (r, m) in zip(rows, meta)])
 end
 
-const EXPERIMENTS = Dict("sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
+# E8. Trait screen: one-at-a-time variation of predator and prey traits around a common
+# baseline (prey escape speed 0.75, flight radius 1), across eight prey densities, to measure
+# each trait's effect on the fitted functional-response parameters.
+function exp_traits()
+    base = (nu = 0.75, rho = 1.0)
+    refuge = (refuge_time = 5.0,)
+    sch = (school = true,)
+    conf = (confusion = 1.0, confusion_radius = 0.3)
+    traits = [
+        # reference levels
+        ("baseline", "—", "reference", (;)),
+        ("blind prey", "—", "reference", (rho = 0.0,)),
+        # prey traits
+        ("prey escape speed", "0.5", "prey", (nu = 0.5,)),
+        ("prey escape speed", "0.9", "prey", (nu = 0.9,)),
+        ("prey flight-initiation radius", "0.5", "prey", (rho = 0.5,)),
+        ("prey flight-initiation radius", "2", "prey", (rho = 2.0,)),
+        ("prey cruise speed", "0.1", "prey", (nu_cruise = 0.1,)),
+        ("prey burst endurance", "1", "prey", (burst_p = 1.0, rest_p = 10.0)),
+        ("prey burst endurance", "5", "prey", (burst_p = 5.0, rest_p = 10.0)),
+        ("prey reaction latency", "0.25", "prey", (react_delay = 0.25,)),
+        ("prey reaction latency", "1", "prey", (react_delay = 1.0,)),
+        ("protean escape", "0.5", "prey", (protean = 0.5,)),
+        ("protean escape", "1.5", "prey", (protean = 1.5,)),
+        ("prey flight rule", "nearest", "prey", (evasion = :nearest,)),
+        ("refuge, constant number", "10", "prey", (; refuge_slots = 10, refuge...)),
+        ("refuge, constant number", "50", "prey", (; refuge_slots = 50, refuge...)),
+        ("refuge, constant proportion", "0.25", "prey", (; refuge_frac = 0.25, refuge...)),
+        ("refuge, constant proportion", "0.5", "prey", (; refuge_frac = 0.5, refuge...)),
+        ("schooling", "cohesive flight", "prey", sch),
+        ("schooling", "solitary flight", "prey", (; sch..., cohesive_flight = false)),
+        ("schooling + confusion", "—", "prey", (; sch..., conf...)),
+        ("schooling + alarm", "—", "prey", (; sch..., alarm = true)),
+        ("schooling + alarm + confusion", "—", "prey", (; sch..., alarm = true, conf...)),
+        # predator traits
+        ("predator chase endurance", "1", "predator", (burst_z = 1.0, rest_z = 5.0)),
+        ("predator chase endurance", "3", "predator", (burst_z = 3.0, rest_z = 5.0)),
+        ("strike success", "0.5", "predator", (omega = 1.0, k_strike = 1.0, rest_miss = 1.0)),
+        ("strike success", "0.25", "predator", (omega = 3.0, k_strike = 1.0, rest_miss = 1.0)),
+        ("predator search persistence", "0.5", "predator", (tau_z = 0.5,)),
+        ("predator search persistence", "straight", "predator", (tau_z = Inf,)),
+        ("interception pursuit", "—", "predator", (intercept = true,)),
+        ("handling time", "0.5", "predator", (tau_h = 0.5,)),
+        ("handling time", "10", "predator", (tau_h = 10.0,)),
+        ("predator density", "5", "predator", (NZ = 5,)),
+        ("predator density", "80", "predator", (NZ = 80,)),
+        # environment
+        ("planar (2D) space", "sighted", "environment", (dims = 2,)),
+        ("planar (2D) space", "blind", "environment", (dims = 2, rho = 0.0)),
+    ]
+    ps = Params[]; meta = NamedTuple[]
+    for (trait, level, group, kw) in traits, np in NP_LEVELS, s in 1:3
+        push!(ps, with(Params(NP = np, seed = 3000s + np); base..., kw...))
+        push!(meta, (trait = trait, level = level, group = group))
+    end
+    rows, _ = run_batch(ps; tag = "traits")
+    save("traits", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+const EXPERIMENTS = Dict("traits" => exp_traits, "sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
                          "factorial" => exp_factorial, "predators" => exp_predators,
                          "gear" => exp_gear)
 

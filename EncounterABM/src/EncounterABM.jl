@@ -76,6 +76,24 @@ Base.@kwdef struct Params
     omega::Float64 = 0.0       # prey/predator turning-rate ratio Ω = ν·(r_turn,pred/r_turn,prey); 0 ⇒ strikes always succeed
     k_strike::Float64 = 4.0    # steepness of strike success p_s = 1/(1 + Ω^k)
     rest_miss::Float64 = 0.0   # time after a missed strike during which the predator cannot strike or pursue
+    # --- additional traits (all off by default) -------------------------------------
+    intercept::Bool = false    # predator aims at the predicted interception point (constant bearing)
+    react_delay::Float64 = 0.0 # prey reaction latency: threat must persist this long before flight
+    protean::Float64 = 0.0     # erratic (protean) escape: weight of a random unit vector added to flight
+    refuge_slots::Int = 0      # number of refuge places; threatened prey hide if one is free
+    refuge_time::Float64 = 0.0 # time a prey stays hidden (invisible and uncatchable)
+    confusion::Float64 = 0.0   # confusion effect: p_s / (1 + confusion·(k − 1)), k prey near target
+    confusion_radius::Float64 = 0.0
+    dims::Int = 3              # 3 = pelagic volume; 2 = planar (benthic/terrestrial-like) space
+    refuge_frac::Float64 = 0.0 # constant-proportion refuge: probability a threatened prey hides
+                               # (used when refuge_slots == 0; McNair 1986)
+    # --- schooling (Couzin et al. 2002 zones) and alarm propagation (Trafalgar effect) ---
+    school::Bool = false       # prey align with and are attracted to neighbours when not fleeing
+    r_rep::Float64 = 0.05      # zone of repulsion radius
+    r_ori::Float64 = 0.15      # zone of orientation radius
+    r_att::Float64 = 0.4       # zone of attraction radius
+    alarm::Bool = false        # prey flee when a neighbour within r_ori was fleeing last step
+    cohesive_flight::Bool = true # schooling prey keep social forces while fleeing (cohesive escape)
 end
 
 """Probability that a strike at contact succeeds, given turning-rate ratio Ω."""
@@ -94,7 +112,7 @@ prey_cruise(p::Params) = p.nu_cruise < 0 ? p.nu : p.nu_cruise
 pred_cruise(p::Params) = p.uz_cruise < 0 ? p.uz : p.uz_cruise
 "Effective flight-initiation radius of prey (units of R)."
 flee_radius(p::Params) = p.phi * p.rho * p.R
-density(p::Params) = p.NP / p.L^3
+density(p::Params) = p.NP / p.L^p.dims
 
 # ----------------------------------------------------------------------------
 # Analytical benchmarks
@@ -142,8 +160,9 @@ type2(n, a, h) = a * n / (1 + a * h * n)
 
 @inline minimg(d, L) = d - L * round(d / L)
 
-@inline function randdir!(e, k, rng)
+@inline function randdir!(e, k, rng, dims = 3)
     x, y, z = randn(rng), randn(rng), randn(rng)
+    dims == 2 && (z = 0.0)
     s = sqrt(x * x + y * y + z * z)
     e[1, k] = x / s; e[2, k] = y / s; e[3, k] = z / s
     return nothing
@@ -170,6 +189,69 @@ end
     return ex * ex + ey * ey + ez * ez <= rc * rc ? dt : -1.0
 end
 
+@inline function cellindex(x, i, csz, ncell)
+    cx = min(ncell - 1, floor(Int, x[1, i] / csz))
+    cy = min(ncell - 1, floor(Int, x[2, i] / csz))
+    cz = min(ncell - 1, floor(Int, x[3, i] / csz))
+    return 1 + cx + ncell * (cy + ncell * cz)
+end
+
+"""Iterate prey neighbours of i (excluding i) within radius r using the cell list."""
+@inline function foreach_neighbour(f, x, hd, i, cellhead, cnext, csz, ncell, L, r)
+    cx = min(ncell - 1, floor(Int, x[1, i] / csz))
+    cy = min(ncell - 1, floor(Int, x[2, i] / csz))
+    cz = min(ncell - 1, floor(Int, x[3, i] / csz))
+    span = ncell >= 3 ? (-1:1) : (0:ncell - 1)
+    r2 = r * r
+    for ddz in span, ddy in span, ddx in span
+        if ncell >= 3
+            nx = mod(cx + ddx, ncell); ny = mod(cy + ddy, ncell); nz = mod(cz + ddz, ncell)
+        else
+            nx = ddx; ny = ddy; nz = ddz
+        end
+        k = cellhead[1 + nx + ncell * (ny + ncell * nz)]
+        while k != 0
+            if k != i && hd[k] <= 0
+                rx = minimg(x[1, k] - x[1, i], L); ry = minimg(x[2, k] - x[2, i], L)
+                rz = minimg(x[3, k] - x[3, i], L)
+                d2 = rx * rx + ry * ry + rz * rz
+                d2 <= r2 && d2 > 0 && f(k, rx, ry, rz, sqrt(d2))
+            end
+            k = cnext[k]
+        end
+    end
+    return nothing
+end
+
+"""Couzin et al. (2002) social heading: repulsion overrides orientation + attraction."""
+function social_heading(x, e, hd, i, cellhead, cnext, csz, ncell, L, r_rep, r_ori, r_att)
+    rpx = rpy = rpz = 0.0; nrep = 0
+    ox = oy = oz = 0.0; atx = aty = atz = 0.0; nsoc = 0
+    foreach_neighbour(x, hd, i, cellhead, cnext, csz, ncell, L, r_att) do k, rx, ry, rz, d
+        if d < r_rep
+            rpx -= rx / d; rpy -= ry / d; rpz -= rz / d; nrep += 1
+        elseif d < r_ori
+            ox += e[1, k]; oy += e[2, k]; oz += e[3, k]; nsoc += 1
+        else
+            atx += rx / d; aty += ry / d; atz += rz / d; nsoc += 1
+        end
+    end
+    nrep > 0 && return rpx, rpy, rpz
+    nsoc > 0 && return ox + atx, oy + aty, oz + atz
+    return 0.0, 0.0, 0.0
+end
+
+"""Mean heading of neighbours within r that were fleeing in the previous step."""
+function social_alarm(x, e, fl, hd, i, cellhead, cnext, csz, ncell, L, r)
+    ax = ay = az = 0.0
+    foreach_neighbour(x, hd, i, cellhead, cnext, csz, ncell, L, r) do k, rx, ry, rz, d
+        if fl[k]
+            ax += e[1, k]; ay += e[2, k]; az += e[3, k]
+        end
+    end
+    return ax, ay, az
+end
+
 # ----------------------------------------------------------------------------
 # Results
 # ----------------------------------------------------------------------------
@@ -192,6 +274,10 @@ mutable struct Result
     prey_flee_time::Float64       # prey-time spent fleeing (fraction diagnostic)
     prey_time::Float64
     misses::Int                   # failed strikes during measurement window
+    crowd_sum::Float64            # summed neighbour counts within r_ori (social runs)
+    crowd_n::Int
+    strike_k_sum::Float64         # summed prey count within confusion radius of targets at strikes
+    strike_n::Int
 end
 
 # ----------------------------------------------------------------------------
@@ -214,9 +300,19 @@ function simulate(p::Params)
 
     xz = rand(rng, 3, NZ) .* L;  ez = zeros(3, NZ)
     xp = rand(rng, 3, NP) .* L;  ep = zeros(3, NP)
-    for k in 1:NZ; randdir!(ez, k, rng); end
-    for k in 1:NP; randdir!(ep, k, rng); end
+    for k in 1:NZ; randdir!(ez, k, rng, p.dims); end
+    for k in 1:NP; randdir!(ep, k, rng, p.dims); end
+    if p.dims == 2                       # planar space: all agents share one plane
+        xz[3, :] .= L / 2; xp[3, :] .= L / 2
+    end
     hz = zeros(NZ)                       # handling time remaining
+    hd = zeros(NP)                       # refuge time remaining (hidden prey)
+    social = p.school || p.alarm
+    ncell = social ? max(1, floor(Int, L / p.r_att)) : 1
+    csz = L / ncell
+    cellhead = zeros(Int, social ? ncell^3 : 1); cnext = zeros(Int, NP)
+    ep_prev = zeros(3, NP); fl_prev = falses(NP); fl_now = falses(NP)
+    threat_t = zeros(NP)                 # time a threat has been continuously present
     zb = zeros(NZ); zr = zeros(NZ)       # predator burst duration / rest remaining
     pb = zeros(NP); pr = zeros(NP)       # prey flight duration / rest remaining
     uzc = pred_cruise(p)
@@ -228,7 +324,7 @@ function simulate(p::Params)
 
     nb = p.gr_nbins; dr = p.gr_rmax / nb
     res = Result(p, 0, zeros(Int, NZ), 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0,
-                 Int[], zeros(nb), 0, 0.0, 0.0, 0)
+                 Int[], zeros(nb), 0, 0.0, 0.0, 0, 0.0, 0, 0.0, 0)
 
     nsteps = round(Int, (p.T_burn + p.T_meas) / dt)
     nburn = round(Int, p.T_burn / dt)
@@ -247,7 +343,7 @@ function simulate(p::Params)
             dy = minimg(xp[2, i] - xz[2, j], L)
             dzz = minimg(xp[3, i] - xz[3, j], L)
             D[1, j, i] = dx; D[2, j, i] = dy; D[3, j, i] = dzz
-            dist[j, i] = sqrt(dx * dx + dy * dy + dzz * dzz)
+            dist[j, i] = hd[i] > 0 ? Inf : sqrt(dx * dx + dy * dy + dzz * dzz)
         end
 
         # --- sampling of spatial structure -------------------------------------
@@ -303,19 +399,59 @@ function simulate(p::Params)
                 zb[j] = 0.0
             end
             zr[j] > 0 && (zr[j] = max(0.0, zr[j] - dt))
-            if chasing
+            if chasing && p.intercept
+                # constant-bearing interception: |d + v t| = u t for the prey's last velocity
+                dx, dy, dzz = D[1, j, inear], D[2, j, inear], D[3, j, inear]
+                vx, vy, vzz = vp[1, inear], vp[2, inear], vp[3, inear]
+                aq = vx * vx + vy * vy + vzz * vzz - p.uz^2
+                bq = 2 * (dx * vx + dy * vy + dzz * vzz)
+                cq = dmin^2
+                ti = -1.0
+                if abs(aq) < 1e-12
+                    bq < 0 && (ti = -cq / bq)
+                else
+                    disc = bq * bq - 4 * aq * cq
+                    if disc >= 0
+                        r1 = (-bq - sqrt(disc)) / (2aq); r2 = (-bq + sqrt(disc)) / (2aq)
+                        ti = min(r1 > 0 ? r1 : Inf, r2 > 0 ? r2 : Inf)
+                        isfinite(ti) || (ti = -1.0)
+                    end
+                end
+                if ti > 0
+                    ax_, ay_, az_ = dx + vx * ti, dy + vy * ti, dzz + vzz * ti
+                    nrm = sqrt(ax_^2 + ay_^2 + az_^2)
+                    ez[1, j] = ax_ / nrm; ez[2, j] = ay_ / nrm; ez[3, j] = az_ / nrm
+                else
+                    ez[1, j] = dx / dmin; ez[2, j] = dy / dmin; ez[3, j] = dzz / dmin
+                end
+            elseif chasing
                 ez[1, j] = D[1, j, inear] / dmin
                 ez[2, j] = D[2, j, inear] / dmin
                 ez[3, j] = D[3, j, inear] / dmin
             elseif pturn_z > 0 && rand(rng) < pturn_z
-                randdir!(ez, j, rng)
+                randdir!(ez, j, rng, p.dims)
             end
             sz = chasing ? p.uz : uzc
             vz[1, j] = sz * ez[1, j]; vz[2, j] = sz * ez[2, j]; vz[3, j] = sz * ez[3, j]
         end
 
         # --- prey decisions ----------------------------------------------------
+        nhid = p.refuge_slots > 0 ? count(>(0), hd) : 0
+        if social                              # rebuild prey cell list
+            fill!(cellhead, 0)
+            copyto!(ep_prev, ep); copyto!(fl_prev, fl_now); fill!(fl_now, false)
+            @inbounds for i in 1:NP
+                hd[i] > 0 && continue
+                c = cellindex(xp, i, csz, ncell)
+                cnext[i] = cellhead[c]; cellhead[c] = i
+            end
+        end
         @inbounds for i in 1:NP
+            if hd[i] > 0                       # hidden in a refuge: immobile, invisible
+                hd[i] = max(0.0, hd[i] - dt)
+                vp[1, i] = vp[2, i] = vp[3, i] = 0.0
+                continue
+            end
             fleeing = false
             if p.evasion !== :none && Rp > 0 && p.nu > 0
                 ax = ay = az = 0.0; dbest = Inf
@@ -333,12 +469,80 @@ function simulate(p::Params)
                 end
                 s = sqrt(ax * ax + ay * ay + az * az)
                 if s > 0
-                    fleeing = true
-                    ep[1, i] = ax / s; ep[2, i] = ay / s; ep[3, i] = az / s
+                    threat_t[i] += dt
+                    if threat_t[i] >= p.react_delay
+                        fleeing = true
+                        ex_, ey_, ez_ = ax / s, ay / s, az / s
+                        if p.protean > 0           # erratic escape
+                            rx, ry, rz = randn(rng), randn(rng), p.dims == 2 ? 0.0 : randn(rng)
+                            rn = sqrt(rx^2 + ry^2 + rz^2)
+                            ex_ += p.protean * rx / rn; ey_ += p.protean * ry / rn
+                            ez_ += p.protean * rz / rn
+                            en = sqrt(ex_^2 + ey_^2 + ez_^2)
+                            ex_ /= en; ey_ /= en; ez_ /= en
+                        end
+                        if p.school && p.cohesive_flight   # flee as a group: add social heading
+                            sx, sy, sz = social_heading(xp, ep_prev, hd, i, cellhead, cnext, csz,
+                                                        ncell, L, p.r_rep, p.r_ori, p.r_att)
+                            sn = sqrt(sx^2 + sy^2 + sz^2)
+                            if sn > 0
+                                ex_ += sx / sn; ey_ += sy / sn
+                                ez_ += p.dims == 2 ? 0.0 : sz / sn
+                                en = sqrt(ex_^2 + ey_^2 + ez_^2)
+                                ex_ /= en; ey_ /= en; ez_ /= en
+                            end
+                        end
+                        ep[1, i] = ex_; ep[2, i] = ey_; ep[3, i] = ez_
+                    end
+                else
+                    threat_t[i] = 0.0
                 end
             end
-            if !fleeing && pturn_p > 0 && rand(rng) < pturn_p
-                randdir!(ep, i, rng)
+            # alarm propagation: flee with fleeing neighbours (collective vigilance)
+            if !fleeing && p.alarm && p.nu > 0
+                axn, ayn, azn = social_alarm(xp, ep_prev, fl_prev, hd, i, cellhead, cnext, csz,
+                                             ncell, L, p.r_ori)
+                sn = sqrt(axn^2 + ayn^2 + azn^2)
+                if sn > 0
+                    fleeing = true
+                    ep[1, i] = axn / sn; ep[2, i] = ayn / sn; ep[3, i] = azn / sn
+                end
+            end
+            social && (fl_now[i] = fleeing)
+            if social && measuring && (step - nburn) % sample_stride == 0
+                cnt = Ref(0)
+                foreach_neighbour(xp, hd, i, cellhead, cnext, csz, ncell, L, p.r_ori) do k, rx, ry, rz, d
+                    cnt[] += 1
+                end
+                res.crowd_sum += cnt[]; res.crowd_n += 1
+            end
+            hide = fleeing && ((p.refuge_slots > 0 && nhid < p.refuge_slots) ||
+                               (p.refuge_slots == 0 && p.refuge_frac > 0 && rand(rng) < p.refuge_frac))
+            if hide                               # hide in a refuge
+                hd[i] = p.refuge_time; nhid += 1
+                vp[1, i] = vp[2, i] = vp[3, i] = 0.0
+                if measuring
+                    res.prey_time += dt; res.prey_flee_time += dt
+                end
+                continue
+            end
+            schooled = false
+            if !fleeing && p.school
+                sx, sy, sz = social_heading(xp, ep_prev, hd, i, cellhead, cnext, csz, ncell, L,
+                                            p.r_rep, p.r_ori, p.r_att)
+                sn = sqrt(sx^2 + sy^2 + sz^2)
+                if sn > 0
+                    schooled = true
+                    hx = 0.5 * ep[1, i] + sx / sn; hy = 0.5 * ep[2, i] + sy / sn
+                    hz_ = p.dims == 2 ? 0.0 : 0.5 * ep[3, i] + sz / sn
+                    hn = sqrt(hx^2 + hy^2 + hz_^2)
+                    if hn > 0
+                        ep[1, i] = hx / hn; ep[2, i] = hy / hn; ep[3, i] = hz_ / hn
+                    end
+                end
+            end
+            if !fleeing && !schooled && pturn_p > 0 && rand(rng) < pturn_p
+                randdir!(ep, i, rng, p.dims)
             end
             sp = vcr
             if fleeing
@@ -365,7 +569,7 @@ function simulate(p::Params)
         reach = rc + (max(p.uz, uzc) + max(p.nu, vcr)) * dt
         @inbounds for i in 1:NP, j in 1:NZ
             hz[j] > 0 && continue
-            (ps_strike < 1 && zr[j] > 0) && continue
+            ((ps_strike < 1 || p.confusion > 0) && zr[j] > 0) && continue
             dist[j, i] > reach && continue
             wx = vp[1, i] - vz[1, j]; wy = vp[2, i] - vz[2, j]; wz = vp[3, i] - vz[3, j]
             s = p.swept ?
@@ -377,7 +581,21 @@ function simulate(p::Params)
         fill!(captured_p, false); fill!(captured_z, false); fill!(missed_z, false)
         for (s, j, i) in cand
             (captured_p[i] || captured_z[j] || missed_z[j]) && continue
-            if ps_strike < 1 && rand(rng) > ps_strike   # missed strike: prey escapes this contact
+            p_eff = ps_strike
+            if p.confusion > 0                 # confusion effect from prey near the target
+                kc = 0
+                @inbounds for i2 in 1:NP
+                    hd[i2] > 0 && continue
+                    ddx = minimg(xp[1, i2] - xp[1, i], L); ddy = minimg(xp[2, i2] - xp[2, i], L)
+                    ddz = minimg(xp[3, i2] - xp[3, i], L)
+                    (ddx^2 + ddy^2 + ddz^2 <= p.confusion_radius^2) && (kc += 1)
+                end
+                p_eff = ps_strike / (1 + p.confusion * (kc - 1))
+                if measuring
+                    res.strike_k_sum += kc; res.strike_n += 1
+                end
+            end
+            if p_eff < 1 && rand(rng) > p_eff   # missed strike: prey escapes this contact
                 missed_z[j] = true
                 zr[j] = max(zr[j], p.rest_miss)
                 measuring && (res.misses += 1)
@@ -410,8 +628,19 @@ function simulate(p::Params)
         end
         @inbounds for i in 1:NP
             if captured_p[i]           # respawn uniformly (constant prey density)
-                for k in 1:3; xp[k, i] = rand(rng) * L; end
-                randdir!(ep, i, rng)
+                if p.school && NP > 1           # replacement joins the schooled population
+                    m = rand(rng, 1:NP)
+                    m == i && (m = mod1(i + 1, NP))
+                    for k in 1:3
+                        xp[k, i] = mod(xp[k, m] + p.r_ori * (rand(rng) - 0.5), L)
+                        ep[k, i] = ep[k, m]
+                    end
+                else
+                    for k in 1:3; xp[k, i] = rand(rng) * L; end
+                end
+                p.dims == 2 && (xp[3, i] = L / 2)
+                threat_t[i] = 0.0
+                p.school || randdir!(ep, i, rng, p.dims)
                 pb[i] = 0.0; pr[i] = 0.0
             else
                 for k in 1:3; xp[k, i] = mod(xp[k, i] + vp[k, i] * dt, L); end
@@ -442,7 +671,7 @@ function summary_row(res::Result)
     pc = res.episodes > 0 ? res.successes / res.episodes : NaN
     tp = res.episodes > 0 ? res.t_episode_sum / res.episodes : NaN
     lc = res.local_counts
-    expected_local = n * 4π / 3 * p.R^3
+    expected_local = p.dims == 2 ? n * π * p.R^2 : n * 4π / 3 * p.R^3
     cbp = res.captures_by_pred
     return (
         NZ = p.NZ, NP = p.NP, n = n, L = p.L, uz = p.uz, tau_z = p.tau_z,
@@ -451,6 +680,12 @@ function summary_row(res::Result)
         burst_p = p.burst_p, rest_p = p.rest_p, phi = p.phi,
         omega = p.omega, k_strike = p.k_strike, rest_miss = p.rest_miss,
         misses = res.misses,
+        intercept = p.intercept, react_delay = p.react_delay, protean = p.protean,
+        refuge_slots = p.refuge_slots, refuge_time = p.refuge_time, refuge_frac = p.refuge_frac,
+        confusion = p.confusion, confusion_radius = p.confusion_radius, dims = p.dims,
+        school = p.school, alarm = p.alarm, cohesive_flight = p.cohesive_flight,
+        crowding = res.crowd_n > 0 ? res.crowd_sum / res.crowd_n : NaN,
+        prey_near_target = res.strike_n > 0 ? res.strike_k_sum / res.strike_n : NaN,
         strike_success_obs = res.captures + res.misses > 0 ?
                              res.captures / (res.captures + res.misses) : NaN,
         tau_h = p.tau_h, pursuit = p.pursuit, evasion = String(p.evasion),

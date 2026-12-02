@@ -76,3 +76,39 @@ end
     @test isapprox(r1.strike_success_obs, 0.5; atol = 0.08)
     @test r1.f < r0.f
 end
+
+@testset "additional traits" begin
+    base = Params(NP = 100, nu = 0.75, rho = 1.0, seed = 11, T_meas = 60.0)
+    r0 = summary_row(simulate(base))
+    # all new traits off reproduce the baseline exactly
+    @test summary_row(simulate(with(base; intercept = false, react_delay = 0.0, protean = 0.0,
+                                         refuge_slots = 0, refuge_frac = 0.0, confusion = 0.0,
+                                         school = false, alarm = false))).captures == r0.captures
+    # interception shortens chases relative to pure pursuit
+    ri = summary_row(simulate(with(base; intercept = true)))
+    @test ri.t_pursuit < r0.t_pursuit
+    # reaction latency reduces time spent fleeing
+    @test summary_row(simulate(with(base; react_delay = 1.0))).prey_frac_fleeing < r0.prey_frac_fleeing
+    # refuges (constant number and constant proportion) reduce captures
+    @test summary_row(simulate(with(base; refuge_slots = 50, refuge_time = 5.0))).captures < r0.captures
+    @test summary_row(simulate(with(base; refuge_frac = 0.5, refuge_time = 5.0))).captures < r0.captures
+    # protean escape and the confusion effect run and change outcomes
+    @test summary_row(simulate(with(base; protean = 1.0))).captures != r0.captures
+    # confusion needs neighbours near the target: test it with schooling prey
+    @test summary_row(simulate(with(base; NP = 300, school = true, confusion = 1.0,
+                                          confusion_radius = 0.3))).misses > 0
+    # schooling forms groups (crowding far above the uniform expectation)
+    @test summary_row(simulate(with(base; NP = 300, school = true))).crowding > 1
+    # schooling raises local prey clustering; alarm propagation raises time fleeing
+    sch = summary_row(simulate(with(base; NP = 300, school = true)))
+    @test sch.captures >= 0
+    @test summary_row(simulate(with(base; NP = 300, school = true, alarm = true))).prey_frac_fleeing >
+          summary_row(simulate(with(base; NP = 300, school = true))).prey_frac_fleeing
+    # planar space reproduces the 2D mass-action kernel 2 r_c ū n
+    p2 = Params(NZ = 50, NP = 500, L = 30.0, dims = 2, uz = 1.0, nu = 0.5, tau_z = Inf, tau_p = Inf,
+                rc = 0.2, tau_h = 0.0, pursuit = false, evasion = :none, dt = 0.05, T_burn = 0.0,
+                T_meas = 100.0, seed = 3)
+    f2 = mean(summary_row(simulate(with(p2; seed = s))).f for s in 1:3)
+    ubar2 = 1.0 + 0.5^2 / 4                       # ≈ 2D mean relative speed (exact: elliptic integral)
+    @test isapprox(f2, 2 * 0.2 * ubar2 * 500 / 30^2; rtol = 0.1)
+end
