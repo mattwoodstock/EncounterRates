@@ -166,3 +166,20 @@ This shows the hypothesis is falsifiable and turns the paper into a research pro
 | 5 | Mackerel example with satiation, giving daily ration against published consumption | runs, 1–2 h | medium |
 | 6 | Fix consistency points 2.1–2.5; reduce reliance on P-values | text, 1–2 h | medium |
 | 7 | Cut to Ecology Letters length | text, separate pass | required |
+
+## 6. Status in Manuscript 6 (December 2026)
+
+| Item | Status |
+|---|---|
+| 1.1 Conditional claims | Abstract, Introduction, Discussion and title rewritten as predictions conditional on measurable ratios |
+| 1.2 Realism envelope and density units | Fig. S10d; densities converted to m⁻³ in Methods; out-of-range settings labeled as bounds |
+| 1.3 Pattern-oriented validation | Escape vs reaction distance (Fig. S10a), school size vs Landeau & Terborgh (Fig. S10b, new experiment) |
+| 1.4 FoRAGE design test | Fig. S10c, Results and Appendix S3, reported as exploratory; mobile-vs-passive null explained |
+| 1.5 Refutation column | Table 4 rewritten with "Would be refuted by" |
+| 1.6 Calibration-free robustness | New Discussion paragraph on transfer to nature |
+| 1.7 Mackerel example | Digestion from published rations (Fig. S11); miss-pause sensitivity (0, 1, 5 s) |
+| 2.1–2.6 Consistency | Contradiction fixed; satiation framed as a check; NA for abrupt/dome parameters; confusion conditional on miss cost; schooling effect size (≤12%) |
+| 3 Statistics | Effect sizes lead; White et al. (2014) caveat in Methods |
+| 4 Scope | No-cost upper bound, replacement and cooperative hunting stated; plankton precedent cited |
+| Bug found | Full predators could capture prey on contact; fixed, regression test added, satiation runs redone (≤2% change) |
+| Not done | Cutting to Ecology Letters length (formatting, excluded by request) |
