@@ -463,7 +463,50 @@ function exp_gear_response()
     save("gear_response", [merge(r, m) for (r, m) in zip(rows, meta)])
 end
 
-const EXPERIMENTS = Dict("gear_response" => exp_gear_response, "depletion" => exp_depletion, "vigilance" => exp_vigilance,
+
+# E15. Pattern check against Landeau & Terborgh (1986): one predator attacking a school of
+# 1–15 prey in a small arena, with or without the confusion effect (and a 1-unit pause after
+# a missed strike). Per-strike success and captures per time unit are compared across school
+# sizes.
+function exp_school_size()
+    ps = Params[]; meta = NamedTuple[]
+    for (lab, kw) in (("no confusion", (;)),
+                      ("confusion", (confusion = 1.0, confusion_radius = 0.3)),
+                      ("confusion, miss pause 1", (confusion = 1.0, confusion_radius = 0.3, rest_miss = 1.0))),
+        np in (1, 2, 4, 8, 15), s in 1:6
+        push!(ps, with(Params(L = 4.0, NZ = 1, NP = np, nu = 0.75, rho = 1.0, school = np > 1,
+                              T_burn = 20.0, T_meas = 2000.0, seed = 11_000s + np); kw...))
+        push!(meta, (setting = lab,))
+    end
+    rows, _ = run_batch(ps; tag = "school_size")
+    save("school_size", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E16. Mackerel–clupeid pair with digestion (E5 parameters plus satiation). Daily rations of
+# 5.8–14.2% of body mass (Nakatsuka et al. 2010) for a 7.3 kg predator eating 34 g prey
+# (W = 0.01 L³, Froese 2006) give 12.5–30.7 prey per day, i.e. digestion times of 2,814–6,912 s
+# per prey (25,676–63,066 time units of 0.1096 s). Gut capacity 5 prey. Runs cover 10 h.
+function exp_fish_gut()
+    ps = Params[]; meta = NamedTuple[]
+    L = 15.0
+    for (ration, dig) in (("low ration", 63066.0), ("high ration", 25676.0)),
+        phi in (0.1, 0.15, 0.2), nR3 in (0.001, 0.003, 0.01, 0.03, 0.1, 0.3), s in 1:2
+        np = max(2, round(Int, nR3 * L^3))
+        push!(ps, Params(L = L, NZ = 10, NP = np, uz = 1.0, uz_cruise = 0.118,
+                         nu = 0.353, nu_cruise = 0.0588, rho = 5.367, phi = phi,
+                         rc = 0.751, tau_h = 1094.8, tau_z = 20.0, tau_p = 20.0,
+                         burst_z = 136.8, rest_z = 21896.0, burst_p = 136.8, rest_p = 21896.0,
+                         omega = 2.118, k_strike = 1.464, rest_miss = 9.12,
+                         gut_cap = 5.0, digest_time = dig,
+                         dt = 0.25, T_burn = 20000.0, T_meas = 328_500.0, sample_every = 500.0,
+                         seed = 12_000s + np + round(Int, 100phi)))
+        push!(meta, (ration = ration,))
+    end
+    rows, _ = run_batch(ps; tag = "fish_gut")
+    save("fish_gut", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+const EXPERIMENTS = Dict("school_size" => exp_school_size, "fish_gut" => exp_fish_gut, "gear_response" => exp_gear_response, "depletion" => exp_depletion, "vigilance" => exp_vigilance,
                          "replicates" => exp_replicates, "switching" => exp_switching, "realism" => exp_realism, "traits_confusion" => exp_traits_confusion, "traits_alarm" => exp_traits_alarm, "traits_fix" => exp_traits_fix, "traits" => exp_traits, "sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
                          "factorial" => exp_factorial, "predators" => exp_predators,
                          "gear" => exp_gear)
