@@ -132,6 +132,10 @@ end
     # satiation caps intake at the digestion rate (gut of one prey, 20 units to digest)
     rs = summary_row(simulate(with(base; NP = 500, gut_cap = 1.0, digest_time = 20.0, T_burn = 50.0)))
     @test rs.f <= 1 / 20 + 0.005
+    # a full predator cannot capture prey it bumps into (large strike radius, prey that react late)
+    rb = summary_row(simulate(with(base; NP = 500, rc = 0.75, rho = 0.2, gut_cap = 1.0,
+                                         digest_time = 20.0, T_burn = 50.0)))
+    @test rb.f <= 1 / 20 + 0.005
     # flash expansion and fountain escape run within schools
     @test summary_row(simulate(with(base; NP = 200, school = true, flash_radius = 0.3,
                                           evasion = :optimal))).captures > 0

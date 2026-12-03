@@ -681,6 +681,7 @@ function simulate(p::Params)
         reach = rc + (max(p.uz, uzc) + max(p.nu, vcr)) * dt
         @inbounds for i in 1:NP, j in 1:NZ
             hz[j] > 0 && continue
+            gut[j] > p.gut_cap - 1 && continue   # a full predator does not strike
             ((ps_strike < 1 || p.confusion > 0) && zr[j] > 0) && continue
             dist[j, i] > reach && continue
             wx = vp[1, i] - vz[1, j]; wy = vp[2, i] - vz[2, j]; wz = vp[3, i] - vz[3, j]
