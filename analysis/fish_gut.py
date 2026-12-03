@@ -1,6 +1,6 @@
-"""Mackerel–clupeid pair with digestion (Fig. S11).
+"""Mackerel–clupeid pair with digestion (Fig. S10).
 
-    python3 analysis/fish_gut.py   → figures/FigS11_mackerel_digestion.*, results/fish_gut_summary.csv
+    python3 analysis/fish_gut.py   → figures/FigS10_mackerel_digestion.*, results/fish_gut_summary.csv
 
 Encounter-limited intake (fish.csv, per-strike success 0.25) is compared with intake when
 digestion limits consumption (fish_gut.csv), for daily rations of 5.8% and 14.2% of body mass
@@ -65,7 +65,7 @@ def main():
         ax.text(-0.02, 1.03, s, transform=ax.transAxes, fontweight="bold", fontsize=7.5,
                 va="bottom", ha="right", color=TEXT)
     fig.tight_layout()
-    save(fig, "FigS11_mackerel_digestion")
+    save(fig, "FigS10_mackerel_digestion")
     out = pd.DataFrame(rows)
     out.to_csv(RES / "fish_gut_summary.csv", index=False, float_format="%.4g")
     print(out.round(3).to_string())

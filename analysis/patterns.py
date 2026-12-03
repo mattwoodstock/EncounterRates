@@ -1,4 +1,4 @@
-"""Pattern-oriented checks of the model against independent empirical patterns (Fig. S10).
+"""Pattern-oriented checks of the model against independent empirical patterns (Fig. 9).
 
     python3 analysis/patterns.py [/path/to/FoRAGE_V6_..._sources_and_meta.csv]
 
@@ -146,7 +146,7 @@ def main():
     letter(ax, "d")
 
     fig.tight_layout()
-    save(fig, "FigS10_pattern_checks")
+    save(fig, "Fig9_empirical_checks")
 
 
 if __name__ == "__main__":
