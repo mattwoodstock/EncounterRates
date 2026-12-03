@@ -41,15 +41,15 @@ a,h,q,fmax,dome,shape,trait,level,group,crowding,captures,a_ratio,h_ratio,fmax_r
 0.05155,25.35,0.4658,0.03067,False,sublinear,turning radii + chase give-up,—,manoeuvrability,,1170,0.01636,4.441,0.1821,turning radii + chase give-up|—,-3.066,-2.457
 3.432,4.216,0.9889,0.2316,False,type II,optimal-angle escape,instant turns,manoeuvrability,,14139,1.089,0.7385,1.375,optimal-angle escape|instant turns,0.2487,0.4595
 0.0003451,1000,,0.0005833,True,no predation,optimal-angle escape,turning radii + give-up,manoeuvrability,,27,0.0001095,175.2,0.003464,optimal-angle escape|turning radii + give-up,-6.886,-4.5
-7.464,19.13,,0.05058,False,abrupt saturation,satiation,—,satiation,,4506,2.369,3.35,0.3003,satiation|—,-0.06711,-1.735
-4.749,18.99,,0.05025,False,sigmoid (type III),satiation,escape speed 0.9,satiation,,4302,1.507,3.327,0.2984,satiation|escape speed 0.9,-0.4324,-1.745
-14.79,19.44,,0.051,False,abrupt saturation,satiation,blind prey,satiation,,4597,4.693,3.405,0.3028,satiation|blind prey,0.06121,-1.723
-0.3879,16.07,4.204,0.05,False,sigmoid (type III),satiation,refuge 10,satiation,,3231,0.1231,2.815,0.2969,satiation|refuge 10,-7,-1.752
 0.7394,6.319,0.7866,0.1557,False,sublinear,schooling,flash expansion,school manoeuvres,13.58,7038,0.2346,1.107,0.9248,schooling|flash expansion,-1.528,-0.1128
 0.5376,4.129,0.9205,0.1986,False,sublinear,schooling,fountain,school manoeuvres,15.05,8084,0.1706,0.7232,1.179,schooling|fountain,-1.858,0.2377
 0.547,6.849,0.7948,0.1362,False,sublinear,schooling,full repertoire,school manoeuvres,16.47,5909,0.1736,1.2,0.8085,schooling|full repertoire,-1.804,-0.3067
 0.5242,7.695,0.684,0.1367,False,sublinear,schooling,turning radii,school manoeuvres,16.57,5450,0.1663,1.348,0.8115,schooling|turning radii,-1.852,-0.3014
 0.3838,3.489,1.571,0.1963,False,sigmoid (type III),schooling,refuge 10,school manoeuvres,11.41,7854,0.1218,0.6112,1.165,schooling|refuge 10,-6.564,0.2207
+7.464,19.13,,0.05058,False,abrupt saturation,satiation,—,satiation,,4506,2.369,3.35,0.3003,satiation|—,-0.06711,-1.735
+4.749,18.99,,0.05025,False,sigmoid (type III),satiation,escape speed 0.9,satiation,,4302,1.507,3.327,0.2984,satiation|escape speed 0.9,-0.4324,-1.745
+14.49,19.48,,0.05033,False,abrupt saturation,satiation,blind prey,satiation,,4582,4.597,3.412,0.2989,satiation|blind prey,0.04947,-1.742
+0.3879,16.07,4.204,0.05,False,sigmoid (type III),satiation,refuge 10,satiation,,3231,0.1231,2.815,0.2969,satiation|refuge 10,-7,-1.752
 2.744,4.573,0.733,0.267,False,sublinear,vigilance (solitary prey),g = 2,vigilance,0.007496,12940,0.8708,0.8012,1.585,vigilance (solitary prey)|g = 2,0.06267,0.6648
 2.631,4.376,0.6702,0.2851,False,sublinear,vigilance (solitary prey),g = 10,vigilance,0.007461,13342,0.835,0.7666,1.693,vigilance (solitary prey)|g = 10,0.06413,0.7593
 0.6877,2.102,0.9153,0.3556,False,sublinear,vigilance (schooling),g = 0.5,vigilance,15.67,13023,0.2182,0.3681,2.111,vigilance (schooling)|g = 0.5,-1.406,1.078

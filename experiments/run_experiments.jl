@@ -498,7 +498,7 @@ function exp_fish_gut()
                          burst_z = 136.8, rest_z = 21896.0, burst_p = 136.8, rest_p = 21896.0,
                          omega = 2.118, k_strike = 1.464, rest_miss = 9.12,
                          gut_cap = 5.0, digest_time = dig,
-                         dt = 0.25, T_burn = 20000.0, T_meas = 328_500.0, sample_every = 500.0,
+                         dt = 0.1, T_burn = 20000.0, T_meas = 328_500.0, sample_every = 500.0,
                          seed = 12_000s + np + round(Int, 100phi)))
         push!(meta, (ration = ration,))
     end
