@@ -52,7 +52,11 @@ def build(keys=None):
         best = best.replace("generalised", "generalized")
         bs = best if not np.isfinite(w) else f"{best} ({w:.2f})"
         qq = "NA" if not np.isfinite(r.q) or best == "no predation" else f"{r.q:.2f}"
-        lines.append(f"| {name} | {a} | {qa} | {h} | {qh} | {bs} | {qq} | {q(r.p_q_eq_1)} |")
+        pq = q(r.p_q_eq_1)
+        if best.startswith("abrupt") or best.startswith("type IV"):
+            # type II and generalized parameters do not describe these shapes
+            a = h = qa = qh = qq = pq = "NA"
+        lines.append(f"| {name} | {a} | {qa} | {h} | {qh} | {bs} | {qq} | {pq} |")
     return "\n".join(lines)
 
 

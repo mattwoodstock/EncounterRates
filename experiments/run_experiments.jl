@@ -506,7 +506,27 @@ function exp_fish_gut()
     save("fish_gut", [merge(r, m) for (r, m) in zip(rows, meta)])
 end
 
-const EXPERIMENTS = Dict("school_size" => exp_school_size, "fish_gut" => exp_fish_gut, "gear_response" => exp_gear_response, "depletion" => exp_depletion, "vigilance" => exp_vigilance,
+# E17. Sensitivity of the mackerel–clupeid pair to the assumed pause after a missed strike
+# (0, 1 s = 9.12 units, 5 s = 45.6 units), with per-strike success 0.25.
+function exp_fish_pause()
+    ps = Params[]; meta = NamedTuple[]
+    L = 15.0
+    for pause in (0.0, 9.12, 45.6), phi in (0.1, 0.15), nR3 in (0.003, 0.03, 0.3), s in 1:2
+        np = max(2, round(Int, nR3 * L^3))
+        push!(ps, Params(L = L, NZ = 10, NP = np, uz = 1.0, uz_cruise = 0.118,
+                         nu = 0.353, nu_cruise = 0.0588, rho = 5.367, phi = phi,
+                         rc = 0.751, tau_h = 1094.8, tau_z = 20.0, tau_p = 20.0,
+                         burst_z = 136.8, rest_z = 21896.0, burst_p = 136.8, rest_p = 21896.0,
+                         omega = 2.118, k_strike = 1.464, rest_miss = pause,
+                         dt = 0.1, T_burn = 2000.0, T_meas = 30000.0, sample_every = 20.0,
+                         seed = 13_000s + np + round(Int, 100phi)))
+        push!(meta, (pause_s = pause * 0.1096,))
+    end
+    rows, _ = run_batch(ps; tag = "fish_pause")
+    save("fish_pause", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+const EXPERIMENTS = Dict("fish_pause" => exp_fish_pause, "school_size" => exp_school_size, "fish_gut" => exp_fish_gut, "gear_response" => exp_gear_response, "depletion" => exp_depletion, "vigilance" => exp_vigilance,
                          "replicates" => exp_replicates, "switching" => exp_switching, "realism" => exp_realism, "traits_confusion" => exp_traits_confusion, "traits_alarm" => exp_traits_alarm, "traits_fix" => exp_traits_fix, "traits" => exp_traits, "sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
                          "factorial" => exp_factorial, "predators" => exp_predators,
                          "gear" => exp_gear)
