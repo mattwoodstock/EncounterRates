@@ -561,7 +561,59 @@ function exp_satiation_rerun()
     save("depletion_gut", [merge(r, m) for (r, m) in zip(rows, meta)])
 end
 
-const EXPERIMENTS = Dict("satiation_rerun" => exp_satiation_rerun, "fish_pause" => exp_fish_pause, "school_size" => exp_school_size, "fish_gut" => exp_fish_gut, "gear_response" => exp_gear_response, "depletion" => exp_depletion, "vigilance" => exp_vigilance,
+# E21. Fishing gear across stock abundance (catchability and hyperstability). Collectors that do
+# not pursue act as a towed trawl (speed 1, straight tows) or as stationary gear (hooks, traps or
+# gillnets), with or without saturation (a hook or trap that holds a fish is unavailable for
+# tau_h). Fish ignore the gear (night, turbid water or no detection) or school without reacting to
+# it. Fish facing a trawl may also avoid it (detection at 1 R, a 0.5 reaction delay and 5 units
+# of escape swimming before 20 units of fatigue, as when fish swim ahead of a net and tire), avoid
+# it while schooling with alarm propagation, or avoid it and hide in structure the trawl cannot
+# fish. Fish near stationary gear may be attracted to bait, alone or while schooling. Stationary
+# gear avoidance is omitted because perfect detection makes it absolute (Fig. 7). Prey numbers span
+# 40-fold, so catch per unit effort can be regressed on abundance: CPUE = q N^beta, beta < 1 is
+# hyperstability.
+const FISH_NP = [25, 50, 100, 250, 500, 1000]
+const FISH_BEH = Dict("trawl" => ["unaware", "school", "avoid", "avoid + school", "avoid + refuge"],
+                      "stationary" => ["unaware", "school", "attracted (bait)", "attracted + school"],
+                      "stationary, saturating" => ["unaware", "school", "attracted (bait)", "attracted + school"])
+function fishing_params(gear, behavior, dims, NP, s)
+    L = dims == 3 ? 10.0 : 30.0
+    n = NP / L^dims
+    towed = gear == "trawl"
+    NZ = towed ? 5 : 20
+    uz = towed ? 1.0 : 0.0
+    w = EncounterABM.gs_mean_speed(uz, 0.25)
+    lam0 = (dims == 3 ? π * 0.25^2 : 2 * 0.25) * w * n
+    Tm = clamp(400 / (NZ * lam0), 200.0, 3000.0)
+    p = Params(L = L, NZ = NZ, NP = NP, dims = dims, uz = uz, tau_z = Inf, nu = 0.5,
+               nu_cruise = 0.25, tau_p = 5.0, rho = 0.0, rc = 0.25,
+               tau_h = gear == "stationary, saturating" ? 20.0 : 0.0, pursuit = false,
+               evasion = :none, dt = 0.025, T_burn = 20.0, T_meas = Tm, sample_every = 5.0,
+               seed = 21_000 + 100s + NP)
+    sch = (school = true, alarm = true)
+    behavior == "unaware" && return p
+    behavior == "school" && return with(p; sch...)
+    behavior == "attracted (bait)" && return with(p; rho = 1.0, evasion = :attract)
+    behavior == "attracted + school" && return with(p; rho = 1.0, evasion = :attract, sch...)
+    p = with(p; rho = 1.0, evasion = :nearest, react_delay = 0.5, burst_p = 5.0, rest_p = 20.0)
+    behavior == "avoid + school" && return with(p; sch...)
+    behavior == "avoid + refuge" && return with(p; refuge_frac = 0.5, refuge_time = 10.0)
+    return p
+end
+function exp_fishing()
+    ps = Params[]; meta = NamedTuple[]
+    for gear in ("trawl", "stationary", "stationary, saturating"), dims in (3, 2), NP in FISH_NP, s in 1:3,
+        b in FISH_BEH[gear]
+        push!(ps, fishing_params(gear, b, dims, NP, s))
+        push!(meta, (gear = gear, behavior = b, rep = s))
+    end
+    # longest runs first so threads finish together
+    o = sortperm([p.NP * (p.school ? 10 : 1) for p in ps]; rev = true)
+    rows, _ = run_batch(ps[o]; tag = "fishing")
+    save("fishing", [merge(r, m) for (r, m) in zip(rows, meta[o])])
+end
+
+const EXPERIMENTS = Dict("satiation_rerun" => exp_satiation_rerun, "fish_pause" => exp_fish_pause, "school_size" => exp_school_size, "fish_gut" => exp_fish_gut, "gear_response" => exp_gear_response, "fishing" => exp_fishing, "depletion" => exp_depletion, "vigilance" => exp_vigilance,
                          "replicates" => exp_replicates, "switching" => exp_switching, "realism" => exp_realism, "traits_confusion" => exp_traits_confusion, "traits_alarm" => exp_traits_alarm, "traits_fix" => exp_traits_fix, "traits" => exp_traits, "sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
                          "factorial" => exp_factorial, "predators" => exp_predators,
                          "gear" => exp_gear)
