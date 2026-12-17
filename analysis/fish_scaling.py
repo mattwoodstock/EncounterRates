@@ -39,7 +39,7 @@ def visual_range(L_obs, L_target, I_z):
 #   prey cruise 3 BL/s: clupeoid sustained schooling 3–4 BL/s (Blaxter & Dickson 1959)
 #   strike distance 0.7 predator BL: ram-striking macrodont piscivores (Porter & Motta 2004;
 #       Mihalitsis & Bellwood 2021)
-#   burst endurance 15 s (< 20 s, Beamish 1978); recovery 40 min (Jain et al. 1998)
+#   burst endurance 15 s (< 20 s, Beamish 1978); recovery 40 min (Jain et al. 1998; Farrell et al. 1998)
 #   handling 120 s: 10th percentile of fish-on-fish handling times in FoRAGE (this study)
 #   strike success per attack 0.25 (Juanes et al. 2002; Turesson & Brönmark 2004) → calibrates k
 #   pause after a missed strike 1 s: ASSUMED (repeated attacks reported; no duration found)

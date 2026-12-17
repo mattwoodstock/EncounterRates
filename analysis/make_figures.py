@@ -19,15 +19,15 @@ RES, FIG = ROOT / "results", ROOT / "figures"
 FIG.mkdir(exist_ok=True)
 
 # Reference palette (dataviz skill): categorical slots + ordinal blue ramp (steps 250→700).
-CAT = ["#257de0", "#f47230", "#00b894", "#f2a600"]
-RAMP = ["#84b9f3", "#519ced", "#257de0", "#1b64be", "#0f4a96", "#0e3d7e"]
+from palette import WES, zissou
+from figio import save, PRINT_RC, SINGLE, DOUBLE
+CAT = WES[:4]
 TEXT2, GRID = "#666666", "#e5e5e5"
 
 
 def ramp(k):
-    """k ordered colours from the blue ramp, light→dark."""
-    idx = np.round(np.linspace(0, len(RAMP) - 1, k)).astype(int)
-    return [RAMP[i] for i in idx]
+    """k ordered colors from the blue ramp, light→dark."""
+    return zissou(k)
 
 
 plt.rcParams.update({
@@ -38,6 +38,7 @@ plt.rcParams.update({
     "lines.linewidth": 2, "lines.markersize": 5, "legend.frameon": False,
     "savefig.dpi": 300, "savefig.bbox": "tight",
 })
+plt.rcParams.update(PRINT_RC)
 
 
 def gs_mean_speed(u, v):
@@ -66,7 +67,7 @@ def fig_validation():
     t = pd.read_csv(RES / "timestep.csv")
     if "scenario" not in t:
         t["scenario"] = "pursuit_evasion"
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9))
+    fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.6))
     ax = axes[0]
     nus = np.linspace(0, 2, 200)
     for k, (uz, name) in enumerate([(1.0, "cruising collector (u = 1)"),
@@ -75,12 +76,12 @@ def fig_validation():
         for tau, mk, fill in [(np.inf, "o", CAT[k]), (0.2, "o", "white")]:
             s = v[(v.uz == uz) & (v.tau_z == tau)].groupby("nu").norm.agg(["mean", "std"])
             ax.errorbar(s.index, s["mean"], s["std"], fmt=mk, mfc=fill, mec=CAT[k],
-                        ecolor=CAT[k], ms=5, lw=1, capsize=0)
+                        ecolor=CAT[k], ms=3.5, lw=0.8, capsize=0)
     ax.plot([], [], "o", color=TEXT2, label="simulated, ballistic")
     ax.plot([], [], "o", mfc="white", mec=TEXT2, label="simulated, diffusive (τ = 0.2)")
     ax.set(xlabel="prey speed ν (units of predator speed)",
            ylabel="encounter rate / (π r²n)")
-    ax.legend(loc="upper left", fontsize=7)
+    ax.legend(loc="upper left", fontsize=6.2)
     label_panel(ax, "a")
 
     ax = axes[1]
@@ -101,10 +102,10 @@ def fig_validation():
     ax.minorticks_off()
     ax.set(xlabel="time step Δt (units of R/v)",
            ylabel="capture rate / converged value")
-    ax.legend(fontsize=7, loc="lower left")
+    ax.legend(fontsize=6.2, loc="lower left")
     label_panel(ax, "b")
     fig.tight_layout()
-    fig.savefig(FIG / "figS1_validation.png")
+    save(fig, "FigS1_validation")
     plt.close(fig)
 
 
@@ -156,7 +157,7 @@ RHO_SHOW = [0.0, 0.25, 0.5, 1.0, 2.0]
 
 
 def fig_functional_response(g, fits):
-    fig = plt.figure(figsize=(10, 5.6))
+    fig = plt.figure(figsize=(DOUBLE, 4.6))
     gs = fig.add_gridspec(2, 10, height_ratios=[1, 1], hspace=0.55, wspace=1.2)
     top = [fig.add_subplot(gs[0, 2 * i:2 * i + 2]) for i in range(5)]
     for ax in top[1:]:
@@ -164,9 +165,9 @@ def fig_functional_response(g, fits):
     cols = ramp(len(NU_SHOW))
     nn = np.logspace(-2.1, 0.4, 100)
     for ax, rho in zip(top, RHO_SHOW):
-        for c, nu in zip(cols, NU_SHOW):
+        for c, nu, mk in zip(cols, NU_SHOW, ["o", "o", "o", "o", "s", "^"]):
             d = g[(g.rho == rho) & np.isclose(g.nu, nu)].sort_values("n")
-            ax.plot(d.n, d.f, "o", color=c, ms=3.5, label=f"{nu:g}")
+            ax.plot(d.n, d.f, mk, color=c, ms=3.5 if mk == "o" else 4, label=f"{nu:g}")
             ft = fits[(fits.rho == rho) & np.isclose(fits.nu, nu)]
             if len(ft) and np.isfinite(ft.a_fit.iloc[0]) and nu < 1:
                 ax.plot(nn, type2(nn, ft.a_fit.iloc[0], ft.h_fit.iloc[0]), color=c, lw=1.5)
@@ -174,7 +175,7 @@ def fig_functional_response(g, fits):
                xlabel="prey density n")
     top[0].set_ylabel("captures per predator\nper unit time")
     fig.legend(*top[0].get_legend_handles_labels(), title="prey speed ν", loc="upper center",
-               ncol=6, fontsize=7, title_fontsize=7, bbox_to_anchor=(0.5, 1.03))
+               ncol=6, fontsize=6.2, title_fontsize=6.2, bbox_to_anchor=(0.5, 1.03))
     label_panel(top[0], "a")
     # fitted parameters
     axa = fig.add_subplot(gs[1, 1:5]); axh = fig.add_subplot(gs[1, 6:10])
@@ -187,12 +188,12 @@ def fig_functional_response(g, fits):
         if rho <= 1:
             axh.plot(s_.nu, s_.h_fit, "o-", color=c, ms=4, label=lab)
     axh.axhline(2.0, color=TEXT2, lw=0.8, ls="--")
-    axh.text(0.45, 1.3, "physiological handling time", color=TEXT2, fontsize=7)
+    axh.text(0.45, 1.3, "physiological handling time", color=TEXT2, fontsize=6.2)
     axa.set(xlabel="prey escape speed ν", ylabel="fitted attack rate a", ylim=(0, None))
     axh.set(xlabel="prey escape speed ν", ylabel="fitted handling time h", ylim=(0, None))
-    axa.legend(fontsize=7, title="prey flight\nradius", title_fontsize=7, loc="center left", bbox_to_anchor=(1.01, 0.5))
+    axa.legend(fontsize=6.2, title="prey flight\nradius", title_fontsize=7, loc="center left", bbox_to_anchor=(1.01, 0.5))
     label_panel(axa, "b"); label_panel(axh, "c")
-    fig.savefig(FIG / "fig2_functional_responses.png")
+    save(fig, "Fig2_flight_functional_responses")
     plt.close(fig)
 
 
@@ -200,7 +201,7 @@ def fig_functional_response(g, fits):
 def fig_decomposition(g, fits, n_ref=0.05):
     d = g[np.isclose(g.n, n_ref)]
     cols = ramp(len(RHO_SHOW))
-    fig, axes = plt.subplots(1, 4, figsize=(10, 2.7))
+    fig, axes = plt.subplots(1, 4, figsize=(DOUBLE, 2.1))
     nus = np.linspace(0, 1.5, 100)
     axes[0].plot(nus, np.pi * gs_mean_speed(1, nus), color=TEXT2, lw=1, ls="--",
                  label="mass-action kernel (π R² ū)")
@@ -221,14 +222,14 @@ def fig_decomposition(g, fits, n_ref=0.05):
     for ax, s in zip(axes, "abcd"):
         label_panel(ax, s)
     fig.tight_layout()
-    fig.savefig(FIG / "figS2_decomposition.png")
+    save(fig, "FigS2_decomposition")
     plt.close(fig)
 
 
 def fig_mech_vs_fit(fits):
     f = fits.dropna(subset=["a_fit", "h_fit"])
     f = f[(f.h_fit < 1e3) & (f.a_fit > 0) & (f.nu < 1)]   # Type II regime only
-    fig, axes = plt.subplots(1, 2, figsize=(6, 2.8))
+    fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.9))
     for ax, (x, y, lab) in zip(axes, [("a_mech", "a_fit", "attack rate a"),
                                       ("h_mech", "h_fit", "handling time h")]):
         ax.scatter(f[x], f[y], s=18, color=CAT[0], edgecolor="white", linewidth=0.5)
@@ -243,7 +244,7 @@ def fig_mech_vs_fit(fits):
     for ax, s in zip(axes, "ab"):
         label_panel(ax, s)
     fig.tight_layout()
-    fig.savefig(FIG / "figS3_mechanistic_vs_fitted.png")
+    save(fig, "FigS3_mechanistic_vs_fitted")
     plt.close(fig)
 
 
@@ -254,7 +255,7 @@ def fig_spatial(fa, n_ref=1.0, rho=1.0):
     gr = gr.merge(fa2, on="run_id")
     nus = [0.0, 0.5, 0.75, 0.9]          # ν ≥ 1 omitted: chase lock / no captures
     cols = ramp(len(nus))
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.8))
+    fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.5))
     for c, nu in zip(cols, nus):
         s = gr[np.isclose(gr.nu, nu) & (gr.rho == rho) & np.isclose(gr.n, n_ref)]
         s = s.groupby("r").g.mean()
@@ -266,14 +267,14 @@ def fig_spatial(fa, n_ref=1.0, rho=1.0):
     axes[0].axvline(1, color=TEXT2, lw=0.8, ls=":")
     axes[0].set(xlabel="predator–prey distance r (units of R)",
                 ylabel="pair correlation g(r)")
-    axes[0].legend(fontsize=7)
+    axes[0].legend(fontsize=6.2)
     axes[1].axhline(1, color=TEXT2, lw=0.8)
     axes[1].set(xscale="log", xlabel="prey density n", ylim=(0, None),
                 ylabel="local / uniform prey count")
     for ax, s in zip(axes, "ab"):
         label_panel(ax, s)
     fig.tight_layout()
-    fig.savefig(FIG / "figS4_spatial_structure.png")
+    save(fig, "FigS4_spatial_structure")
     plt.close(fig)
 
 
@@ -283,7 +284,7 @@ def fig_predators():
     g = p.groupby(["nu", "NZ"]).agg(f=("f", "mean"), pc=("p_capture", "mean")).reset_index()
     nus = sorted(g.nu.unique())
     cols = ramp(len(nus))
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.8))
+    fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.5))
     for c, nu in zip(cols, nus):
         s = g[g.nu == nu]
         axes[0].plot(s.NZ / 1000, s.f, "o-", color=c, ms=4, label=f"ν = {nu:g}")
@@ -292,11 +293,11 @@ def fig_predators():
                 ylabel="captures per predator per R/v")
     axes[1].set(xscale="log", xlabel="predator density", ylabel="capture probability p",
                 ylim=(0, 1.05))
-    axes[0].legend(fontsize=7, title="prey speed", title_fontsize=7)
+    axes[0].legend(fontsize=6.2, title="prey speed", title_fontsize=7)
     for ax, s in zip(axes, "ab"):
         label_panel(ax, s)
     fig.tight_layout()
-    fig.savefig(FIG / "figS5_predator_density.png")
+    save(fig, "FigS5_predator_density")
     plt.close(fig)
 
 
@@ -306,7 +307,7 @@ def fig_gear():
     g = d.groupby(["mode", "rho", "nu"]).f.agg(["mean", "std"]).reset_index()
     rhos = sorted(g.rho.unique())
     cols = ramp(len(rhos))
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.8), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.5), sharey=True)
     nus = np.linspace(0.05, 1.5, 100)
     for ax, mode, uz, title in [(axes[0], "passive", 0.0, "stationary (ambush / passive gear)"),
                                 (axes[1], "active", 1.0, "cruising (active / towed gear)")]:
@@ -318,54 +319,60 @@ def fig_gear():
                         capsize=0, label="no detection" if rho == 0 else f"detects at {rho:g} R")
         ax.set(title=title, xlabel="fish speed ν (units of tow speed)")
     axes[0].set_ylabel("catch per collector per R/v")
-    axes[1].legend(fontsize=7, loc="upper left")
+    axes[1].legend(fontsize=6.2, loc="upper left")
     for ax, s in zip(axes, "ab"):
         label_panel(ax, s)
     fig.tight_layout()
-    fig.savefig(FIG / "figS6_foraging_mode_gear.png")
+    save(fig, "FigS9_foraging_mode_gear")
     plt.close(fig)
 
 
 # -------------------------------------------------------------- Fig. 8 realistic fish pair
-def fig_fish(T_unit=0.1097, R_m=0.839):
+def fig_fish(T_unit=0.1097, R_m=0.839, axes=None, letters="ab"):
     f = pd.read_csv(RES / "fish.csv")
     f["rho_eff"] = (f.rho * f.phi).round(2)
     f["strike"] = f.omega > 0
     g = f.groupby(["strike", "rho_eff", "n"]).f.mean().reset_index()
     rhos = sorted(g.rho_eff.unique())
     cols = ramp(len(rhos))
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), sharey=True)
+    own = axes is None
+    if own:
+        fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.6), sharey=True)
     for ax, strike, title in [(axes[0], False, "every strike succeeds"),
                               (axes[1], True, "strike success calibrated (p_s = 0.25)")]:
-        for c, r in zip(cols, rhos):
+        for k, (c, r) in enumerate(zip(cols, rhos)):
             s = g[(g.strike == strike) & (g.rho_eff == r)]
             y = s.f / T_unit * 3600
             zero = (y < 2).all()
             lab = f"FID = {r:g} R" + (" (≈ no captures)" if zero else "")
             if zero:
-                ax.plot(s.n / R_m**3, np.full(len(s), 1.0), "x", color=c, ms=5, label=lab)
+                yz = 1.0 if r == max(rhos) else 1.5      # offset so overlapping series stay visible
+                ax.plot(s.n / R_m**3, np.full(len(s), yz), "x" if r == max(rhos) else "+", color=c,
+                        ms=5.5, mew=1.4, label=lab)
             else:
-                ax.plot(s.n / R_m**3, y, "o-", color=c, ms=4, label=lab)
+                ax.plot(s.n / R_m**3, y, "o-" if k == 0 else "s--", color=c, ms=4 if k == 0 else 3.5,
+                        lw=2.2 if k == 0 else 1.4, label=lab, zorder=3 + k)
         ax.set(xscale="log", yscale="log", title=title, xlabel="clupeid density (m⁻³)",
                ylim=(0.5, 100))
     axes[0].set_ylabel("captures per predator per h")
-    axes[0].legend(fontsize=7, loc="upper left")
-    axes[1].text(0.98, 0.14, "× = (almost) no captures, plotted at 1", transform=axes[1].transAxes,
-                 ha="right", fontsize=7, color=TEXT2)
-    for ax, s_ in zip(axes, "ab"):
+    axes[0].legend(fontsize=6.2, loc="center right", bbox_to_anchor=(1.0, 0.45))
+    axes[1].text(0.98, 0.36, "× and + = (almost) no captures, plotted near 1", transform=axes[1].transAxes,
+                 ha="right", fontsize=6, color=TEXT2)
+    for ax, s_ in zip(axes, letters):
         label_panel(ax, s_)
-    fig.tight_layout()
-    fig.savefig(FIG / "fig8_mackerel_clupeid.png")
-    plt.close(fig)
+    if own:
+        plt.close(fig)
 
 
 # -------------------------------------------------------------- Fig. 9 closed-form theory
-def fig_theory():
+def fig_theory(axes=None, letters="ab"):
     import importlib.util
     spec = importlib.util.spec_from_file_location("theory", ROOT / "analysis" / "theory.py")
     th = importlib.util.module_from_spec(spec); spec.loader.exec_module(th)
     tv = pd.read_csv(RES / "theory_vs_sim.csv")
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9))
+    own = axes is None
+    if own:
+        fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.6))
     nus = np.linspace(0, 0.999, 200)
     rhos = [1.25, 2.0, 3.0, 5.0]
     cols = ramp(len(rhos))
@@ -376,7 +383,7 @@ def fig_theory():
     axes[0].plot(s.nu, s.A_sim, "o", color=cols[1], mec="white", ms=6, label="simulation, ρ = 2")
     axes[0].set(xlabel="prey escape speed ν", ylabel="attack rate / mass-action kernel",
                 yscale="log", ylim=(1e-3, 1.5))
-    axes[0].legend(fontsize=7, loc="lower left")
+    axes[0].legend(fontsize=6.2, loc="lower left")
     t = tv.dropna(subset=["tp_sim"])
     t = t[np.isfinite(t.tp_theory)]
     for k, (lab, sel) in enumerate([("blind prey", t.rho == 0), ("sighted prey", t.rho > 0)]):
@@ -390,20 +397,21 @@ def fig_theory():
         ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     axes[1].xaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
     axes[1].yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
-    axes[1].legend(fontsize=7)
-    for ax, s_ in zip(axes, "ab"):
+    axes[1].legend(fontsize=6.2)
+    for ax, s_ in zip(axes, letters):
         label_panel(ax, s_)
-    fig.tight_layout()
-    fig.savefig(FIG / "fig4_closed_form_theory.png")
-    plt.close(fig)
+    if own:
+        plt.close(fig)
 
 
 # -------------------------------------------------------------- crepuscular window (E6)
-def fig_light(phi=0.2):
+def fig_light(phi=0.2, axes=None, letters="ab"):
     d = pd.read_csv(RES / "light.csv")
     g = d.groupby(["c_att", "phi", "pupil_ratio", "c_prey", "I"]).captures_per_h.agg(
         ["mean", "std"]).reset_index()
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), sharey=True)
+    own = axes is None
+    if own:
+        fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.6), sharey=True)
     combos = [(1.0, 1.0, "equal pupils, conspicuous prey"), (1.0, 0.5, "equal pupils, camouflaged prey"),
               (3.16, 1.0, "large-eyed predator, conspicuous prey"),
               (3.16, 0.5, "large-eyed predator, camouflaged prey")]
@@ -415,22 +423,26 @@ def fig_light(phi=0.2):
                         capsize=0, label=lab)
         ax.set(xscale="log", title=title, xlabel="irradiance (units of prey half-saturation)")
     axes[0].set_ylabel("captures per predator per h")
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=2, fontsize=7,
-               bbox_to_anchor=(0.5, -0.1))
-    for ax, s_ in zip(axes, "ab"):
+    if own:
+        fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=2, fontsize=6.2,
+                   bbox_to_anchor=(0.5, -0.1))
+    else:
+        axes[0].legend(fontsize=6.3, loc="upper left")
+    for ax, s_ in zip(axes, letters):
         label_panel(ax, s_)
-    fig.tight_layout()
-    fig.savefig(FIG / "fig7_light_window.png")
-    plt.close(fig)
+    if own:
+        plt.close(fig)
 
 
 # -------------------------------------------------------------- Fig. 2 encounter vs capture
-def fig_encounter_vs_capture():
+def fig_encounter_vs_capture(axes=None, letters="ab"):
     t = pd.read_csv(RES / "central_question_test.csv")
     t = t[t.nu.isin([0.25, 0.5, 0.75, 0.9, 1.1, 1.25, 1.5])]
     rhos = [0.25, 0.5, 1.0, 2.0]
     cols = ramp(len(rhos))
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), sharey=True)
+    own = axes is None
+    if own:
+        fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.6), sharey=True)
     for ax, col, lo, hi, title in [(axes[0], "enc_ratio", "enc_lo", "enc_hi", "encounters (detections)"),
                                    (axes[1], "cap_ratio", "cap_lo", "cap_hi", "captures")]:
         for c, r in zip(cols, rhos):
@@ -442,18 +454,38 @@ def fig_encounter_vs_capture():
         ax.set(ylim=(0, 4.3), yticks=[0, 0.5, 1, 2, 3, 4], title=title, xlabel="prey speed ν")
         ax.yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
     axes[0].set_ylabel("rate relative to blind prey")
-    axes[0].legend(fontsize=7, title="prey flight radius", title_fontsize=7, loc="upper left")
-    for ax, s_ in zip(axes, "ab"):
+    axes[0].legend(fontsize=6.2, title="prey flight radius", title_fontsize=7, loc="upper left")
+    for ax, s_ in zip(axes, letters):
         label_panel(ax, s_)
+    if own:
+        plt.close(fig)
+
+
+def fig_combined():
+    """Merged main-text figures: Fig. 3 (mechanism + closed form) and Fig. 8 (natural scenarios)."""
+    fig, ax = plt.subplots(2, 2, figsize=(DOUBLE, 5.4))
+    fig_encounter_vs_capture(axes=ax[0], letters="ab")
+    ax[0, 1].set_ylim(ax[0, 0].get_ylim())
+    fig_theory(axes=ax[1], letters="cd")
     fig.tight_layout()
-    fig.savefig(FIG / "fig3_encounter_vs_capture.png")
+    save(fig, "Fig3_encounter_capture_theory")
+    plt.close(fig)
+    fig, ax = plt.subplots(2, 2, figsize=(DOUBLE, 6.2))
+    fig_light(axes=ax[0], letters="ab")
+    ax[0, 1].set_ylim(ax[0, 0].get_ylim())
+    h, lab = ax[0, 0].get_legend_handles_labels()
+    ax[0, 0].get_legend().remove()
+    fig_fish(axes=ax[1], letters="cd")
+    ax[1, 1].set_ylim(ax[1, 0].get_ylim())
+    fig.tight_layout(rect=(0, 0, 1, 1))
+    fig.subplots_adjust(hspace=0.72)
+    fig.legend(h, lab, loc="center", ncol=2, fontsize=6.2, bbox_to_anchor=(0.5, 0.5), frameon=False)
+    save(fig, "Fig8_natural_scenarios")
     plt.close(fig)
 
 
 def main():
     fig_validation()
-    if (RES / "central_question_test.csv").exists():
-        fig_encounter_vs_capture()
     fa = pd.read_csv(RES / "factorial.csv")
     g, fits = fit_functional_responses(fa)
     fig_functional_response(g, fits)
@@ -464,12 +496,7 @@ def main():
         fig_predators()
     if (RES / "gear.csv").exists():
         fig_gear()
-    if (RES / "fish.csv").exists():
-        fig_fish()
-    if (RES / "theory_vs_sim.csv").exists():
-        fig_theory()
-    if (RES / "light.csv").exists():
-        fig_light()
+    fig_combined()
     print(fits.round(3).to_string())
 
 

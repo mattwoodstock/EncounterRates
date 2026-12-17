@@ -18,7 +18,7 @@ using EncounterABM: first_contact, minimg
     @test gs_mean_speed(1, 1) ≈ 4 / 3
 end
 
-@testset "Gerritsen–Strickler benchmark (ballistic, no behaviour)" begin
+@testset "Gerritsen–Strickler benchmark (ballistic, no behavior)" begin
     # Passive capture only: kinetic-theory flux must equal π rc² ū n.
     for (uz, nu) in ((1.0, 0.0), (1.0, 0.5), (0.0, 1.0))
         rows = [summary_row(simulate(Params(NZ = 50, NP = 500, uz = uz, nu = nu,
@@ -94,7 +94,7 @@ end
     @test summary_row(simulate(with(base; refuge_frac = 0.5, refuge_time = 5.0))).captures < r0.captures
     # protean escape and the confusion effect run and change outcomes
     @test summary_row(simulate(with(base; protean = 1.0))).captures != r0.captures
-    # confusion needs neighbours near the target: test it with schooling prey
+    # confusion needs neighbors near the target: test it with schooling prey
     @test summary_row(simulate(with(base; NP = 300, school = true, confusion = 1.0,
                                           confusion_radius = 0.3))).misses > 0
     # schooling forms groups (crowding far above the uniform expectation)
@@ -113,7 +113,7 @@ end
     @test isapprox(f2, 2 * 0.2 * ubar2 * 500 / 30^2; rtol = 0.1)
 end
 
-@testset "manoeuvrability, satiation and school manoeuvres" begin
+@testset "maneuverability, satiation and school maneuvers" begin
     # turn limit rotates by at most the allowed angle, within the plane of the two headings
     e = reshape([0.0, 1.0, 0.0], 3, 1)
     EncounterABM.turn_limit!(e, 1, 1.0, 0.0, 0.0, 0.1, 3)
@@ -132,6 +132,10 @@ end
     # satiation caps intake at the digestion rate (gut of one prey, 20 units to digest)
     rs = summary_row(simulate(with(base; NP = 500, gut_cap = 1.0, digest_time = 20.0, T_burn = 50.0)))
     @test rs.f <= 1 / 20 + 0.005
+    # a full predator cannot capture prey it bumps into (large strike radius, prey that react late)
+    rb = summary_row(simulate(with(base; NP = 500, rc = 0.75, rho = 0.2, gut_cap = 1.0,
+                                         digest_time = 20.0, T_burn = 50.0)))
+    @test rb.f <= 1 / 20 + 0.005
     # flash expansion and fountain escape run within schools
     @test summary_row(simulate(with(base; NP = 200, school = true, flash_radius = 0.3,
                                           evasion = :optimal))).captures > 0
@@ -153,4 +157,12 @@ end
     @test isapprox(rs.captures_type2 / rs.captures, 0.5; atol = 0.1)
     rr = summary_row(simulate(with(base; NP = 400, frac_type2 = 0.2, search_image = 0.5)))
     @test rr.captures_type2 / rr.captures < 0.2
+end
+
+@testset "gear attraction" begin
+    g = Params(NZ = 10, NP = 250, uz = 0.0, tau_z = Inf, nu = 0.5, rc = 0.25, tau_h = 0.0,
+               pursuit = false, T_meas = 100.0, seed = 4)
+    none = summary_row(simulate(with(g; rho = 0.0, evasion = :none))).captures
+    @test summary_row(simulate(with(g; rho = 1.0, evasion = :attract))).captures > none
+    @test summary_row(simulate(with(g; rho = 1.0, evasion = :nearest))).captures < none
 end

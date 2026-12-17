@@ -1,0 +1,4 @@
+term,odds_ratio,lo,hi,p,n_curves,n_sources,share_type3_replaced,share_type3_depleted
+prey replaced,1.825,1.114,2.99,0.0169,2719,515,0.4502,0.3035
+> 1 predator per arena,1.427,0.9835,2.071,0.06115,2719,515,0.4502,0.3035
+passive prey,0.8486,0.5833,1.235,0.3909,2719,515,0.4502,0.3035

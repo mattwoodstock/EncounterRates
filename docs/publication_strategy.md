@@ -3,7 +3,7 @@
 ## Honest assessment of the current draft
 
 **What it has.**
-- A clean, general theoretical result: perception asymmetry decides whether prey behaviour acts on the attack rate (avoidance) or on handling time (evasion), via a = βp and h = τh + t̄ₚ/p.
+- A clean, general theoretical result: perception asymmetry decides whether prey behavior acts on the attack rate (avoidance) or on handling time (evasion), via a = βp and h = τh + t̄ₚ/p.
 - A validated, time-step-robust algorithm.
 - A link to fisheries (passive vs. active gear).
 - A route into ecosystem models (SwimmingIndividuals).
@@ -18,12 +18,12 @@
 
 | Tier | Journal | Fit | What it would take |
 |---|---|---|---|
-| Broad, high impact | *Nature Ecology & Evolution*, *PNAS* | General principle + data + ecosystem consequence | All four gaps closed; the headline would be "perception asymmetry sets which functional-response parameter behaviour controls", supported by a comparative data test and an ecosystem-scale demonstration |
+| Broad, high impact | *Nature Ecology & Evolution*, *PNAS* | General principle + data + ecosystem consequence | All four gaps closed; the headline would be "perception asymmetry sets which functional-response parameter behavior controls", supported by a comparative data test and an ecosystem-scale demonstration |
 | Field-leading ecology | *Ecology Letters* | Concise conceptual advance with a data test | Gaps 1–2 closed; 5,000 words, 6 figures |
 | Field-leading theory | *The American Naturalist* | Theory + model, data optional | Gap 2 closed; the current draft is closest to this |
-| Biology broad | *Proceedings of the Royal Society B* | Mechanism + behaviour + data | Gap 1 or 4 strengthened |
+| Biology broad | *Proceedings of the Royal Society B* | Mechanism + behavior + data | Gap 1 or 4 strengthened |
 | Ecosystem/fisheries | *Fish and Fisheries*, *ICES JMS* | Gear and ecosystem-model closure | Gaps 3–4; better as the companion fisheries paper |
-| Methods/modelling | *Methods in Ecology and Evolution*, *Ecological Modelling*, *PLoS Comput Biol* | Algorithm + closure + diagnostics | Already close; a lower-risk fallback |
+| Methods/modeling | *Methods in Ecology and Evolution*, *Ecological Modelling*, *PLoS Comput Biol* | Algorithm + closure + diagnostics | Already close; a lower-risk fallback |
 
 **Recommendation.** Aim for *Ecology Letters* or *American Naturalist* with the theory paper. Doing so requires the analytic approximations (gap 2) and a tighter data test (gap 1). Then use the SwimmingIndividuals closure (gap 3) as either the final section or the second paper. If the ecosystem demonstration turns out striking, for example a qualitative change in DVM or predation mortality patterns, the combined package becomes a *Nature Ecology & Evolution* / *PNAS* candidate.
 
@@ -40,13 +40,13 @@
 Decision: Ecology Letters (Letter format), headline = perception order ("who sees whom first").
 Since the first assessment we added: closed-form theory (gap 2, done); literature-based
 empirical support for the threshold (light/turbidity, reaction distance, field encounter rates);
-an optics-based crepuscular scenario; a literature-parameterised mackerel–clupeid pair with an
+an optics-based crepuscular scenario; a literature-parameterized mackerel–clupeid pair with an
 out-of-sample check of per-chase capture success. Remaining for a PNAS/NEE reach: a direct
 quantitative field test of the threshold, and the closure implemented in SwimmingIndividuals.
 
 ## Update after mock review (December 2026)
 
-Reframed around the modelling framework (separating encounter from capture,
+Reframed around the modeling framework (separating encounter from capture,
 time-step independence, decomposition into functional-response parameters) with perception
 order as the main ecological insight rather than a law. Claims tempered; sensitivity analysis
 added (Table S1). Open question for the authors: Ecology Letters versus a methods-forward
@@ -57,7 +57,7 @@ capture: an individual-based framework linking predator and prey movement to fun
 responses"; keep both applications (light/eye-size scenario, mackerel–clupeid pair) in the main
 text as illustrative sections.
 
-Refocus (December 2026): the paper is organised around one hypothesis, that prey escape
-behaviour modulates predator functional response curves, with three predictions (P1 attack
+Refocus (December 2026): the paper is organized around one hypothesis, that prey escape
+behavior modulates predator functional response curves, with three predictions (P1 attack
 rate, P2 handling time, P3 curve shape). Every scenario is reported as evidence for or against
 these predictions (manuscript Table 3). Title changed accordingly; revert if preferred.

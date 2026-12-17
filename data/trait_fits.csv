@@ -1,0 +1,13 @@
+trait,term,estimate,se,resid_sd,n,species,units
+burst_speed,Intercept,0.87607,0.075846,0.22137,99,41,log10 m/s ~ log10 length (m)
+burst_speed,lL,0.84758,0.089199,0.22137,99,41,log10 m/s ~ log10 length (m)
+sustained_speed,Intercept,0.00024907,0.057954,0.2433,143,63,log10 m/s ~ log10 length (m)
+sustained_speed,lL,0.33459,0.089068,0.2433,143,63,log10 m/s ~ log10 length (m)
+QB,Intercept_nekton,1.1375,0.19705,0.33121,161,98,log10 Q/B (1/yr) ~ log10 W∞ (g) + 1/kT0 − 1/kT (1/eV)
+QB,lW,-0.11771,0.040299,0.33121,161,98,log10 Q/B (1/yr) ~ log10 W∞ (g) + 1/kT0 − 1/kT (1/eV)
+QB,invkT,0.10065,0.028644,0.33121,161,98,log10 Q/B (1/yr) ~ log10 W∞ (g) + 1/kT0 − 1/kT (1/eV)
+gill_area,lM,0.83224,0.014613,0.16579,323,126,log10 cm² ~ log10 body mass (g) with species intercepts
+SMR,Intercept,2.1464,0.032237,0.14822,1131,124,log10 mg O2/kg/h ~ log10 M (g) + 1/kT0 − 1/kT with species intercepts
+SMR,lM,-0.167,0.01048,0.14822,1131,124,log10 mg O2/kg/h ~ log10 M (g) + 1/kT0 − 1/kT with species intercepts
+SMR,invkT,0.23958,0.0077595,0.14822,1131,124,log10 mg O2/kg/h ~ log10 M (g) + 1/kT0 − 1/kT with species intercepts
+MR_speed,U,0.15165,0.0050354,0.19156,2076,139,log10 mg O2/kg/h per body length/s (max tested speed 7.75)

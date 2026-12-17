@@ -180,7 +180,7 @@ function exp_light()
     save("light", rows)
 end
 
-# E7. Sensitivity of the encounter-vs-capture result to modelling choices. Low prey density
+# E7. Sensitivity of the encounter-vs-capture result to modeling choices. Low prey density
 # (n = 0.05), where encounters are well defined. Each variant changes one rule relative to the
 # baseline: flee rule, movement persistence, capture radius, predator density.
 function exp_sensitivity()
@@ -320,7 +320,7 @@ function exp_traits_confusion()
 end
 
 # E9. Realism traits: turning limits (Howland 1974), satiation (gut capacity and digestion;
-# Jeschke et al. 2002), school manoeuvres (flash expansion, fountain/optimal-angle escape) and
+# Jeschke et al. 2002), school maneuvers (flash expansion, fountain/optimal-angle escape) and
 # selected interactions, one at a time from the trait-screen baseline.
 function exp_realism()
     base = (nu = 0.75, rho = 1.0)
@@ -329,24 +329,24 @@ function exp_realism()
     gut = (gut_cap = 3.0, digest_time = 20.0, T_burn = 100.0)
     sch = (school = true,)
     traits = [
-        ("predator turning radius", "0.1", "manoeuvrability", (turn_rz = 0.1,)),
-        ("predator turning radius", "0.3", "manoeuvrability", (turn_rz = 0.3,)),
-        ("turning radii 0.3 / 0.03", "—", "manoeuvrability", turn),
-        ("turning radii + protean escape", "—", "manoeuvrability", (; turn..., protean = 1.5)),
-        ("turning radii + chase give-up", "—", "manoeuvrability", (; turn..., giveup...)),
-        ("optimal-angle escape", "instant turns", "manoeuvrability", (evasion = :optimal,)),
-        ("optimal-angle escape", "turning radii + give-up", "manoeuvrability",
+        ("predator turning radius", "0.1", "maneuverability", (turn_rz = 0.1,)),
+        ("predator turning radius", "0.3", "maneuverability", (turn_rz = 0.3,)),
+        ("turning radii 0.3 / 0.03", "—", "maneuverability", turn),
+        ("turning radii + protean escape", "—", "maneuverability", (; turn..., protean = 1.5)),
+        ("turning radii + chase give-up", "—", "maneuverability", (; turn..., giveup...)),
+        ("optimal-angle escape", "instant turns", "maneuverability", (evasion = :optimal,)),
+        ("optimal-angle escape", "turning radii + give-up", "maneuverability",
          (; evasion = :optimal, turn..., giveup...)),
         ("satiation", "—", "satiation", gut),
         ("satiation", "escape speed 0.9", "satiation", (; gut..., nu = 0.9)),
         ("satiation", "blind prey", "satiation", (; gut..., rho = 0.0)),
         ("satiation", "refuge 10", "satiation", (; gut..., refuge_slots = 10, refuge_time = 5.0)),
-        ("schooling", "flash expansion", "school manoeuvres", (; sch..., flash_radius = 0.3)),
-        ("schooling", "fountain", "school manoeuvres", (; sch..., evasion = :optimal)),
-        ("schooling", "full repertoire", "school manoeuvres",
+        ("schooling", "flash expansion", "school maneuvers", (; sch..., flash_radius = 0.3)),
+        ("schooling", "fountain", "school maneuvers", (; sch..., evasion = :optimal)),
+        ("schooling", "full repertoire", "school maneuvers",
          (; sch..., flash_radius = 0.3, evasion = :optimal, alarm = true)),
-        ("schooling", "turning radii", "school manoeuvres", (; sch..., turn...)),
-        ("schooling", "refuge 10", "school manoeuvres", (; sch..., refuge_slots = 10, refuge_time = 5.0)),
+        ("schooling", "turning radii", "school maneuvers", (; sch..., turn...)),
+        ("schooling", "refuge 10", "school maneuvers", (; sch..., refuge_slots = 10, refuge_time = 5.0)),
     ]
     ps = Params[]; meta = NamedTuple[]
     for (trait, level, group, kw) in traits, np in NP_LEVELS, s in 1:3
@@ -379,7 +379,7 @@ function exp_depletion()
 end
 
 # E11. Group-size-dependent vigilance ("many eyes"): each prey is vigilant (able to detect
-# predators) with probability 1/(1 + g·k), k neighbours within 0.4, re-drawn every 1 time unit
+# predators) with probability 1/(1 + g·k), k neighbors within 0.4, re-drawn every 1 time unit
 # on average; with and without schooling and alarm propagation.
 function exp_vigilance()
     base = (nu = 0.75, rho = 1.0)
@@ -431,8 +431,8 @@ function exp_switching()
     ps = Params[]; meta = NamedTuple[]
     for simg in (1.0, 0.5), f1 in (0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95), s in 1:5
         push!(ps, with(Params(NP = 500, frac_type2 = 1 - f1, search_image = simg,
-                              seed = 11_000s + round(Int, 100f1)); base...))
-        push!(meta, (design = "diet", search_image = simg, n1 = round(Int, 500f1), n2 = 500 - round(Int, 500f1)))
+                              seed = 11_000s + round(Int, 100 * f1)); base...))
+        push!(meta, (design = "diet", search_image = simg, n1 = round(Int, 500 * f1), n2 = 500 - round(Int, 500 * f1)))
     end
     for simg in (1.0, 0.5), n1 in (10, 25, 50, 100, 250, 500, 1000), s in 1:5
         np = n1 + 250
@@ -444,7 +444,124 @@ function exp_switching()
     save("switching", [merge(r, m) for (r, m) in zip(rows, meta)])
 end
 
-const EXPERIMENTS = Dict("depletion" => exp_depletion, "vigilance" => exp_vigilance,
+# E14. Fishing gear and prey response: stationary (passive: traps, hooks, gillnets) and towed
+# (active: trawls) collectors that do not pursue, with prey that ignore, avoid or are attracted
+# to the gear (bait, light, fish-aggregating devices) within a response distance rho.
+function exp_gear_response()
+    ps = Params[]; meta = NamedTuple[]
+    for mode in (:passive, :active), (resp, rho, ev) in (("none", 0.0, :none),
+            ("avoid", 0.5, :nearest), ("avoid", 1.0, :nearest),
+            ("attract", 0.5, :attract), ("attract", 1.0, :attract)),
+        nu in (0.1, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5), s in REPS
+        uz = mode === :passive ? 0.0 : 1.0
+        push!(ps, Params(NZ = 10, NP = 250, uz = uz, tau_z = Inf, nu = nu, tau_p = 5.0,
+                         rho = rho, rc = 0.25, tau_h = 0.0, pursuit = false,
+                         evasion = ev, seed = 10s))
+        push!(meta, (mode = String(mode), response = resp))
+    end
+    rows, _ = run_batch(ps; tag = "gear_response")
+    save("gear_response", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+
+# E15. Pattern check against Landeau & Terborgh (1986): one predator attacking a school of
+# 1–15 prey in a small arena, with or without the confusion effect (and a 1-unit pause after
+# a missed strike). Per-strike success and captures per time unit are compared across school
+# sizes.
+function exp_school_size()
+    ps = Params[]; meta = NamedTuple[]
+    for (lab, kw) in (("no confusion", (;)),
+                      ("confusion", (confusion = 1.0, confusion_radius = 0.3)),
+                      ("confusion, miss pause 1", (confusion = 1.0, confusion_radius = 0.3, rest_miss = 1.0))),
+        np in (1, 2, 4, 8, 15), s in 1:6
+        push!(ps, with(Params(L = 4.0, NZ = 1, NP = np, nu = 0.75, rho = 1.0, school = np > 1,
+                              T_burn = 20.0, T_meas = 2000.0, seed = 11_000s + np); kw...))
+        push!(meta, (setting = lab,))
+    end
+    rows, _ = run_batch(ps; tag = "school_size")
+    save("school_size", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E16. Mackerel–clupeid pair with digestion (E5 parameters plus satiation). Daily rations of
+# 5.8–14.2% of body mass (Nakatsuka et al. 2010) for a 7.3 kg predator eating 34 g prey
+# (W = 0.01 L³, Froese 2006) give 12.5–30.7 prey per day, i.e. digestion times of 2,814–6,912 s
+# per prey (25,676–63,066 time units of 0.1096 s). Gut capacity 5 prey. Runs cover 10 h.
+function exp_fish_gut()
+    ps = Params[]; meta = NamedTuple[]
+    L = 15.0
+    for (ration, dig) in (("low ration", 63066.0), ("high ration", 25676.0)),
+        phi in (0.1, 0.15, 0.2), nR3 in (0.001, 0.003, 0.01, 0.03, 0.1, 0.3), s in 1:2
+        np = max(2, round(Int, nR3 * L^3))
+        push!(ps, Params(L = L, NZ = 10, NP = np, uz = 1.0, uz_cruise = 0.118,
+                         nu = 0.353, nu_cruise = 0.0588, rho = 5.367, phi = phi,
+                         rc = 0.751, tau_h = 1094.8, tau_z = 20.0, tau_p = 20.0,
+                         burst_z = 136.8, rest_z = 21896.0, burst_p = 136.8, rest_p = 21896.0,
+                         omega = 2.118, k_strike = 1.464, rest_miss = 9.12,
+                         gut_cap = 5.0, digest_time = dig,
+                         dt = 0.1, T_burn = 20000.0, T_meas = 328_500.0, sample_every = 500.0,
+                         seed = 12_000s + np + round(Int, 100phi)))
+        push!(meta, (ration = ration,))
+    end
+    rows, _ = run_batch(ps; tag = "fish_gut")
+    save("fish_gut", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E17. Sensitivity of the mackerel–clupeid pair to the assumed pause after a missed strike
+# (0, 1 s = 9.12 units, 5 s = 45.6 units), with per-strike success 0.25.
+function exp_fish_pause()
+    ps = Params[]; meta = NamedTuple[]
+    L = 15.0
+    for pause in (0.0, 9.12, 45.6), phi in (0.1, 0.15), nR3 in (0.003, 0.03, 0.3), s in 1:2
+        np = max(2, round(Int, nR3 * L^3))
+        push!(ps, Params(L = L, NZ = 10, NP = np, uz = 1.0, uz_cruise = 0.118,
+                         nu = 0.353, nu_cruise = 0.0588, rho = 5.367, phi = phi,
+                         rc = 0.751, tau_h = 1094.8, tau_z = 20.0, tau_p = 20.0,
+                         burst_z = 136.8, rest_z = 21896.0, burst_p = 136.8, rest_p = 21896.0,
+                         omega = 2.118, k_strike = 1.464, rest_miss = pause,
+                         dt = 0.1, T_burn = 2000.0, T_meas = 30000.0, sample_every = 20.0,
+                         seed = 13_000s + np + round(Int, 100phi)))
+        push!(meta, (pause_s = pause * 0.1096,))
+    end
+    rows, _ = run_batch(ps; tag = "fish_pause")
+    save("fish_pause", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+# E18. Rerun of every satiation setting after the fix that stops full predators from capturing
+# prey they contact (same seeds as E9, E10 and E12). Rows replace the satiation rows in
+# realism.csv, depletion.csv and replicates.csv (analysis/splice_satiation.py).
+function exp_satiation_rerun()
+    base = (nu = 0.75, rho = 1.0)
+    gut = (gut_cap = 3.0, digest_time = 20.0, T_burn = 100.0)
+    traits = [("satiation", "—", "satiation", gut),
+              ("satiation", "escape speed 0.9", "satiation", (; gut..., nu = 0.9)),
+              ("satiation", "blind prey", "satiation", (; gut..., rho = 0.0)),
+              ("satiation", "refuge 10", "satiation", (; gut..., refuge_slots = 10, refuge_time = 5.0))]
+    ps = Params[]; meta = NamedTuple[]
+    for (trait, level, group, kw) in traits, np in NP_LEVELS, s in 1:3
+        push!(ps, with(Params(NP = np, seed = 3000s + np); base..., kw...))
+        push!(meta, (trait = trait, level = level, group = group))
+    end
+    rows, _ = run_batch(ps; tag = "realism_gut")
+    save("realism_gut", [merge(r, m) for (r, m) in zip(rows, meta)])
+    ps = Params[]; meta = NamedTuple[]
+    for np in NP_LEVELS, s in 1:10
+        push!(ps, with(Params(NP = np, seed = 50_000 + 1000s + np); base..., gut...))
+        push!(meta, (trait = "satiation", level = "—"))
+    end
+    rows, _ = run_batch(ps; tag = "replicates_gut")
+    save("replicates_gut", [merge(r, m) for (r, m) in zip(rows, meta)])
+    ps = Params[]; meta = NamedTuple[]
+    for np in (5, 10, 25, 50, 100, 250, 500, 1000), s in 1:10
+        push!(ps, with(Params(NZ = 1, NP = np, nu = 0.75, rho = 1.0, replace_prey = false,
+                              T_burn = 0.0, T_meas = 100.0, seed = 9000s + np);
+                       gut_cap = 3.0, digest_time = 20.0))
+        push!(meta, (setting = "satiation",))
+    end
+    rows, _ = run_batch(ps; tag = "depletion_gut")
+    save("depletion_gut", [merge(r, m) for (r, m) in zip(rows, meta)])
+end
+
+const EXPERIMENTS = Dict("satiation_rerun" => exp_satiation_rerun, "fish_pause" => exp_fish_pause, "school_size" => exp_school_size, "fish_gut" => exp_fish_gut, "gear_response" => exp_gear_response, "depletion" => exp_depletion, "vigilance" => exp_vigilance,
                          "replicates" => exp_replicates, "switching" => exp_switching, "realism" => exp_realism, "traits_confusion" => exp_traits_confusion, "traits_alarm" => exp_traits_alarm, "traits_fix" => exp_traits_fix, "traits" => exp_traits, "sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
                          "factorial" => exp_factorial, "predators" => exp_predators,
                          "gear" => exp_gear)
