@@ -18,7 +18,7 @@ using EncounterABM: first_contact, minimg
     @test gs_mean_speed(1, 1) ≈ 4 / 3
 end
 
-@testset "Gerritsen–Strickler benchmark (ballistic, no behaviour)" begin
+@testset "Gerritsen–Strickler benchmark (ballistic, no behavior)" begin
     # Passive capture only: kinetic-theory flux must equal π rc² ū n.
     for (uz, nu) in ((1.0, 0.0), (1.0, 0.5), (0.0, 1.0))
         rows = [summary_row(simulate(Params(NZ = 50, NP = 500, uz = uz, nu = nu,
@@ -94,7 +94,7 @@ end
     @test summary_row(simulate(with(base; refuge_frac = 0.5, refuge_time = 5.0))).captures < r0.captures
     # protean escape and the confusion effect run and change outcomes
     @test summary_row(simulate(with(base; protean = 1.0))).captures != r0.captures
-    # confusion needs neighbours near the target: test it with schooling prey
+    # confusion needs neighbors near the target: test it with schooling prey
     @test summary_row(simulate(with(base; NP = 300, school = true, confusion = 1.0,
                                           confusion_radius = 0.3))).misses > 0
     # schooling forms groups (crowding far above the uniform expectation)
@@ -113,7 +113,7 @@ end
     @test isapprox(f2, 2 * 0.2 * ubar2 * 500 / 30^2; rtol = 0.1)
 end
 
-@testset "manoeuvrability, satiation and school manoeuvres" begin
+@testset "maneuverability, satiation and school maneuvers" begin
     # turn limit rotates by at most the allowed angle, within the plane of the two headings
     e = reshape([0.0, 1.0, 0.0], 3, 1)
     EncounterABM.turn_limit!(e, 1, 1.0, 0.0, 0.0, 0.1, 3)

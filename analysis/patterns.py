@@ -25,7 +25,7 @@ import statsmodels.api as sm
 import statsmodels.formula.api as smf
 
 from figio import save, PRINT_RC, DOUBLE
-from palette import ORDERED, WES, TEXT, TEXT2, GRID, GREY
+from palette import ORDERED, WES, TEXT, TEXT2, GRID, GRAY
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
@@ -96,7 +96,7 @@ def main():
     # (b) capture rate against school size
     s = pd.read_csv(RES / "school_size.csv")
     ax = axes[1]
-    for c, (lab, txt) in zip((GREY, WES[0], WES[1]),
+    for c, (lab, txt) in zip((GRAY, WES[0], WES[1]),
                              (("no confusion", "no confusion"), ("confusion", "confusion, free misses"),
                               ("confusion, miss pause 1", "confusion, 1-unit miss pause"))):
         g = s[s.setting == lab].groupby("NP").f.agg(["mean", "std"])
@@ -132,7 +132,7 @@ def main():
     # (d) realism envelope
     ax = axes[3]
     pts = f.groupby(["rho", "nu"]).size().reset_index()
-    ax.scatter(pts.rho, pts.nu, s=10, color=GREY, lw=0, label="simulated settings", zorder=2)
+    ax.scatter(pts.rho, pts.nu, s=10, color=GRAY, lw=0, label="simulated settings", zorder=2)
     ax.add_patch(plt.Rectangle((0.54, 0.19), 2.68 - 0.54, 0.91 - 0.19, fc=WES[0], alpha=0.18,
                                ec=WES[0], lw=0.8, zorder=1, label="mackerel–clupeid (Table 2)"))
     ax.add_patch(plt.Rectangle((0.35, 0.33), 1.07 - 0.35, 0.05, fc=WES[1], alpha=0.5, ec="none",

@@ -180,7 +180,7 @@ function exp_light()
     save("light", rows)
 end
 
-# E7. Sensitivity of the encounter-vs-capture result to modelling choices. Low prey density
+# E7. Sensitivity of the encounter-vs-capture result to modeling choices. Low prey density
 # (n = 0.05), where encounters are well defined. Each variant changes one rule relative to the
 # baseline: flee rule, movement persistence, capture radius, predator density.
 function exp_sensitivity()
@@ -320,7 +320,7 @@ function exp_traits_confusion()
 end
 
 # E9. Realism traits: turning limits (Howland 1974), satiation (gut capacity and digestion;
-# Jeschke et al. 2002), school manoeuvres (flash expansion, fountain/optimal-angle escape) and
+# Jeschke et al. 2002), school maneuvers (flash expansion, fountain/optimal-angle escape) and
 # selected interactions, one at a time from the trait-screen baseline.
 function exp_realism()
     base = (nu = 0.75, rho = 1.0)
@@ -329,24 +329,24 @@ function exp_realism()
     gut = (gut_cap = 3.0, digest_time = 20.0, T_burn = 100.0)
     sch = (school = true,)
     traits = [
-        ("predator turning radius", "0.1", "manoeuvrability", (turn_rz = 0.1,)),
-        ("predator turning radius", "0.3", "manoeuvrability", (turn_rz = 0.3,)),
-        ("turning radii 0.3 / 0.03", "—", "manoeuvrability", turn),
-        ("turning radii + protean escape", "—", "manoeuvrability", (; turn..., protean = 1.5)),
-        ("turning radii + chase give-up", "—", "manoeuvrability", (; turn..., giveup...)),
-        ("optimal-angle escape", "instant turns", "manoeuvrability", (evasion = :optimal,)),
-        ("optimal-angle escape", "turning radii + give-up", "manoeuvrability",
+        ("predator turning radius", "0.1", "maneuverability", (turn_rz = 0.1,)),
+        ("predator turning radius", "0.3", "maneuverability", (turn_rz = 0.3,)),
+        ("turning radii 0.3 / 0.03", "—", "maneuverability", turn),
+        ("turning radii + protean escape", "—", "maneuverability", (; turn..., protean = 1.5)),
+        ("turning radii + chase give-up", "—", "maneuverability", (; turn..., giveup...)),
+        ("optimal-angle escape", "instant turns", "maneuverability", (evasion = :optimal,)),
+        ("optimal-angle escape", "turning radii + give-up", "maneuverability",
          (; evasion = :optimal, turn..., giveup...)),
         ("satiation", "—", "satiation", gut),
         ("satiation", "escape speed 0.9", "satiation", (; gut..., nu = 0.9)),
         ("satiation", "blind prey", "satiation", (; gut..., rho = 0.0)),
         ("satiation", "refuge 10", "satiation", (; gut..., refuge_slots = 10, refuge_time = 5.0)),
-        ("schooling", "flash expansion", "school manoeuvres", (; sch..., flash_radius = 0.3)),
-        ("schooling", "fountain", "school manoeuvres", (; sch..., evasion = :optimal)),
-        ("schooling", "full repertoire", "school manoeuvres",
+        ("schooling", "flash expansion", "school maneuvers", (; sch..., flash_radius = 0.3)),
+        ("schooling", "fountain", "school maneuvers", (; sch..., evasion = :optimal)),
+        ("schooling", "full repertoire", "school maneuvers",
          (; sch..., flash_radius = 0.3, evasion = :optimal, alarm = true)),
-        ("schooling", "turning radii", "school manoeuvres", (; sch..., turn...)),
-        ("schooling", "refuge 10", "school manoeuvres", (; sch..., refuge_slots = 10, refuge_time = 5.0)),
+        ("schooling", "turning radii", "school maneuvers", (; sch..., turn...)),
+        ("schooling", "refuge 10", "school maneuvers", (; sch..., refuge_slots = 10, refuge_time = 5.0)),
     ]
     ps = Params[]; meta = NamedTuple[]
     for (trait, level, group, kw) in traits, np in NP_LEVELS, s in 1:3
@@ -379,7 +379,7 @@ function exp_depletion()
 end
 
 # E11. Group-size-dependent vigilance ("many eyes"): each prey is vigilant (able to detect
-# predators) with probability 1/(1 + g·k), k neighbours within 0.4, re-drawn every 1 time unit
+# predators) with probability 1/(1 + g·k), k neighbors within 0.4, re-drawn every 1 time unit
 # on average; with and without schooling and alarm propagation.
 function exp_vigilance()
     base = (nu = 0.75, rho = 1.0)

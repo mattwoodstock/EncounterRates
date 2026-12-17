@@ -6,10 +6,10 @@ draft can keep moving while you decide.
 ## A. Scope and framing
 
 1. **Target journal and audience.** Theory-first (*Theoretical Ecology*, *Am Nat*,
-   *Oikos*) or modelling and methods (*Ecological Modelling*, *Methods in Ecology &
+   *Oikos*) or modeling and methods (*Ecological Modelling*, *Methods in Ecology &
    Evolution*)? This decides how much of the algorithm (swept capture, ODD) goes in the main
    text versus the supplement. *Default: theory-first, with algorithms in the supplement.*
-2. **Main message.** The draft's thesis is "prey behaviour sets the two functional-response
+2. **Main message.** The draft's thesis is "prey behavior sets the two functional-response
    parameters predictably (a = βp, h = τh + t̄ₚ/p)". The 2024 draft's thesis was "local
    prey density beats global density for consumption estimates". The new framework
    supports both, but one has to lead. *Default: the decomposition leads; local density
@@ -39,7 +39,7 @@ draft can keep moving while you decide.
 8. **What is a "predator" in your mind?** A pelagic piscivore chasing forage fish, or
    zooplankton/larval fish? It sets realistic values of ρ (prey and predator detection
    ranges are similar for fish vision, but very different for copepods) and of τh.
-9. **Prey grouping.** Schooling (dilution and confusion effects) is the biggest behaviour
+9. **Prey grouping.** Schooling (dilution and confusion effects) is the biggest behavior
    left out. I recommend keeping it for a separate paper. Agree?
 
 ## C. Methods

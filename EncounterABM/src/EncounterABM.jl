@@ -2,7 +2,7 @@
     EncounterABM
 
 A minimal, dependency-free individual-based model of predator–prey encounters in a
-three-dimensional periodic domain, built to ask how prey behaviour (escape speed and
+three-dimensional periodic domain, built to ask how prey behavior (escape speed and
 detection range) changes the parameters of the emergent functional response.
 
 All quantities are non-dimensional:
@@ -74,7 +74,7 @@ Base.@kwdef struct Params
     burst_p::Float64 = Inf     # max continuous flight at escape speed nu
     rest_p::Float64 = 0.0      # prey recovery: may only flee at cruise speed
     phi::Float64 = 1.0         # flight-initiation distance as a fraction of prey detection radius
-    # --- strike success (manoeuvrability) -----------------------------------------
+    # --- strike success (maneuverability) -----------------------------------------
     omega::Float64 = 0.0       # prey/predator turning-rate ratio Ω = ν·(r_turn,pred/r_turn,prey); 0 ⇒ strikes always succeed
     k_strike::Float64 = 4.0    # steepness of strike success p_s = 1/(1 + Ω^k)
     rest_miss::Float64 = 0.0   # time after a missed strike during which the predator cannot strike or pursue
@@ -90,15 +90,15 @@ Base.@kwdef struct Params
     refuge_frac::Float64 = 0.0 # constant-proportion refuge: probability a threatened prey hides
                                # (used when refuge_slots == 0; McNair 1986)
     # --- schooling (Couzin et al. 2002 zones) and alarm propagation (Trafalgar effect) ---
-    school::Bool = false       # prey align with and are attracted to neighbours when not fleeing
+    school::Bool = false       # prey align with and are attracted to neighbors when not fleeing
     r_rep::Float64 = 0.05      # zone of repulsion radius
     r_ori::Float64 = 0.15      # zone of orientation radius
     r_att::Float64 = 0.4       # zone of attraction radius
-    alarm::Bool = false        # prey flee when a neighbour within r_ori was fleeing last step
+    alarm::Bool = false        # prey flee when a neighbor within r_ori was fleeing last step
     alarm_memory::Float64 = 0.5 # alarm decays: relayed only within this time of a direct sighting
     cohesive_flight::Bool = true # schooling prey keep social forces while fleeing (cohesive escape)
     flash_radius::Float64 = 0.0  # flash expansion: schooling prey this close to a predator drop social forces
-    # --- manoeuvrability (Howland 1974): minimum turning radius; 0 ⇒ instantaneous turns ---
+    # --- maneuverability (Howland 1974): minimum turning radius; 0 ⇒ instantaneous turns ---
     turn_rz::Float64 = 0.0     # predator minimum turning radius (units of R)
     turn_rp::Float64 = 0.0     # prey minimum turning radius
     # --- satiation (gut capacity and digestion; Jeschke et al. 2002) -----------------
@@ -107,7 +107,7 @@ Base.@kwdef struct Params
     # --- experimental design: prey depletion (no replacement), as in laboratory trials ---
     replace_prey::Bool = true  # false ⇒ captured prey are removed
     # --- group-size-dependent vigilance ("many eyes"; Pulliam 1973) ---------------------
-    vig_g::Float64 = 0.0       # vigilance fraction v = 1/(1 + vig_g·k), k neighbours within vig_r
+    vig_g::Float64 = 0.0       # vigilance fraction v = 1/(1 + vig_g·k), k neighbors within vig_r
     vig_r::Float64 = 0.4
     vig_tau::Float64 = 1.0     # mean time between vigilance re-draws
     # --- two prey types and predator switching (search image; Murdoch 1969) -------------
@@ -240,8 +240,8 @@ end
     return 1 + cx + ncell * (cy + ncell * cz)
 end
 
-"""Iterate prey neighbours of i (excluding i) within radius r using the cell list."""
-@inline function foreach_neighbour(f, x, hd, i, cellhead, cnext, csz, ncell, L, r)
+"""Iterate prey neighbors of i (excluding i) within radius r using the cell list."""
+@inline function foreach_neighbor(f, x, hd, i, cellhead, cnext, csz, ncell, L, r)
     cx = min(ncell - 1, floor(Int, x[1, i] / csz))
     cy = min(ncell - 1, floor(Int, x[2, i] / csz))
     cz = min(ncell - 1, floor(Int, x[3, i] / csz))
@@ -271,7 +271,7 @@ end
 function social_heading(x, e, hd, i, cellhead, cnext, csz, ncell, L, r_rep, r_ori, r_att)
     rpx = rpy = rpz = 0.0; nrep = 0
     ox = oy = oz = 0.0; atx = aty = atz = 0.0; nsoc = 0
-    foreach_neighbour(x, hd, i, cellhead, cnext, csz, ncell, L, r_att) do k, rx, ry, rz, d
+    foreach_neighbor(x, hd, i, cellhead, cnext, csz, ncell, L, r_att) do k, rx, ry, rz, d
         if d < r_rep
             rpx -= rx / d; rpy -= ry / d; rpz -= rz / d; nrep += 1
         elseif d < r_ori
@@ -285,10 +285,10 @@ function social_heading(x, e, hd, i, cellhead, cnext, csz, ncell, L, r_rep, r_or
     return 0.0, 0.0, 0.0
 end
 
-"""Mean heading of neighbours within r that were fleeing in the previous step."""
+"""Mean heading of neighbors within r that were fleeing in the previous step."""
 function social_alarm(x, e, fl, age, hd, i, cellhead, cnext, csz, ncell, L, r, maxage)
     ax = ay = az = 0.0; amin = Inf
-    foreach_neighbour(x, hd, i, cellhead, cnext, csz, ncell, L, r) do k, rx, ry, rz, d
+    foreach_neighbor(x, hd, i, cellhead, cnext, csz, ncell, L, r) do k, rx, ry, rz, d
         if fl[k] && age[k] < maxage
             ax += e[1, k]; ay += e[2, k]; az += e[3, k]
             amin = min(amin, age[k])
@@ -319,7 +319,7 @@ mutable struct Result
     prey_flee_time::Float64       # prey-time spent fleeing (fraction diagnostic)
     prey_time::Float64
     misses::Int                   # failed strikes during measurement window
-    crowd_sum::Float64            # summed neighbour counts within r_ori (social runs)
+    crowd_sum::Float64            # summed neighbor counts within r_ori (social runs)
     crowd_n::Int
     strike_k_sum::Float64         # summed prey count within confusion radius of targets at strikes
     strike_n::Int
@@ -527,9 +527,9 @@ function simulate(p::Params)
                 continue
             end
             fleeing = false
-            if p.vig_g > 0 && rand(rng) < dt / p.vig_tau   # re-draw vigilance from neighbour count
+            if p.vig_g > 0 && rand(rng) < dt / p.vig_tau   # re-draw vigilance from neighbor count
                 kv = Ref(0)
-                foreach_neighbour(xp, hd, i, cellhead, cnext, csz, ncell, L, p.vig_r) do k, rx, ry, rz, d
+                foreach_neighbor(xp, hd, i, cellhead, cnext, csz, ncell, L, p.vig_r) do k, rx, ry, rz, d
                     kv[] += 1
                 end
                 vig[i] = rand(rng) < 1 / (1 + p.vig_g * kv[])
@@ -596,7 +596,7 @@ function simulate(p::Params)
                     threat_t[i] = 0.0
                 end
             end
-            # alarm propagation: flee with fleeing neighbours (collective vigilance)
+            # alarm propagation: flee with fleeing neighbors (collective vigilance)
             if !fleeing && p.alarm && p.nu > 0
                 axn, ayn, azn, amin = social_alarm(xp, ep_prev, fl_prev, age_prev, hd, i, cellhead,
                                                    cnext, csz, ncell, L, p.r_ori, p.alarm_memory)
@@ -612,7 +612,7 @@ function simulate(p::Params)
             end
             if social && measuring && (step - nburn) % sample_stride == 0
                 cnt = Ref(0)
-                foreach_neighbour(xp, hd, i, cellhead, cnext, csz, ncell, L, p.r_ori) do k, rx, ry, rz, d
+                foreach_neighbor(xp, hd, i, cellhead, cnext, csz, ncell, L, p.r_ori) do k, rx, ry, rz, d
                     cnt[] += 1
                 end
                 res.crowd_sum += cnt[]; res.crowd_n += 1
@@ -828,7 +828,7 @@ function summary_row(res::Result)
     )
 end
 
-"""Pair-correlation function g(r) between predators and prey (bin centres, values)."""
+"""Pair-correlation function g(r) between predators and prey (bin centers, values)."""
 function pair_correlation(res::Result)
     p = res.params
     nb = p.gr_nbins; dr = p.gr_rmax / nb

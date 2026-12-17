@@ -36,18 +36,18 @@ a,h,q,fmax,dome,shape,trait,level,group,crowding,captures,a_ratio,h_ratio,fmax_r
 0.7288,6.11,0.9239,0.1506,False,type II,schooling + alarm,—,prey,17.43,7026,0.2313,1.07,0.8941
 0.7869,7.568,0.8971,0.1275,False,sublinear,schooling + alarm + confusion,—,prey,15.55,6245,0.2497,1.326,0.7571
 0.5454,48.27,,0.02358,True,dome (type IV),schooling + confusion,miss pause 1,prey,13.82,1482,0.1731,8.456,0.14
-2.603,5.765,1.016,0.1669,False,type II,predator turning radius,0.1,manoeuvrability,,10435,0.8258,1.01,0.9911
-2.06,5.82,1.014,0.165,False,type II,predator turning radius,0.3,manoeuvrability,,9775,0.6536,1.02,0.9797
-2.475,5.723,1.051,0.1679,False,type II,turning radii 0.3 / 0.03,—,manoeuvrability,,10355,0.7853,1.003,0.997
-2.912,5.933,0.9603,0.165,False,type II,turning radii + protean escape,—,manoeuvrability,,10463,0.924,1.039,0.9797
-0.05155,25.35,0.4658,0.03067,False,sublinear,turning radii + chase give-up,—,manoeuvrability,,1170,0.01636,4.441,0.1821
-3.432,4.216,0.9889,0.2316,False,type II,optimal-angle escape,instant turns,manoeuvrability,,14139,1.089,0.7385,1.375
-0.0003451,1000,,0.0005833,True,no predation,optimal-angle escape,turning radii + give-up,manoeuvrability,,27,0.0001095,175.2,0.003464
-0.7394,6.319,0.7866,0.1557,False,sublinear,schooling,flash expansion,school manoeuvres,13.58,7038,0.2346,1.107,0.9248
-0.5376,4.129,0.9205,0.1986,False,type II,schooling,fountain,school manoeuvres,15.05,8084,0.1706,0.7232,1.179
-0.547,6.849,0.7948,0.1362,False,sublinear,schooling,full repertoire,school manoeuvres,16.47,5909,0.1736,1.2,0.8085
-0.5242,7.695,0.684,0.1367,False,sublinear,schooling,turning radii,school manoeuvres,16.57,5450,0.1663,1.348,0.8115
-0.3838,3.489,1.571,0.1963,False,sigmoid (type III),schooling,refuge 10,school manoeuvres,11.41,7854,0.1218,0.6112,1.165
+2.603,5.765,1.016,0.1669,False,type II,predator turning radius,0.1,maneuverability,,10435,0.8258,1.01,0.9911
+2.06,5.82,1.014,0.165,False,type II,predator turning radius,0.3,maneuverability,,9775,0.6536,1.02,0.9797
+2.475,5.723,1.051,0.1679,False,type II,turning radii 0.3 / 0.03,—,maneuverability,,10355,0.7853,1.003,0.997
+2.912,5.933,0.9603,0.165,False,type II,turning radii + protean escape,—,maneuverability,,10463,0.924,1.039,0.9797
+0.05155,25.35,0.4658,0.03067,False,sublinear,turning radii + chase give-up,—,maneuverability,,1170,0.01636,4.441,0.1821
+3.432,4.216,0.9889,0.2316,False,type II,optimal-angle escape,instant turns,maneuverability,,14139,1.089,0.7385,1.375
+0.0003451,1000,,0.0005833,True,no predation,optimal-angle escape,turning radii + give-up,maneuverability,,27,0.0001095,175.2,0.003464
+0.7394,6.319,0.7866,0.1557,False,sublinear,schooling,flash expansion,school maneuvers,13.58,7038,0.2346,1.107,0.9248
+0.5376,4.129,0.9205,0.1986,False,type II,schooling,fountain,school maneuvers,15.05,8084,0.1706,0.7232,1.179
+0.547,6.849,0.7948,0.1362,False,sublinear,schooling,full repertoire,school maneuvers,16.47,5909,0.1736,1.2,0.8085
+0.5242,7.695,0.684,0.1367,False,sublinear,schooling,turning radii,school maneuvers,16.57,5450,0.1663,1.348,0.8115
+0.3838,3.489,1.571,0.1963,False,sigmoid (type III),schooling,refuge 10,school maneuvers,11.41,7854,0.1218,0.6112,1.165
 7.464,19.13,,0.05058,False,abrupt saturation,satiation,—,satiation,,4506,2.369,3.35,0.3003
 4.749,18.99,,0.05025,False,abrupt saturation,satiation,escape speed 0.9,satiation,,4302,1.507,3.327,0.2984
 14.49,19.48,,0.05033,False,abrupt saturation,satiation,blind prey,satiation,,4582,4.597,3.412,0.2989

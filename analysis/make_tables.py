@@ -1,4 +1,4 @@
-"""Statistics tables for the manuscript (Table 5 and Table S2), injected between markers.
+"""Statistics tables for the manuscript (Table 6 and Table S2), injected between markers.
 
     python3 analysis/make_tables.py
 """
@@ -39,8 +39,8 @@ def build(keys=None):
              "|---|---|---|---|---|---|---|---|"]
     for _, r in m.iterrows():
         name = r.trait + ("" if r.level == "—" else f" ({r.level})")
-        name = (name.replace("behaviour", "behavior").replace("manoeuvres", "maneuvers")
-                .replace("manoeuvrability", "maneuverability").replace("generalised", "generalized"))
+        name = (name.replace("behavior", "behavior").replace("maneuvers", "maneuvers")
+                .replace("maneuverability", "maneuverability").replace("generalised", "generalized"))
         if r.trait == "baseline":
             a = h = "1 (reference)"; qa = qh = "NA"
         else:

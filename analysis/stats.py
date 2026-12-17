@@ -183,7 +183,7 @@ def sensitivity_sign():
 # ---------------------------------------------------------------- 5. design experiments
 def switching_test():
     d = pd.read_csv(RES / "switching.csv")
-    # n1/n2 recorded for the diet design were mislabelled (Julia parses 500f1 as 5000); derive them
+    # n1/n2 recorded for the diet design were mislabeled (Julia parses 500f1 as 5000); derive them
     d["n2"] = np.round(d.NP * d.frac_type2).astype(int)
     d["n1"] = d.NP - d.n2
     d = d[d.design == "diet"].copy()

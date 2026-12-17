@@ -1,6 +1,6 @@
 # Referee report (mock), Ecology Letters
 
-**Manuscript:** "Who sees whom first: perception order determines whether prey behaviour
+**Manuscript:** "Who sees whom first: perception order determines whether prey behavior
 changes predator–prey encounter rates" (draft of December 2026)
 
 **Recommendation:** Major revision.
@@ -17,14 +17,14 @@ contributions are claimed:
    and pursuit time;
 3. closed-form approximations for the loss of encounters to avoidance and for pursuit time.
 
-The ecological result is that prey behaviour reduces encounter rates mainly when prey react
+The ecological result is that prey behavior reduces encounter rates mainly when prey react
 before predators detect them, and otherwise acts on capture and pursuit. Two applications
 follow: an optics-based light scenario that produces a twilight predation window for
-large-eyed predators, and a literature-parameterised mackerel–clupeid pair.
+large-eyed predators, and a literature-parameterized mackerel–clupeid pair.
 
 ## Overall assessment
 
-The modelling is careful, and its technical contributions are valuable beyond the specific
+The modeling is careful, and its technical contributions are valuable beyond the specific
 question. A validated, time-step-independent encounter algorithm, with a decomposition that
 links individual movement rules to functional-response parameters, is something many
 individual-based and ecosystem modellers need. That, in my view, is the paper's real advance.
@@ -32,7 +32,7 @@ individual-based and ecosystem modellers need. That, in my view, is the paper's 
 The manuscript instead leads with a strong ecological claim ("perception order determines")
 phrased more absolutely than the simulations support. Several statements present model
 outcomes as explanations of field patterns, or as requirements for other fields (digital
-twins), without direct evidence. Reframing around the modelling advance, and tempering the
+twins), without direct evidence. Reframing around the modeling advance, and tempering the
 ecological claims to what the simulations show, would make the paper more convincing and
 more broadly useful.
 
@@ -41,7 +41,7 @@ more broadly useful.
 1. **Framing and claims of novelty.** The title, abstract and discussion use deterministic
    language: "determines", "only when", "resolves an ambiguity", "explains several
    well-known patterns", "correct two common expectations", "necessary component".
-   - The results are simulations of one model with specific behavioural rules (pure pursuit,
+   - The results are simulations of one model with specific behavioral rules (pure pursuit,
      inverse-square flight, no schooling, no refuges).
    - The broadly important contribution is methodological: separating encounter from capture,
      making encounters time-step independent, and linking movement rules to
@@ -49,7 +49,7 @@ more broadly useful.
    - I recommend reframing the title and abstract around this, and presenting perception
      order as the main ecological insight the framework yields, not as a law.
 
-2. **"Unchanged" encounter rates overstate a weak effect.** The claim that prey behaviour
+2. **"Unchanged" encounter rates overstate a weak effect.** The claim that prey behavior
    leaves encounter rates "unchanged" when predators detect first rests on confidence
    intervals from four replicates. Reductions of about 10% would be invisible at that power.
    - The effect looks graded rather than all-or-nothing.
@@ -57,7 +57,7 @@ more broadly useful.
      and describe a transition rather than a threshold, except where the theory gives a true
      threshold (prey that flee first and outpace a searching predator).
 
-3. **Robustness to modelling choices.** The behavioural rules are one choice among many.
+3. **Robustness to modeling choices.** The behavioral rules are one choice among many.
    - Please show that the main result is robust to the flight rule, movement persistence,
      capture radius and predator density.
    - Report where the magnitude changes; for example, whether multiple predators weaken
@@ -83,7 +83,7 @@ more broadly useful.
    a field range so wide (15–74% across species and definitions) that it is hard to fail.
    Present this as a consistency check, not as reproducing field capture success.
 
-7. **Handling-time pathway.** Fig. 3 emphasises a large inflation of handling time by
+7. **Handling-time pathway.** Fig. 3 emphasizes a large inflation of handling time by
    evasion, yet the paper later concludes that this pathway is negligible for fish.
    - The emphasis should match the conclusion.
    - Also state the regime in which the pathway matters (physiological handling comparable to
@@ -104,7 +104,7 @@ more broadly useful.
 - **Introduction:** "an arms race over who detects whom first" is rhetorical; rephrase.
 - **Introduction:** "Without one, ecologists cannot say …" is too strong.
 - **Results headings:** they read as general laws; qualify them as model outcomes.
-- **Discussion:** "Ecologists who fit functional responses … conflate two behavioural
+- **Discussion:** "Ecologists who fit functional responses … conflate two behavioral
   pathways" is too sweeping; rephrase as a caution.
 - **Discussion, ecosystem paragraph:** "three properties that digital twins need" is
   asserted, not shown; frame it as a potential contribution.
@@ -115,7 +115,7 @@ more broadly useful.
 
 | Comment | Revision |
 |---|---|
-| 1 | Retitled and reframed around the modelling framework; ecological claims stated as model outcomes; deterministic language removed throughout. |
+| 1 | Retitled and reframed around the modeling framework; ecological claims stated as model outcomes; deterministic language removed throughout. |
 | 2 | Encounter effects re-described as graded, with the reductions reported at each flight radius; "threshold" kept only for the theoretical case in Eq. 3. |
 | 3 | New sensitivity analysis (7 variants × 2 speeds × 4 radii × 6 replicates; Appendix S2, Table S1). The pattern is robust; at ρ = 2 the magnitude ranges from 0.01 to 0.29, and avoidance weakens at high predator density. |
 | 4 | Encounter definition, the low-density restriction and its relation to Gurarie & Ovaskainen added to Methods. |

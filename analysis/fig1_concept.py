@@ -10,7 +10,7 @@ import numpy as np
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 from figio import DOUBLE, PRINT_RC, save
-from palette import GREY, TEXT, TEXT2, WES
+from palette import GRAY, TEXT, TEXT2, WES
 
 plt.rcParams.update(PRINT_RC)
 PREY, PRED, GROUP, ENV = WES[0], WES[1], WES[2], WES[4]
@@ -54,10 +54,10 @@ def main():
     n = np.logspace(-2, 0.4, 80)
     def t2(a, h, q=1.0):
         return a * n ** q / (1 + a * h * n ** q)
-    panels = [("Attack rate (P1)\nsearch and detection", [(t2(3, 5), GREY, "-"), (t2(0.6, 5), PREY, "-")]),
-              ("Effective handling time (P2)\npursuit, strike, handling", [(t2(3, 5), GREY, "-"), (t2(3, 11), PRED, "-")]),
+    panels = [("Attack rate (P1)\nsearch and detection", [(t2(3, 5), GRAY, "-"), (t2(0.6, 5), PREY, "-")]),
+              ("Effective handling time (P2)\npursuit, strike, handling", [(t2(3, 5), GRAY, "-"), (t2(3, 11), PRED, "-")]),
               ("Shape (P3)\nprotection that depends on density",
-               [(t2(3, 5), GREY, "-"), (t2(3, 5, 2.5), GROUP, "-"), (t2(3, 5) / (1 + n * 3), WES[3], "--"),
+               [(t2(3, 5), GRAY, "-"), (t2(3, 5, 2.5), GROUP, "-"), (t2(3, 5) / (1 + n * 3), WES[3], "--"),
                 (np.minimum(3 * n, 0.08), WES[4], ":")])]
     for k, (title, lines) in enumerate(panels):
         a = fig.add_axes([0.06 + k * 0.33, 0.08, 0.25, 0.26])
@@ -73,7 +73,7 @@ def main():
             a.text(1.02, 0.85, "type III", color=GROUP, fontsize=6, transform=a.transAxes)
             a.text(1.02, 0.6, "dome", color=WES[3], fontsize=6, transform=a.transAxes)
             a.text(1.02, 0.35, "abrupt", color=WES[4], fontsize=6, transform=a.transAxes)
-            a.text(1.02, 0.1, "type II", color=GREY, fontsize=6, transform=a.transAxes)
+            a.text(1.02, 0.1, "type II", color=GRAY, fontsize=6, transform=a.transAxes)
     save(fig, "Fig1_where_behavior_acts")
 
 

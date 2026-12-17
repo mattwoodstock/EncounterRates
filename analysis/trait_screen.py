@@ -62,7 +62,7 @@ def fit(d):
     return dict(a=a, h=h, q=q, fmax=g["mean"].max(), dome=dome, shape=shape)
 
 
-def tornado(t, groups, colours, fname):
+def tornado(t, groups, colors, fname):
     """Log2 change in attack rate and maximum intake, and exponent q, for each trait level."""
     s = t[~t.trait.isin(["baseline"])].copy()
     s["label"] = s.trait + np.where(s.level == "—", "", " (" + s.level + ")")
@@ -71,7 +71,7 @@ def tornado(t, groups, colours, fname):
     s = s.sort_values(["_o", "trait", "level"], kind="stable")
     y = np.arange(len(s))[::-1]
     fig, axes = plt.subplots(1, 3, figsize=(DOUBLE, 0.15 * len(s) + 0.9), sharey=True)
-    cols = s.group.map(colours)
+    cols = s.group.map(colors)
     for ax, col, title in [(axes[0], "a_ratio", "attack rate a"),
                            (axes[1], "fmax_ratio", "maximum intake"),
                            (axes[2], "q", "shape exponent q")]:
@@ -94,7 +94,7 @@ def tornado(t, groups, colours, fname):
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_yticks(y)
     axes[0].set_yticklabels(s.label, fontsize=6)
-    handles = [plt.Rectangle((0, 0), 1, 1, color=colours[g]) for g in groups if g in set(s.group)]
+    handles = [plt.Rectangle((0, 0), 1, 1, color=colors[g]) for g in groups if g in set(s.group)]
     fig.legend(handles, [g.replace("manoeuv", "maneuv") for g in groups if g in set(s.group)], loc="lower center",
                ncol=len(handles), frameon=False, fontsize=6.2, bbox_to_anchor=(0.5, -0.02))
     fig.tight_layout(rect=(0, 0.03, 1, 1))
@@ -131,15 +131,15 @@ def main():
     tornado(t[t.group.isin(main_groups)], main_groups,
             {"reference": TEXT2, "prey": CAT[0], "predator": CAT[1], "environment": CAT[2]},
             "FigS6a_trait_screen")
-    ext_groups = ["comparison", "manoeuvrability", "satiation", "school manoeuvres", "vigilance"]
+    ext_groups = ["comparison", "maneuverability", "satiation", "school maneuvers", "vigilance"]
     comp = t[(t.trait + "|" + t.level).isin([
         "blind prey|—", "prey escape speed|0.9", "protean escape|1.5", "schooling|cohesive flight",
         "refuge (constant number)|10", "schooling + alarm|—"])].copy()
     comp["group"] = "comparison"
     ext = pd.concat([comp, t[t.group.isin(ext_groups)]], ignore_index=True)
     if len(ext) > len(comp):
-        tornado(ext, ext_groups, {"comparison": TEXT2, "manoeuvrability": CAT[0],
-                                  "satiation": CAT[1], "school manoeuvres": CAT[2],
+        tornado(ext, ext_groups, {"comparison": TEXT2, "maneuverability": CAT[0],
+                                  "satiation": CAT[1], "school maneuvers": CAT[2],
                                   "vigilance": WES[5]}, "FigS6b_extended_traits")
 
 

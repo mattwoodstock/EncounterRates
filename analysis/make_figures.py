@@ -26,7 +26,7 @@ TEXT2, GRID = "#666666", "#e5e5e5"
 
 
 def ramp(k):
-    """k ordered colours from the blue ramp, light→dark."""
+    """k ordered colors from the blue ramp, light→dark."""
     return zissou(k)
 
 

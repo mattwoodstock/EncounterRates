@@ -14,7 +14,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RES, FIG = ROOT / "results", ROOT / "figures"
-from palette import WES as SERIES, TEXT, TEXT2, GRID, GREY
+from palette import WES as SERIES, TEXT, TEXT2, GRID, GRAY
 from figio import save, PRINT_RC, SINGLE, DOUBLE
 SHAPE_MARK = {"type II": "o", "sublinear": "v", "sigmoid (type III)": "^", "dome (type IV)": "D",
               "abrupt saturation": "s", "no predation": "X"}
@@ -172,7 +172,7 @@ def fig_trait_map(t, d, cis=None):
     for k, (title, keys) in enumerate(FACETS):
         ax = axes[k]; style(ax)
         ax.axhline(0, color=TEXT2, lw=0.7); ax.axvline(0, color=TEXT2, lw=0.7)
-        ax.scatter(t.x, t.y, s=8, color=GREY, alpha=0.55, lw=0, zorder=1)
+        ax.scatter(t.x, t.y, s=8, color=GRAY, alpha=0.55, lw=0, zorder=1)
         sub = t[t.key.isin(keys)].copy()
         if cis is not None:   # headline settings: plot the ten-replicate estimate with its interval
             for i, r in sub.iterrows():
@@ -210,7 +210,7 @@ def fig_trait_map(t, d, cis=None):
         ax.set_ylabel("log₂ change in maximum intake")
     from matplotlib.lines import Line2D
     hs = [Line2D([], [], ls="", marker=mk, color=SERIES[0], ms=4) for mk in SHAPE_MARK.values()]
-    hs += [Line2D([], [], ls="", marker="o", color=GREY, ms=3), Line2D([], [], color=SERIES[0], lw=1)]
+    hs += [Line2D([], [], ls="", marker="o", color=GRAY, ms=3), Line2D([], [], color=SERIES[0], lw=1)]
     labs = list(SHAPE_MARK.keys()) + ["all other settings", "95% bootstrap interval"]
     fig.tight_layout(rect=(0, 0.25, 1, 1))
     fig.legend(hs, labs, loc="upper center", ncol=8, fontsize=6, bbox_to_anchor=(0.5, 0.245),
@@ -240,9 +240,9 @@ def fig_shapes(d):
         top, bot = axes[0, c], axes[1, c]
         style(top); style(bot)
         g0 = d[(d.trait == "baseline")].groupby("n")
-        top.plot(g0.f.mean().index, g0.f.mean(), "-", color=GREY, lw=2, label="baseline")
+        top.plot(g0.f.mean().index, g0.f.mean(), "-", color=GRAY, lw=2, label="baseline")
         risk0 = (d[d.trait == "baseline"].assign(r=lambda x: x.f * x.NZ / x.NP).groupby("n").r.mean())
-        bot.plot(risk0.index, risk0, "-", color=GREY, lw=2)
+        bot.plot(risk0.index, risk0, "-", color=GRAY, lw=2)
         for k, (tr, lv, lab) in enumerate(items):
             col = SERIES[k]
             curve(top, d, tr, lv, lab, col)
@@ -292,7 +292,7 @@ def fig_realism(d):
         ax = axes.ravel()[k]; style(ax)
         if title != "Predator turning" and title != "Satiation":
             g0 = d[d.trait == "baseline"].groupby("n").f.mean()
-            ax.plot(g0.index, g0, "-", color=GREY, lw=2, label="baseline")
+            ax.plot(g0.index, g0, "-", color=GRAY, lw=2, label="baseline")
         for i, (tr, lv, lab) in enumerate(items):
             curve(ax, d, tr, lv, lab, SERIES[i])
         ax.set_xscale("log"); ax.set_title(title, loc="left")
@@ -353,7 +353,7 @@ def fig_measurement():
         f = fits.reset_index()
         x = np.arange(len(f)); w = 0.38
         axes[1].bar(x - w / 2, f.a_rogers, w, color=SERIES[0], label="depletion (Rogers)")
-        axes[1].bar(x + w / 2, f.a_replacement, w, color=GREY, label="replacement design")
+        axes[1].bar(x + w / 2, f.a_replacement, w, color=GRAY, label="replacement design")
         axes[1].set_xticks(x, [s.replace("refuge (constant number) 10", "refuge 10") for s in f.setting],
                            rotation=35, ha="right", fontsize=6)
         axes[1].set(ylabel="attack rate a", title="Recovered attack rate")
@@ -391,7 +391,7 @@ def fig_measurement():
             for k, ((resp, rho), h) in enumerate(g.groupby(["response", "rho"])):
                 m = h.groupby("nu").f.mean()
                 ax.plot(m.index, m.values, "o-" if rho == 1 or resp == "none" else "s--", ms=3,
-                        color={"none": GREY, "avoid": SERIES[3], "attract": SERIES[0]}[resp],
+                        color={"none": GRAY, "avoid": SERIES[3], "attract": SERIES[0]}[resp],
                         label=f"{resp}" + ("" if resp == "none" else f", {rho:g} R"))
             ax.set(xlabel="prey speed", ylabel="catch per gear unit per time unit", title=title)
             ax.legend(fontsize=6, loc="upper left")
@@ -415,7 +415,7 @@ def fig_gallery(d, t):
         for ax, k in zip(axes.ravel(), ks):
             tr, lv = k.split("|")
             g = d[(d.trait == tr) & (d.level == lv)].groupby("n").f.mean()
-            ax.plot(base.index, base.values, color=GREY, lw=1)
+            ax.plot(base.index, base.values, color=GRAY, lw=1)
             ax.plot(g.index, g.values, "-o", color=SERIES[0], lw=0.9, ms=2)
             ax.set_xscale("log")
             sh = t.set_index("key").loc[k, "shape"]
