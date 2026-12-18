@@ -324,6 +324,19 @@ mutable struct Result
     strike_k_sum::Float64         # summed prey count within confusion radius of targets at strikes
     strike_n::Int
     captures_type2::Int           # captures of prey type 2
+    # chase diagnostics for predator crowding (counted only; they do not change behavior)
+    chase_starts::Int             # chases begun during measurement
+    chases_prealerted::Int        # chases begun on a prey already reacting to a threat
+    target_losses::Int            # chased prey captured by another predator
+    fail_stolen::Int              # failed chases that ended because a competitor took the target
+    target_switches::Int          # chases that switched to a different nearest prey mid-chase
+    giveups::Int                  # chases abandoned because the predator ran out of endurance
+    # active chases: episodes in which the predator pursued for at least one step. Episodes also
+    # include time a resting or non-pursuing predator merely has prey within R.
+    active_episodes::Int
+    active_successes::Int
+    prealerted_active::Int        # active chases begun on a prey already reacting to a threat
+    prealerted_successes::Int     # ... and how many of them ended in a capture
 end
 
 # ----------------------------------------------------------------------------
@@ -377,14 +390,16 @@ function simulate(p::Params)
     pb = zeros(NP); pr = zeros(NP)       # prey flight duration / rest remaining
     uzc = pred_cruise(p)
     vz = zeros(3, NZ); vp = zeros(3, NP) # velocities this step
-    ep_on = falses(NZ); ep_t0 = zeros(NZ); ep_counted = falses(NZ)
+    ep_on = falses(NZ); ep_t0 = zeros(NZ); ep_counted = falses(NZ); ep_act = falses(NZ); ep_pre = falses(NZ)
 
     D = zeros(3, NZ, NP)                 # prey minus predator (minimum image)
     dist = zeros(NZ, NP)
 
     nb = p.gr_nbins; dr = p.gr_rmax / nb
     res = Result(p, 0, zeros(Int, NZ), 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0,
-                 Int[], zeros(nb), 0, 0.0, 0.0, 0, 0.0, 0, 0.0, 0, 0)
+                 Int[], zeros(nb), 0, 0.0, 0.0, 0, 0.0, 0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+    tgt = zeros(Int, NZ)                 # prey each predator chased in the previous step
+    capby = zeros(Int, NP)               # predator that captured each prey in the previous step
 
     nsteps = round(Int, (p.T_burn + p.T_meas) / dt)
     nburn = round(Int, p.T_burn / dt)
@@ -446,15 +461,30 @@ function simulate(p::Params)
             hungry = gut[j] <= p.gut_cap - 1
             inrange = demin <= R && hungry
             # episode bookkeeping
+            lost = ep_on[j] && tgt[j] > 0 && capby[tgt[j]] > 0 && capby[tgt[j]] != j
+            lost && measuring && (res.target_losses += 1)
+            (measuring && ep_on[j] && inrange && !lost && tgt[j] > 0 && inear != tgt[j]) &&
+                (res.target_switches += 1)
             if inrange && !ep_on[j]
-                ep_on[j] = true; ep_t0[j] = t; ep_counted[j] = measuring
+                ep_on[j] = true; ep_t0[j] = t; ep_counted[j] = measuring; ep_act[j] = false
+                ep_pre[j] = threat_t[inear] > 0
+                if measuring
+                    res.chase_starts += 1
+                    threat_t[inear] > 0 && (res.chases_prealerted += 1)
+                end
             elseif !inrange && ep_on[j]
                 ep_on[j] = false
                 if ep_counted[j] && measuring
                     res.episodes += 1; res.failures += 1
                     res.t_episode_sum += t - ep_t0[j]
+                    lost && (res.fail_stolen += 1)
+                    if ep_act[j]
+                        res.active_episodes += 1
+                        ep_pre[j] && (res.prealerted_active += 1)
+                    end
                 end
             end
+            tgt[j] = inrange ? inear : 0
             if measuring
                 ep_on[j] ? (res.T_pursuit += dt) : (res.T_search += dt)
             end
@@ -463,11 +493,13 @@ function simulate(p::Params)
                 zb[j] += dt
                 if zb[j] > p.burst_z          # exhausted: give up and recover
                     chasing = false; zr[j] = p.rest_z; zb[j] = 0.0
+                    measuring && (res.giveups += 1)
                 end
             else
                 zb[j] = 0.0
             end
             zr[j] > 0 && (zr[j] = max(0.0, zr[j] - dt))
+            chasing && (ep_act[j] = true)
             if chasing && p.intercept
                 # constant-bearing interception: |d + v t| = u t for the prey's last velocity
                 dx, dy, dzz = D[1, j, inear], D[2, j, inear], D[3, j, inear]
@@ -693,6 +725,7 @@ function simulate(p::Params)
         end
         sort!(cand; by = first)
         fill!(captured_p, false); fill!(captured_z, false); fill!(missed_z, false)
+        fill!(capby, 0)
         for (s, j, i) in cand
             (captured_p[i] || captured_z[j] || missed_z[j]) && continue
             p_eff = ps_strike
@@ -715,7 +748,7 @@ function simulate(p::Params)
                 measuring && (res.misses += 1)
                 continue
             end
-            captured_p[i] = true; captured_z[j] = true
+            captured_p[i] = true; captured_z[j] = true; capby[i] = j
             # predator advances to the contact point, then stops to handle
             @inbounds for k in 1:3
                 xz[k, j] = mod(xz[k, j] + vz[k, j] * s, L)
@@ -733,6 +766,12 @@ function simulate(p::Params)
                     res.episodes += 1; res.successes += 1
                     dur = t - ep_t0[j] + s
                     res.t_episode_sum += dur; res.t_success_sum += dur
+                    if ep_act[j]
+                        res.active_episodes += 1; res.active_successes += 1
+                        if ep_pre[j]
+                            res.prealerted_active += 1; res.prealerted_successes += 1
+                        end
+                    end
                 end
                 ep_on[j] = false
             end
@@ -826,6 +865,12 @@ function summary_row(res::Result)
         local_expected = expected_local,
         cv_captures_among_pred = mean(cbp) > 0 ? std(cbp) / mean(cbp) : NaN,
         prey_frac_fleeing = res.prey_time > 0 ? res.prey_flee_time / res.prey_time : NaN,
+        chase_starts = res.chase_starts, chases_prealerted = res.chases_prealerted,
+        target_losses = res.target_losses, fail_stolen = res.fail_stolen,
+        target_switches = res.target_switches, giveups = res.giveups,
+        active_episodes = res.active_episodes, active_successes = res.active_successes,
+        prealerted_active = res.prealerted_active, prealerted_successes = res.prealerted_successes,
+        p_capture_active = res.active_episodes > 0 ? res.active_successes / res.active_episodes : NaN,
     )
 end
 

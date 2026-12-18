@@ -616,7 +616,42 @@ function exp_fishing()
     save("fishing", [merge(r, m) for (r, m) in zip(rows, meta[o])])
 end
 
-const EXPERIMENTS = Dict("satiation_rerun" => exp_satiation_rerun, "fish_pause" => exp_fish_pause, "school_size" => exp_school_size, "fish_gut" => exp_fish_gut, "gear_response" => exp_gear_response, "fishing" => exp_fishing, "depletion" => exp_depletion, "vigilance" => exp_vigilance,
+# E22. Predator crowding. Chase success falls in a smaller arena because predators and prey
+# are packed together. Four designs separate the causes: arena size with fixed numbers (as in
+# the simulator), predator number alone, prey number alone, and arena size at fixed densities.
+const CROWD_BEH = [
+    ("unaware", (rho = 0.0, nu = 0.5)),
+    ("flight", (rho = 1.0, nu = 0.75)),
+    ("flight, predator gives up", (rho = 1.0, nu = 0.75, burst_z = 3.0, rest_z = 5.0)),
+    ("flight + school", (rho = 1.0, nu = 0.75, school = true, alarm = true)),
+    ("flight + refuge", (rho = 1.0, nu = 0.75, refuge_frac = 0.5, refuge_time = 5.0)),
+]
+function exp_crowding()
+    designs = NamedTuple[]
+    for L in (4.0, 5.0, 6.0, 8.0, 10.0, 14.0, 20.0)
+        push!(designs, (design = "arena, fixed numbers", L = L, NZ = 20, NP = 100))
+    end
+    for nz in (1, 2, 5, 10, 20, 40, 80)
+        push!(designs, (design = "predator number", L = 10.0, NZ = nz, NP = 100))
+    end
+    for np in (25, 50, 100, 250, 500, 1000)
+        push!(designs, (design = "prey number", L = 10.0, NZ = 20, NP = np))
+    end
+    for L in (5.0, 6.0, 8.0, 10.0, 14.0)    # 20 predators and 100 prey per 1000 R^3
+        push!(designs, (design = "arena, fixed densities", L = L, NZ = max(1, round(Int, 0.02L^3)),
+                        NP = max(2, round(Int, 0.1L^3))))
+    end
+    ps = Params[]; meta = NamedTuple[]
+    for (k, d) in enumerate(designs), (b, kw) in CROWD_BEH, s in 1:3
+        push!(ps, with(Params(L = d.L, NZ = d.NZ, NP = d.NP, seed = 22_000 + 100k + s); kw...))
+        push!(meta, (design = d.design, behavior = b, rep = s))
+    end
+    o = sortperm([p.NZ * p.NP * (p.school ? 10 : 1) for p in ps]; rev = true)
+    rows, _ = run_batch(ps[o]; tag = "crowding")
+    save("crowding", [merge(r, m) for (r, m) in zip(rows, meta[o])])
+end
+
+const EXPERIMENTS = Dict("satiation_rerun" => exp_satiation_rerun, "fish_pause" => exp_fish_pause, "school_size" => exp_school_size, "fish_gut" => exp_fish_gut, "gear_response" => exp_gear_response, "fishing" => exp_fishing, "crowding" => exp_crowding, "depletion" => exp_depletion, "vigilance" => exp_vigilance,
                          "replicates" => exp_replicates, "switching" => exp_switching, "realism" => exp_realism, "traits_confusion" => exp_traits_confusion, "traits_alarm" => exp_traits_alarm, "traits_fix" => exp_traits_fix, "traits" => exp_traits, "sensitivity" => exp_sensitivity, "fish" => exp_fish, "light" => exp_light,"validation" => exp_validation, "timestep" => exp_timestep,
                          "factorial" => exp_factorial, "predators" => exp_predators,
                          "gear" => exp_gear)
