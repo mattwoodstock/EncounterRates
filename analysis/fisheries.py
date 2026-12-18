@@ -138,7 +138,7 @@ def m2_curves(g, dims=3):
 
 # ------------------------------------------------------------------ figure
 def figure(f, cq, c, p, g):
-    fig, axes = plt.subplots(2, 3, figsize=(DOUBLE, 4.5))
+    fig, axes = plt.subplots(2, 3, figsize=(DOUBLE, 4.9))
     for k, gear in enumerate(("trawl", "stationary, saturating")):
         ax = axes[0, k]; style(ax)
         for b in GEAR_BEH:
@@ -155,37 +155,39 @@ def figure(f, cq, c, p, g):
                     ax.plot(xx, r.q_at_n1.iloc[0] * xx ** r.beta.iloc[0], ls=ls, color=GCOL[b], lw=0.9)
         ax.set(xscale="log", yscale="log", xlabel="fish density (per R³ or R²)",
                ylabel="catch per gear unit per time unit")
+        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+        ax.set_title(("towed gear (trawl)", "saturating stationary gear")[k], fontsize=6.5, color=TEXT2)
         letter(ax, "ab"[k])
     h = [plt.Line2D([], [], color=GCOL[b], marker="o", ls="-", ms=3, lw=0.9, label=b) for b in GEAR_BEH]
-    axes[0, 0].legend(handles=h[:5], frameon=False, loc="upper left", fontsize=6)
-    axes[0, 1].legend(handles=[h[0], h[1], h[5], h[6]], frameon=False, loc="upper left", fontsize=6)
+    h += [plt.Line2D([], [], color=TEXT, marker="o", ls="-", ms=3, lw=0.9, label="3D"),
+          plt.Line2D([], [], color=TEXT, marker="s", ls="--", ms=3, lw=0.9, alpha=0.6, label="2D")]
+    fig.legend(handles=h, loc="upper center", ncol=9, frameon=False, fontsize=6, columnspacing=1.2,
+               handlelength=1.8, bbox_to_anchor=(0.5, 1.0))
     # c: CPUE exponent beta
     ax = axes[0, 2]; style(ax)
-    ytick, ylab, yy = [], [], 0
+    ytick, ylab, yy, heads = [], [], 0, []
     for gear in GEARS:
+        ytick.append(yy); ylab.append({"trawl": "TRAWL", "stationary": "STATIONARY",
+                                       "stationary, saturating": "SATURATING"}[gear])
+        heads.append(len(ylab) - 1); yy -= 1
         for b in GEAR_BEH:
             sub = cq[(cq.gear == gear) & (cq.behavior == b)]
             if sub.empty:
                 continue
-            for dims, mk, dy in ((3, "o", 0.15), (2, "s", -0.15)):
+            for dims, mk, dy in ((3, "o", 0.17), (2, "s", -0.17)):
                 r = sub[sub.dims == dims]
                 if len(r) and np.isfinite(r.beta.iloc[0]):
                     ax.errorbar(r.beta.iloc[0], yy + dy, xerr=[[r.beta.iloc[0] - r.beta_lo.iloc[0]],
-                                [r.beta_hi.iloc[0] - r.beta.iloc[0]]], fmt=mk, color=GCOL[b], ms=3, lw=0.8)
+                                [r.beta_hi.iloc[0] - r.beta.iloc[0]]], fmt=mk, color=GCOL[b], ms=3, lw=0.8,
+                                alpha=1 if dims == 3 else 0.6)
             ytick.append(yy); ylab.append(b); yy -= 1
-        yy -= 0.6
+        yy -= 0.4
     ax.axvline(1, color=TEXT2, ls=":", lw=0.8)
     ax.set_yticks(ytick); ax.set_yticklabels(ylab, fontsize=6)
+    for i in heads:
+        t = ax.get_yticklabels()[i]; t.set_fontweight("bold"); t.set_fontsize(5.5)
+        ax.yaxis.get_major_ticks()[i].tick1line.set_visible(False)
     ax.set(xlabel="CPUE exponent β (CPUE ∝ N^β)")
-    gy = {}
-    for gear in GEARS:
-        sub = [t for t, l in zip(ytick, ylab)]
-    tops = [0, -(5 + 0.6), -(5 + 0.6 + 4 + 0.6)]
-    for gear, t in zip(GEARS, tops):
-        ax.text(1.0, t + 0.55, gear, transform=ax.get_yaxis_transform(), fontsize=6, color=TEXT2,
-                ha="right", va="bottom")
-    ax.plot([], [], "ko", ms=3, label="3D"); ax.plot([], [], "ks", ms=3, label="2D")
-    ax.legend(frameon=False, loc="lower left", fontsize=6)
     letter(ax, "c")
     # d: predation mortality vs prey biomass
     ax = axes[1, 0]; style(ax)
@@ -224,11 +226,11 @@ def figure(f, cq, c, p, g):
                 k.set(facecolor=COL[b], alpha=0.9 if dims == 3 else 0.45, lw=0.5)
             for k in bp["medians"]:
                 k.set(color=TEXT, lw=0.8)
-    ax.set_xticks(range(4)); ax.set_xticklabels([b.replace("flight + ", "flight +\n") for b in BEH], fontsize=6)
+    ax.set_xticks(range(4)); ax.set_xticklabels([b.replace("flight + ", "+ ") for b in BEH], fontsize=6)
     ax.set(ylabel="log10 prey biomass needed for\nthe ration (g m⁻³ or g m⁻²)")
     ax.text(0.02, 0.97, "left 2D, right 3D", transform=ax.transAxes, fontsize=6, color=TEXT2, va="top")
     letter(ax, "f")
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
     save(fig, "Fig13_fisheries")
 
 

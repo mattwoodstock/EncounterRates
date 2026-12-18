@@ -618,8 +618,9 @@ function simulate(p::Params)
                 res.crowd_sum += cnt[]; res.crowd_n += 1
             end
             # constant number: hide whenever a refuge place is free; constant proportion: one
-            # draw at the start of each threat (McNair 1986)
-            new_threat = threat_t[i] > 0 && threat_t[i] <= dt * 1.0001
+            # draw at the start of each threat (McNair 1986). The draw happens on the step when
+            # flight begins, which follows the reaction latency when one is set.
+            new_threat = threat_t[i] > 0 && threat_t[i] - dt < max(p.react_delay, 1e-4 * dt)
             hide = fleeing && ((p.refuge_slots > 0 && nhid < p.refuge_slots) ||
                                (p.refuge_slots == 0 && p.refuge_frac > 0 && new_threat &&
                                 rand(rng) < p.refuge_frac))
