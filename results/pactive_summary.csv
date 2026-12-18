@@ -1,0 +1,154 @@
+experiment,setting,runs,captures,giveups,episodes,active_chases,p_episode,p_active,p_episode_mean,p_active_mean
+traits,trait=predator chase endurance; level=1,24,4640,10140,26477,9564,0.1723,0.477,0.2199,0.4602
+traits,trait=predator chase endurance; level=3,24,6542,7046,25975,7947,0.2479,0.8102,0.3527,0.7967
+traits,trait=strike success; level=0.25,24,3407,0,9621,9032,0.3422,0.3645,0.3446,0.367
+traits,trait=strike success; level=0.5,24,6280,0,10475,10070,0.5855,0.609,0.5695,0.5898
+traits_confusion,trait=schooling + confusion; level=miss pause 1,24,1482,0,3830,3821,0.3611,0.3619,0.3743,0.3751
+realism,trait=optimal-angle escape; level=turning radii + give-up,24,27,8632,19432,8734,0.001389,0.003091,0.002279,0.003566
+realism,trait=turning radii + chase give-up; level=—,24,1170,7777,22563,9843,0.05044,0.1156,0.06489,0.1177
+replicates,trait=predator chase endurance; level=1,80,15391,33444,88109,31589,0.1715,0.4782,0.2226,0.4619
+replicates,trait=schooling + confusion; level=miss pause 1,80,4973,0,12935,12902,0.3581,0.359,0.3759,0.3765
+replicates,trait=strike success; level=0.25,80,11355,0,32385,30397,0.3401,0.3623,0.3411,0.3643
+school_size,"setting=confusion, miss pause 1; NP=1",6,547,0,545,545,1,1,1,1
+school_size,"setting=confusion, miss pause 1; NP=15",6,131,0,456,455,0.2851,0.2857,0.2818,0.2823
+school_size,"setting=confusion, miss pause 1; NP=2",6,280,0,560,560,0.5,0.5,0.5016,0.5016
+school_size,"setting=confusion, miss pause 1; NP=4",6,168,0,635,635,0.2646,0.2646,0.2646,0.2646
+school_size,"setting=confusion, miss pause 1; NP=8",6,110,0,635,635,0.1717,0.1717,0.172,0.172
+light,I=0.01; pupil_ratio=1; c_prey=0.5; phi=0.1; c_att=0,2,3,0,10,0,0,0,0,
+light,I=0.01; pupil_ratio=1; c_prey=0.5; phi=0.1; c_att=0.5,2,2,0,7,0,0,0,0,
+light,I=0.01; pupil_ratio=1; c_prey=0.5; phi=0.2; c_att=0,2,0,0,0,0,0,0,,
+light,I=0.01; pupil_ratio=1; c_prey=0.5; phi=0.2; c_att=0.5,2,0,0,1,0,0,0,0,
+light,I=0.01; pupil_ratio=1; c_prey=1; phi=0.1; c_att=0,2,2,0,5,0,0,0,0,
+light,I=0.01; pupil_ratio=1; c_prey=1; phi=0.1; c_att=0.5,2,1,0,11,0,0,0,0,
+light,I=0.01; pupil_ratio=1; c_prey=1; phi=0.2; c_att=0,2,2,0,9,0,0,0,0,
+light,I=0.01; pupil_ratio=1; c_prey=1; phi=0.2; c_att=0.5,2,2,0,16,0,0,0,0,
+light,I=0.01; pupil_ratio=3.16; c_prey=0.5; phi=0.1; c_att=0,2,27,0,59,0,0,0,0,
+light,I=0.01; pupil_ratio=3.16; c_prey=0.5; phi=0.1; c_att=0.5,2,23,0,52,0,0,0,0,
+light,I=0.01; pupil_ratio=3.16; c_prey=0.5; phi=0.2; c_att=0,2,18,0,48,1,0.02083,1,0.02083,1
+light,I=0.01; pupil_ratio=3.16; c_prey=0.5; phi=0.2; c_att=0.5,2,23,0,56,0,0,0,0,
+light,I=0.01; pupil_ratio=3.16; c_prey=1; phi=0.1; c_att=0,2,43,0,95,1,0.01053,1,0.01042,1
+light,I=0.01; pupil_ratio=3.16; c_prey=1; phi=0.1; c_att=0.5,2,32,0,88,0,0,0,0,
+light,I=0.01; pupil_ratio=3.16; c_prey=1; phi=0.2; c_att=0,2,36,0,111,1,0.009009,1,0.009615,1
+light,I=0.01; pupil_ratio=3.16; c_prey=1; phi=0.2; c_att=0.5,2,35,0,92,1,0.01087,1,0.01064,1
+light,I=0.03; pupil_ratio=1; c_prey=0.5; phi=0.1; c_att=0,2,7,0,23,0,0,0,0,
+light,I=0.03; pupil_ratio=1; c_prey=0.5; phi=0.1; c_att=0.5,2,9,0,19,0,0,0,0,
+light,I=0.03; pupil_ratio=1; c_prey=0.5; phi=0.2; c_att=0,2,0,0,0,0,0,0,,
+light,I=0.03; pupil_ratio=1; c_prey=0.5; phi=0.2; c_att=0.5,2,0,0,0,0,0,0,,
+light,I=0.03; pupil_ratio=1; c_prey=1; phi=0.1; c_att=0,2,14,0,48,0,0,0,0,
+light,I=0.03; pupil_ratio=1; c_prey=1; phi=0.1; c_att=0.5,2,16,0,36,0,0,0,0,
+light,I=0.03; pupil_ratio=1; c_prey=1; phi=0.2; c_att=0,2,4,0,5,0,0,0,0,
+light,I=0.03; pupil_ratio=1; c_prey=1; phi=0.2; c_att=0.5,2,11,0,48,0,0,0,0,
+light,I=0.03; pupil_ratio=3.16; c_prey=0.5; phi=0.1; c_att=0,2,40,0,115,1,0.008696,1,0.01163,1
+light,I=0.03; pupil_ratio=3.16; c_prey=0.5; phi=0.1; c_att=0.5,2,34,0,119,1,0,0,0,0
+light,I=0.03; pupil_ratio=3.16; c_prey=0.5; phi=0.2; c_att=0,2,39,0,111,0,0,0,0,
+light,I=0.03; pupil_ratio=3.16; c_prey=0.5; phi=0.2; c_att=0.5,2,36,0,114,1,0.008772,1,0.009615,1
+light,I=0.03; pupil_ratio=3.16; c_prey=1; phi=0.1; c_att=0,2,62,0,187,3,0.0107,0.6667,0.01099,0.6667
+light,I=0.03; pupil_ratio=3.16; c_prey=1; phi=0.1; c_att=0.5,2,56,0,171,2,0.0117,1,0.0117,1
+light,I=0.03; pupil_ratio=3.16; c_prey=1; phi=0.2; c_att=0,2,65,0,192,2,0.01042,1,0.01042,1
+light,I=0.03; pupil_ratio=3.16; c_prey=1; phi=0.2; c_att=0.5,2,54,0,189,5,0.02646,1,0.02633,1
+light,I=0.1; pupil_ratio=1; c_prey=0.5; phi=0.1; c_att=0,2,20,0,62,1,0.01613,1,0.01562,1
+light,I=0.1; pupil_ratio=1; c_prey=0.5; phi=0.1; c_att=0.5,2,15,0,49,0,0,0,0,
+light,I=0.1; pupil_ratio=1; c_prey=0.5; phi=0.2; c_att=0,2,0,0,0,0,0,0,,
+light,I=0.1; pupil_ratio=1; c_prey=0.5; phi=0.2; c_att=0.5,2,0,0,0,0,0,0,,
+light,I=0.1; pupil_ratio=1; c_prey=1; phi=0.1; c_att=0,2,37,0,97,0,0,0,0,
+light,I=0.1; pupil_ratio=1; c_prey=1; phi=0.1; c_att=0.5,2,31,0,84,0,0,0,0,
+light,I=0.1; pupil_ratio=1; c_prey=1; phi=0.2; c_att=0,2,1,0,2,0,0,0,0,
+light,I=0.1; pupil_ratio=1; c_prey=1; phi=0.2; c_att=0.5,2,32,0,141,0,0,0,0,
+light,I=0.1; pupil_ratio=3.16; c_prey=0.5; phi=0.1; c_att=0,2,68,0,196,9,0.04082,0.8889,0.04034,0.9167
+light,I=0.1; pupil_ratio=3.16; c_prey=0.5; phi=0.1; c_att=0.5,2,61,0,195,7,0.03077,0.8571,0.03159,0.8333
+light,I=0.1; pupil_ratio=3.16; c_prey=0.5; phi=0.2; c_att=0,2,65,0,182,8,0.04396,1,0.04555,1
+light,I=0.1; pupil_ratio=3.16; c_prey=0.5; phi=0.2; c_att=0.5,2,59,0,180,7,0.03889,1,0.03884,1
+light,I=0.1; pupil_ratio=3.16; c_prey=1; phi=0.1; c_att=0,2,100,0,215,18,0.06512,0.7778,0.06445,0.7662
+light,I=0.1; pupil_ratio=3.16; c_prey=1; phi=0.1; c_att=0.5,2,96,0,206,14,0.05825,0.8571,0.0591,0.8444
+light,I=0.1; pupil_ratio=3.16; c_prey=1; phi=0.2; c_att=0,2,99,0,240,17,0.05833,0.8235,0.05809,0.8636
+light,I=0.1; pupil_ratio=3.16; c_prey=1; phi=0.2; c_att=0.5,2,87,0,238,22,0.07983,0.8636,0.08036,0.8636
+light,I=0.3; pupil_ratio=1; c_prey=0.5; phi=0.1; c_att=0,2,33,0,125,1,0,0,0,0
+light,I=0.3; pupil_ratio=1; c_prey=0.5; phi=0.1; c_att=0.5,2,35,0,120,1,0.008333,1,0.008621,1
+light,I=0.3; pupil_ratio=1; c_prey=0.5; phi=0.2; c_att=0,2,0,0,0,0,0,0,,
+light,I=0.3; pupil_ratio=1; c_prey=0.5; phi=0.2; c_att=0.5,2,0,0,0,0,0,0,,
+light,I=0.3; pupil_ratio=1; c_prey=1; phi=0.1; c_att=0,2,62,0,195,10,0.04615,0.9,0.04775,0.9375
+light,I=0.3; pupil_ratio=1; c_prey=1; phi=0.1; c_att=0.5,2,61,0,159,3,0.01887,1,0.02239,1
+light,I=0.3; pupil_ratio=1; c_prey=1; phi=0.2; c_att=0,2,1,0,0,0,0,0,,
+light,I=0.3; pupil_ratio=1; c_prey=1; phi=0.2; c_att=0.5,2,53,0,172,2,0.01163,1,0.01266,1
+light,I=0.3; pupil_ratio=3.16; c_prey=0.5; phi=0.1; c_att=0,2,89,0,204,18,0.07843,0.8889,0.08125,0.9
+light,I=0.3; pupil_ratio=3.16; c_prey=0.5; phi=0.1; c_att=0.5,2,77,0,196,11,0.05612,1,0.05634,1
+light,I=0.3; pupil_ratio=3.16; c_prey=0.5; phi=0.2; c_att=0,2,86,0,220,7,0.03182,1,0.0317,1
+light,I=0.3; pupil_ratio=3.16; c_prey=0.5; phi=0.2; c_att=0.5,2,72,0,235,15,0.05957,0.9333,0.0598,0.95
+light,I=0.3; pupil_ratio=3.16; c_prey=1; phi=0.1; c_att=0,2,118,0,279,278,0.4229,0.4245,0.425,0.4267
+light,I=0.3; pupil_ratio=3.16; c_prey=1; phi=0.1; c_att=0.5,2,104,0,288,28,0.09722,1,0.09804,1
+light,I=0.3; pupil_ratio=3.16; c_prey=1; phi=0.2; c_att=0,2,123,0,233,233,0.5279,0.5279,0.5288,0.5288
+light,I=0.3; pupil_ratio=3.16; c_prey=1; phi=0.2; c_att=0.5,2,104,0,248,25,0.08871,0.88,0.08986,0.8814
+light,I=1; pupil_ratio=1; c_prey=0.5; phi=0.1; c_att=0,2,69,0,170,2,0.01176,1,0.01042,1
+light,I=1; pupil_ratio=1; c_prey=0.5; phi=0.1; c_att=0.5,2,59,0,207,7,0.02899,0.8571,0.03152,0.75
+light,I=1; pupil_ratio=1; c_prey=0.5; phi=0.2; c_att=0,2,0,0,0,0,0,0,,
+light,I=1; pupil_ratio=1; c_prey=0.5; phi=0.2; c_att=0.5,2,21,0,90,0,0,0,0,
+light,I=1; pupil_ratio=1; c_prey=1; phi=0.1; c_att=0,2,94,0,258,23,0.07752,0.8696,0.07854,0.8708
+light,I=1; pupil_ratio=1; c_prey=1; phi=0.1; c_att=0.5,2,80,0,260,20,0.06923,0.9,0.06913,0.9167
+light,I=1; pupil_ratio=1; c_prey=1; phi=0.2; c_att=0,2,0,0,0,0,0,0,,
+light,I=1; pupil_ratio=1; c_prey=1; phi=0.2; c_att=0.5,2,93,0,204,15,0.06373,0.8667,0.06385,0.8661
+light,I=1; pupil_ratio=3.16; c_prey=0.5; phi=0.1; c_att=0,2,90,0,263,12,0.04183,0.9167,0.04287,0.9
+light,I=1; pupil_ratio=3.16; c_prey=0.5; phi=0.1; c_att=0.5,2,84,0,214,14,0.05607,0.8571,0.05785,0.8889
+light,I=1; pupil_ratio=3.16; c_prey=0.5; phi=0.2; c_att=0,2,0,0,0,0,0,0,,
+light,I=1; pupil_ratio=3.16; c_prey=0.5; phi=0.2; c_att=0.5,2,81,0,234,11,0.04701,1,0.04695,1
+light,I=1; pupil_ratio=3.16; c_prey=1; phi=0.1; c_att=0,2,125,0,282,280,0.4433,0.4464,0.4437,0.4467
+light,I=1; pupil_ratio=3.16; c_prey=1; phi=0.1; c_att=0.5,2,117,0,270,266,0.4333,0.4398,0.4377,0.4438
+light,I=1; pupil_ratio=3.16; c_prey=1; phi=0.2; c_att=0,2,131,0,211,210,0.6209,0.6238,0.6209,0.6238
+light,I=1; pupil_ratio=3.16; c_prey=1; phi=0.2; c_att=0.5,2,119,0,293,288,0.4061,0.4132,0.4068,0.4138
+light,I=10; pupil_ratio=1; c_prey=0.5; phi=0.1; c_att=0,2,96,0,263,15,0.04943,0.8667,0.05024,0.8611
+light,I=10; pupil_ratio=1; c_prey=0.5; phi=0.1; c_att=0.5,2,81,0,245,15,0.05714,0.9333,0.05714,0.9444
+light,I=10; pupil_ratio=1; c_prey=0.5; phi=0.2; c_att=0,2,0,0,0,0,0,0,,
+light,I=10; pupil_ratio=1; c_prey=0.5; phi=0.2; c_att=0.5,2,74,0,497,2,0.004024,1,0.004118,1
+light,I=10; pupil_ratio=1; c_prey=1; phi=0.1; c_att=0,2,126,0,236,234,0.5339,0.5385,0.5345,0.5388
+light,I=10; pupil_ratio=1; c_prey=1; phi=0.1; c_att=0.5,2,121,0,278,275,0.4353,0.44,0.4355,0.4402
+light,I=10; pupil_ratio=1; c_prey=1; phi=0.2; c_att=0,2,0,0,0,0,0,0,,
+light,I=10; pupil_ratio=1; c_prey=1; phi=0.2; c_att=0.5,2,119,0,258,253,0.4612,0.4704,0.4612,0.4704
+light,I=10; pupil_ratio=3.16; c_prey=0.5; phi=0.1; c_att=0,2,96,0,257,15,0.05447,0.9333,0.05448,0.9375
+light,I=10; pupil_ratio=3.16; c_prey=0.5; phi=0.1; c_att=0.5,2,85,0,258,13,0.05039,1,0.0522,1
+light,I=10; pupil_ratio=3.16; c_prey=0.5; phi=0.2; c_att=0,2,0,0,0,0,0,0,,
+light,I=10; pupil_ratio=3.16; c_prey=0.5; phi=0.2; c_att=0.5,2,84,0,263,9,0.03422,1,0.03465,1
+light,I=10; pupil_ratio=3.16; c_prey=1; phi=0.1; c_att=0,2,133,0,235,235,0.566,0.566,0.5685,0.5685
+light,I=10; pupil_ratio=3.16; c_prey=1; phi=0.1; c_att=0.5,2,120,0,276,270,0.4348,0.4444,0.4348,0.4445
+light,I=10; pupil_ratio=3.16; c_prey=1; phi=0.2; c_att=0,2,1,0,4,4,0.25,0.25,0.5,0.5
+light,I=10; pupil_ratio=3.16; c_prey=1; phi=0.2; c_att=0.5,2,120,0,249,246,0.4819,0.4878,0.482,0.4878
+light,I=100; pupil_ratio=1; c_prey=0.5; phi=0.1; c_att=0,2,93,0,286,21,0.06993,0.9524,0.07038,0.9615
+light,I=100; pupil_ratio=1; c_prey=0.5; phi=0.1; c_att=0.5,2,92,0,218,19,0.08257,0.9474,0.08545,0.9545
+light,I=100; pupil_ratio=1; c_prey=0.5; phi=0.2; c_att=0,2,0,0,0,0,0,0,,
+light,I=100; pupil_ratio=1; c_prey=0.5; phi=0.2; c_att=0.5,2,85,0,522,5,0.005747,0.6,0.005556,0.375
+light,I=100; pupil_ratio=1; c_prey=1; phi=0.1; c_att=0,2,131,0,227,227,0.5771,0.5771,0.5772,0.5772
+light,I=100; pupil_ratio=1; c_prey=1; phi=0.1; c_att=0.5,2,121,0,259,257,0.4672,0.4708,0.4678,0.4715
+light,I=100; pupil_ratio=1; c_prey=1; phi=0.2; c_att=0,2,0,0,0,0,0,0,,
+light,I=100; pupil_ratio=1; c_prey=1; phi=0.2; c_att=0.5,2,124,0,219,216,0.5662,0.5741,0.5662,0.5743
+light,I=100; pupil_ratio=3.16; c_prey=0.5; phi=0.1; c_att=0,2,102,0,229,24,0.0917,0.875,0.09189,0.8706
+light,I=100; pupil_ratio=3.16; c_prey=0.5; phi=0.1; c_att=0.5,2,96,0,205,14,0.06341,0.9286,0.06418,0.9444
+light,I=100; pupil_ratio=3.16; c_prey=0.5; phi=0.2; c_att=0,2,0,0,0,0,0,0,,
+light,I=100; pupil_ratio=3.16; c_prey=0.5; phi=0.2; c_att=0.5,2,79,0,505,8,0.01584,1,0.01609,1
+light,I=100; pupil_ratio=3.16; c_prey=1; phi=0.1; c_att=0,2,132,0,220,220,0.6,0.6,0.603,0.603
+light,I=100; pupil_ratio=3.16; c_prey=1; phi=0.1; c_att=0.5,2,118,0,266,265,0.4436,0.4453,0.444,0.4458
+light,I=100; pupil_ratio=3.16; c_prey=1; phi=0.2; c_att=0,2,1,0,1,1,1,1,1,1
+light,I=100; pupil_ratio=3.16; c_prey=1; phi=0.2; c_att=0.5,2,125,0,242,240,0.5165,0.5208,0.5167,0.5209
+light,I=3; pupil_ratio=1; c_prey=0.5; phi=0.1; c_att=0,2,83,0,217,9,0.04147,1,0.04191,1
+light,I=3; pupil_ratio=1; c_prey=0.5; phi=0.1; c_att=0.5,2,70,0,214,9,0.03738,0.8889,0.03803,0.875
+light,I=3; pupil_ratio=1; c_prey=0.5; phi=0.2; c_att=0,2,0,0,0,0,0,0,,
+light,I=3; pupil_ratio=1; c_prey=0.5; phi=0.2; c_att=0.5,2,80,0,396,1,0.002525,1,0.002336,1
+light,I=3; pupil_ratio=1; c_prey=1; phi=0.1; c_att=0,2,120,0,273,269,0.4396,0.4461,0.4409,0.4468
+light,I=3; pupil_ratio=1; c_prey=1; phi=0.1; c_att=0.5,2,105,0,237,23,0.09283,0.9565,0.09294,0.9444
+light,I=3; pupil_ratio=1; c_prey=1; phi=0.2; c_att=0,2,0,0,0,0,0,0,,
+light,I=3; pupil_ratio=1; c_prey=1; phi=0.2; c_att=0.5,2,101,0,247,22,0.08907,1,0.08628,1
+light,I=3; pupil_ratio=3.16; c_prey=0.5; phi=0.1; c_att=0,2,91,0,256,22,0.07422,0.8636,0.07788,0.8504
+light,I=3; pupil_ratio=3.16; c_prey=0.5; phi=0.1; c_att=0.5,2,84,0,234,16,0.06838,1,0.069,1
+light,I=3; pupil_ratio=3.16; c_prey=0.5; phi=0.2; c_att=0,2,0,0,0,0,0,0,,
+light,I=3; pupil_ratio=3.16; c_prey=0.5; phi=0.2; c_att=0.5,2,82,0,251,5,0.01992,1,0.02066,1
+light,I=3; pupil_ratio=3.16; c_prey=1; phi=0.1; c_att=0,2,130,0,252,251,0.5159,0.5179,0.517,0.5193
+light,I=3; pupil_ratio=3.16; c_prey=1; phi=0.1; c_att=0.5,2,117,0,253,247,0.4625,0.4737,0.4632,0.4742
+light,I=3; pupil_ratio=3.16; c_prey=1; phi=0.2; c_att=0,2,128,0,286,280,0.4476,0.4571,0.4519,0.4605
+light,I=3; pupil_ratio=3.16; c_prey=1; phi=0.2; c_att=0.5,2,121,0,262,258,0.4618,0.469,0.4621,0.4695
+fish,phi=0.1,20,4483,0,5872,5857,0.7635,0.7654,0.7991,0.8003
+fish,phi=0.15,20,4477,0,5741,5732,0.7795,0.7807,0.8092,0.81
+fish,phi=0.2,20,1,0,1,1,1,1,1,1
+fish,phi=0.5,20,0,0,0,0,0,0,,
+fish_pause,rest_miss=0; phi=0.1,6,1369,0,1369,1369,1,1,1,1
+fish_pause,rest_miss=0; phi=0.15,6,1367,0,1367,1367,1,1,1,1
+fish_pause,rest_miss=45.6; phi=0.1,6,1002,0,4623,3366,0.2167,0.2977,0.2202,0.2872
+fish_pause,rest_miss=45.6; phi=0.15,6,1017,0,4579,3494,0.2221,0.2911,0.237,0.2884
+fish_pause,rest_miss=9.12; phi=0.1,6,1250,0,1978,1967,0.632,0.6355,0.6261,0.6292
+fish_pause,rest_miss=9.12; phi=0.15,6,1230,0,1935,1929,0.6357,0.6376,0.6234,0.6255

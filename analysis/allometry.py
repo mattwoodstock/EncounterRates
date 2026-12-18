@@ -49,6 +49,15 @@ def forage_refs():
 
 def load():
     d = pd.read_csv(RES / "allometry.csv")
+    # capture probability per active chase: predators rest after giving up a chase or missing a
+    # strike, and prey that pass a resting predator open episodes that are not chases. The
+    # episode-based value is kept as p_capture_episode. The attack rate (lambda * p) is unchanged.
+    # A capture counts as a chase even without a step of pursuit (a lunge at the end of a rest
+    # when strike distance equals R); runs made before the model counted these do so here.
+    if "p_capture_active" in d:
+        d["p_capture_episode"] = d.p_capture
+        act = d.successes + d.active_episodes - d.active_successes
+        d["p_capture"] = d.p_capture_active = np.where(act > 0, d.successes / act, np.nan)
     d["lnMz"], d["lnMp"] = np.log(d.Mz), np.log(d.Mp)
     d["lnR"] = d.lnMz - d.lnMp
     unitV = np.where(d.dims == 3, d.R ** 3, d.R ** 2)

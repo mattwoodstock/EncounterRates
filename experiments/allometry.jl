@@ -160,7 +160,9 @@ function main(ndraws)
     jobs = vec(jobs)
     rows = Vector{Any}(undef, length(jobs))
     done = Atomic{Int}(0); t0 = time()
-    @threads :dynamic for k in eachindex(jobs)
+    # hand out one run at a time (`@threads :dynamic` can split the list into nthreads() blocks)
+    ch = Channel{Int}(length(jobs)); foreach(k -> put!(ch, k), eachindex(jobs)); close(ch)
+    @sync for _ in 1:nthreads(); Threads.@spawn for k in ch
         tr, b, d = jobs[k]
         p = to_params(tr, b, d, 19_000 + tr.draw)
         res = simulate(p)
@@ -174,12 +176,14 @@ function main(ndraws)
             n_SI = r.n / unitV, episodes = r.episodes, successes = r.successes, captures = r.captures,
             T_search_nd = r.frac_search * r.NZ * r.T_meas, T_meas = r.T_meas,
             lambda = r.lambda, p_capture = r.p_capture, t_pursuit = r.t_pursuit,
+            active_episodes = r.active_episodes, active_successes = r.active_successes,
+            p_capture_active = r.p_capture_active, giveups = r.giveups,
             a_nd = a_nd, a_SI = a_nd * unitV / Tu, h_behav_s = h_beh,
             h_s = tr.tau_h_s + h_beh, frac_fleeing = r.prey_frac_fleeing))
         c = atomic_add!(done, 1) + 1
         c % max(1, length(jobs) ÷ 20) == 0 &&
             @printf("  [allometry] %d/%d runs (%.0f s)\n", c, length(jobs), time() - t0)
-    end
+    end; end
     write_csv(joinpath(OUT, "allometry.csv"), rows)
     println("wrote results/allometry.csv ($(length(rows)) runs)")
 end

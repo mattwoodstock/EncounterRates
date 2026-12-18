@@ -4,19 +4,19 @@ mizer,gamma at beta = 100,m2 per year per g^q,2,unaware,2.229e+05,,,1,clearance 
 mizer,kernel slope on mass ratio,-,2,unaware,-0.6235,,,1,added to any diet preference kernel
 therMizer,E encounter,eV,2,unaware,0.2088,,,1,
 FEISTY,b_E (mass-specific encounter slope),-,2,unaware,-0.3815,,,1,
-FEISTY,k_E at 15 °C,per °C,2,unaware,0.02918,,,1,
+FEISTY,k_E at 15 °C,per °C,2,unaware,0.02919,,,1,
 Gadget / type II,half-saturation prey density,prey per m2,2,unaware,0.0001135,9.776e-06,0.002451,399,
 Gadget / type II,half-saturation prey biomass,g per m2,2,unaware,0.0002078,4.685e-05,0.001508,399,
 Wisconsin bioenergetics,ACT at n*,-,2,unaware,2.505,1.538,2.718,395,
 Wisconsin bioenergetics,ACT at 10 n*,-,2,unaware,1.16,1.058,1.172,395,
-Wisconsin bioenergetics,chase share of activity energy at n*,-,2,unaware,0.0002551,4.85e-05,0.002901,395,
+Wisconsin bioenergetics,chase share of activity energy at n*,-,2,unaware,0.0002551,4.851e-05,0.002901,395,
 mizer,q (search-volume exponent),-,2,flight,0.6054,,,1,95% CI of βp 0.56 to 0.77
 mizer,gamma at beta = 100,m2 per year per g^q,2,flight,1.359e+05,,,1,clearance of a 1 g predator on 0.01 g prey at 15 °C
 mizer,kernel slope on mass ratio,-,2,flight,-0.6644,,,1,added to any diet preference kernel
 mizer,theta (interaction),-,2,flight,0.7656,0.07725,0.9693,397,
 therMizer,E encounter,eV,2,flight,0.2433,,,1,
 FEISTY,b_E (mass-specific encounter slope),-,2,flight,-0.3946,,,1,
-FEISTY,k_E at 15 °C,per °C,2,flight,0.03401,,,1,
+FEISTY,k_E at 15 °C,per °C,2,flight,0.034,,,1,
 OSMOSE / Atlantis / mizer,accessibility at length ratio 1.5-3,-,2,flight,0.8665,0.05106,0.9839,162,
 OSMOSE / Atlantis / mizer,accessibility at length ratio 3-10,-,2,flight,0.6841,0.07515,0.958,164,
 OSMOSE / Atlantis / mizer,accessibility at length ratio 10-50,-,2,flight,0.5861,0.1181,0.9259,71,
@@ -26,12 +26,12 @@ Gadget / type II,half-saturation multiplier,-,2,flight,1.215,1.016,6.758,368,
 Wisconsin bioenergetics,ACT at n*,-,2,flight,2.573,1.541,2.718,329,
 Wisconsin bioenergetics,ACT at 10 n*,-,2,flight,1.16,1.059,1.172,329,
 Wisconsin bioenergetics,chase share of activity energy at n*,-,2,flight,0.0001738,3.742e-05,0.002081,329,
-mizer,q (search-volume exponent),-,2,flight + school,0.7263,,,1,95% CI of βp 0.74 to 1.08
-mizer,gamma at beta = 100,m2 per year per g^q,2,flight + school,7429,,,1,clearance of a 1 g predator on 0.01 g prey at 15 °C
+mizer,q (search-volume exponent),-,2,flight + school,0.7262,,,1,95% CI of βp 0.74 to 1.08
+mizer,gamma at beta = 100,m2 per year per g^q,2,flight + school,7431,,,1,clearance of a 1 g predator on 0.01 g prey at 15 °C
 mizer,kernel slope on mass ratio,-,2,flight + school,-0.9117,,,1,added to any diet preference kernel
 mizer,theta (interaction),-,2,flight + school,0.0445,0.02005,0.07738,398,
 therMizer,E encounter,eV,2,flight + school,-0.0006076,,,1,
-FEISTY,b_E (mass-specific encounter slope),-,2,flight + school,-0.2737,,,1,
+FEISTY,b_E (mass-specific encounter slope),-,2,flight + school,-0.2738,,,1,
 FEISTY,k_E at 15 °C,per °C,2,flight + school,-8.492e-05,,,1,
 OSMOSE / Atlantis / mizer,accessibility at length ratio 1.5-3,-,2,flight + school,0.0607,0.04103,0.1164,162,
 OSMOSE / Atlantis / mizer,accessibility at length ratio 3-10,-,2,flight + school,0.03593,0.01801,0.06368,166,
@@ -66,23 +66,23 @@ APECOSM,search speed,m/s,2,all,0.465,0.2696,0.866,400,
 APECOSM,exponent of R on predator mass,-,2,all,0.2042,,,1,
 APECOSM,exponent of search speed on predator mass,-,2,all,0.224,,,1,
 mizer,q (search-volume exponent),-,3,unaware,0.941,,,1,95% CI of βp 0.84 to 1.05
-mizer,gamma at beta = 100,m3 per year per g^q,3,unaware,9263,,,1,clearance of a 1 g predator on 0.01 g prey at 15 °C
+mizer,gamma at beta = 100,m3 per year per g^q,3,unaware,9266,,,1,clearance of a 1 g predator on 0.01 g prey at 15 °C
 mizer,kernel slope on mass ratio,-,3,unaware,-0.9437,,,1,added to any diet preference kernel
 therMizer,E encounter,eV,3,unaware,0.1583,,,1,
 FEISTY,b_E (mass-specific encounter slope),-,3,unaware,-0.05904,,,1,
-FEISTY,k_E at 15 °C,per °C,3,unaware,0.02213,,,1,
+FEISTY,k_E at 15 °C,per °C,3,unaware,0.02212,,,1,
 Gadget / type II,half-saturation prey density,prey per m3,3,unaware,0.0004754,1.818e-05,0.01443,400,
 Gadget / type II,half-saturation prey biomass,g per m3,3,unaware,0.0004704,0.0001001,0.008135,400,
 Wisconsin bioenergetics,ACT at n*,-,3,unaware,2.517,1.539,2.718,388,
 Wisconsin bioenergetics,ACT at 10 n*,-,3,unaware,1.16,1.06,1.172,388,
 Wisconsin bioenergetics,chase share of activity energy at n*,-,3,unaware,0.0002708,4.699e-05,0.003179,388,
 mizer,q (search-volume exponent),-,3,flight,0.9281,,,1,95% CI of βp 0.81 to 1.13
-mizer,gamma at beta = 100,m3 per year per g^q,3,flight,6262,,,1,clearance of a 1 g predator on 0.01 g prey at 15 °C
+mizer,gamma at beta = 100,m3 per year per g^q,3,flight,6260,,,1,clearance of a 1 g predator on 0.01 g prey at 15 °C
 mizer,kernel slope on mass ratio,-,3,flight,-0.9705,,,1,added to any diet preference kernel
 mizer,theta (interaction),-,3,flight,0.9101,0.4574,1.015,317,
 therMizer,E encounter,eV,3,flight,0.1846,,,1,
-FEISTY,b_E (mass-specific encounter slope),-,3,flight,-0.07192,,,1,
-FEISTY,k_E at 15 °C,per °C,3,flight,0.0258,,,1,
+FEISTY,b_E (mass-specific encounter slope),-,3,flight,-0.07189,,,1,
+FEISTY,k_E at 15 °C,per °C,3,flight,0.02581,,,1,
 OSMOSE / Atlantis / mizer,accessibility at length ratio 1.5-3,-,3,flight,0.9487,0.7574,1.044,138,
 OSMOSE / Atlantis / mizer,accessibility at length ratio 3-10,-,3,flight,0.9111,0.5741,0.9926,120,
 OSMOSE / Atlantis / mizer,accessibility at length ratio 10-50,-,3,flight,0.6088,0.06298,0.9385,59,
@@ -92,13 +92,13 @@ Gadget / type II,half-saturation multiplier,-,3,flight,1.067,0.974,1.383,278,
 Wisconsin bioenergetics,ACT at n*,-,3,flight,2.609,1.598,2.718,253,
 Wisconsin bioenergetics,ACT at 10 n*,-,3,flight,1.171,1.072,1.172,253,
 Wisconsin bioenergetics,chase share of activity energy at n*,-,3,flight,0.0001719,3.595e-05,0.00187,253,
-mizer,q (search-volume exponent),-,3,flight + school,1.081,,,1,95% CI of βp 0.96 to 1.47
-mizer,gamma at beta = 100,m3 per year per g^q,3,flight + school,351.3,,,1,clearance of a 1 g predator on 0.01 g prey at 15 °C
+mizer,q (search-volume exponent),-,3,flight + school,1.082,,,1,95% CI of βp 0.96 to 1.47
+mizer,gamma at beta = 100,m3 per year per g^q,3,flight + school,350.5,,,1,clearance of a 1 g predator on 0.01 g prey at 15 °C
 mizer,kernel slope on mass ratio,-,3,flight + school,-1.211,,,1,added to any diet preference kernel
 mizer,theta (interaction),-,3,flight + school,0.04292,0.001352,0.09248,345,
 therMizer,E encounter,eV,3,flight + school,-0.06906,,,1,
-FEISTY,b_E (mass-specific encounter slope),-,3,flight + school,0.0814,,,1,
-FEISTY,k_E at 15 °C,per °C,3,flight + school,-0.009652,,,1,
+FEISTY,b_E (mass-specific encounter slope),-,3,flight + school,0.08187,,,1,
+FEISTY,k_E at 15 °C,per °C,3,flight + school,-0.009653,,,1,
 OSMOSE / Atlantis / mizer,accessibility at length ratio 1.5-3,-,3,flight + school,0.04661,0.01447,0.09808,145,
 OSMOSE / Atlantis / mizer,accessibility at length ratio 3-10,-,3,flight + school,0.04974,0,0.0929,138,
 OSMOSE / Atlantis / mizer,accessibility at length ratio 10-50,-,3,flight + school,0,0,0.07319,62,
@@ -108,12 +108,12 @@ Gadget / type II,half-saturation multiplier,-,3,flight + school,15.59,8.314,34.6
 Wisconsin bioenergetics,ACT at n*,-,3,flight + school,2.624,1.634,2.718,203,
 Wisconsin bioenergetics,ACT at 10 n*,-,3,flight + school,1.164,1.067,1.172,203,
 Wisconsin bioenergetics,chase share of activity energy at n*,-,3,flight + school,0.0006455,0.0002494,0.001787,203,
-mizer,q (search-volume exponent),-,3,flight + refuge,0.9458,,,1,95% CI of βp 0.79 to 1.14
-mizer,gamma at beta = 100,m3 per year per g^q,3,flight + refuge,3335,,,1,clearance of a 1 g predator on 0.01 g prey at 15 °C
+mizer,q (search-volume exponent),-,3,flight + refuge,0.9459,,,1,95% CI of βp 0.79 to 1.14
+mizer,gamma at beta = 100,m3 per year per g^q,3,flight + refuge,3334,,,1,clearance of a 1 g predator on 0.01 g prey at 15 °C
 mizer,kernel slope on mass ratio,-,3,flight + refuge,-0.9629,,,1,added to any diet preference kernel
 mizer,theta (interaction),-,3,flight + refuge,0.2678,0.08851,0.4992,400,
 therMizer,E encounter,eV,3,flight + refuge,0.1457,,,1,
-FEISTY,b_E (mass-specific encounter slope),-,3,flight + refuge,-0.05417,,,1,
+FEISTY,b_E (mass-specific encounter slope),-,3,flight + refuge,-0.05413,,,1,
 FEISTY,k_E at 15 °C,per °C,3,flight + refuge,0.02036,,,1,
 OSMOSE / Atlantis / mizer,accessibility at length ratio 1.5-3,-,3,flight + refuge,0.3118,0.05307,0.5707,162,
 OSMOSE / Atlantis / mizer,accessibility at length ratio 3-10,-,3,flight + refuge,0.2377,0.07572,0.4767,166,

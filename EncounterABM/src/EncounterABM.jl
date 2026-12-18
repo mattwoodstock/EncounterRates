@@ -766,11 +766,11 @@ function simulate(p::Params)
                     res.episodes += 1; res.successes += 1
                     dur = t - ep_t0[j] + s
                     res.t_episode_sum += dur; res.t_success_sum += dur
-                    if ep_act[j]
-                        res.active_episodes += 1; res.active_successes += 1
-                        if ep_pre[j]
-                            res.prealerted_active += 1; res.prealerted_successes += 1
-                        end
+                    # a capture is always an attack, even when it came without a step of
+                    # pursuit (a lunge at the end of a rest, when strike distance equals R)
+                    res.active_episodes += 1; res.active_successes += 1
+                    if ep_pre[j]
+                        res.prealerted_active += 1; res.prealerted_successes += 1
                     end
                 end
                 ep_on[j] = false
