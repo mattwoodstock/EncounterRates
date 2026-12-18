@@ -17,16 +17,19 @@ function run_batch(ps::Vector{Params}; tag = "")
     grs = Vector{Any}(undef, length(ps))
     done = Atomic{Int}(0)
     t0 = time()
-    @threads :dynamic for k in eachindex(ps)
+    # hand out one run at a time: `@threads :dynamic` splits the list into nthreads() blocks in
+    # some Julia versions, which leaves one thread working through the slowest block alone
+    ch = Channel{Int}(length(ps)); foreach(k -> put!(ch, k), eachindex(ps)); close(ch)
+    @sync for _ in 1:nthreads(); Threads.@spawn for k in ch
         res = simulate(ps[k])
         rows[k] = merge((run_id = k,), summary_row(res))
         r, g = pair_correlation(res)
         grs[k] = [(run_id = k, r = r[b], g = g[b]) for b in eachindex(r)]
         c = atomic_add!(done, 1) + 1
         if c % max(1, length(ps) ÷ 10) == 0
-            @printf("  [%s] %d/%d runs (%.0f s)\n", tag, c, length(ps), time() - t0)
+            @printf("  [%s] %d/%d runs (%.0f s)\n", tag, c, length(ps), time() - t0); flush(stdout)
         end
-    end
+    end; end
     return rows, reduce(vcat, grs)
 end
 

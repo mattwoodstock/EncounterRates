@@ -54,7 +54,14 @@ def gear_data():
     f["dens"] = f.NP / f.L ** f.dims
     f["expo"] = f.NZ * f.T_meas
     f["cpue"] = f.captures / f.expo
-    return f
+    # Baited gear that never saturates let a whole 3D school settle on it at the two lowest
+    # densities, and replacement fish rejoined it, so catches rose about 100-fold to tens of fish
+    # per gear per time unit. A real hook or trap holds a limited number of fish, so we drop this
+    # combination and report schooling around bait only for saturating gear.
+    bad = (f.gear == "stationary") & (f.behavior == "attracted + school") & (f.dims == 3)
+    print(f"excluded {bad.sum()} runs of non-saturating baited gear with 3D schools "
+          f"(catches by density: {f[bad].groupby('NP').captures.median().to_dict()})")
+    return f[~bad]
 
 
 def catchability(f):
@@ -226,7 +233,7 @@ def figure(f, cq, c, p, g):
                 k.set(facecolor=COL[b], alpha=0.9 if dims == 3 else 0.45, lw=0.5)
             for k in bp["medians"]:
                 k.set(color=TEXT, lw=0.8)
-    ax.set_xticks(range(4)); ax.set_xticklabels([b.replace("flight + ", "+ ") for b in BEH], fontsize=6)
+    ax.set_xticks(range(4)); ax.set_xticklabels([b.replace("flight + ", "") for b in BEH], fontsize=6)
     ax.set(ylabel="log10 prey biomass needed for\nthe ration (g m⁻³ or g m⁻²)")
     ax.text(0.02, 0.97, "left 2D, right 3D", transform=ax.transAxes, fontsize=6, color=TEXT2, va="top")
     letter(ax, "f")
